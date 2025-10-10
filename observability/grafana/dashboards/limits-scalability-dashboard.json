@@ -1,0 +1,1563 @@
+{
+  "id": null,
+  "title": "Vacation System - Limits & Scalability",
+  "tags": [
+    "vacation",
+    "scalability",
+    "limits"
+  ],
+  "timezone": "browser",
+  "refresh": "30s",
+  "schemaVersion": 37,
+  "version": 1,
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "timepicker": {
+    "refresh_intervals": [
+      "5s",
+      "10s",
+      "30s",
+      "1m",
+      "5m",
+      "15m",
+      "30m",
+      "1h"
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Rendimiento vs Concurrencia",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 0
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{pilot=\"legacy\"}[1m]))",
+          "legendFormat": "Pilot-0 - Peticiones/segundo",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(rate(http_requests_total{pilot=\"nodejs\"}[1m]))",
+          "legendFormat": "Node.js - Peticiones/segundo",
+          "refId": "B"
+        },
+        {
+          "expr": "sum(rate(http_request_duration_seconds_count{job=\"dotnet-api\"}[1m]))",
+          "legendFormat": ".NET - Peticiones/segundo",
+          "refId": "C"
+        },
+        {
+          "expr": "sum(rate(http_request_duration_seconds_sum{pilot=\"legacy\"}[1m])) / sum(rate(http_request_duration_seconds_count{pilot=\"legacy\"}[1m])) * 1000",
+          "legendFormat": "Pilot-0 - Latencia media (ms)",
+          "refId": "D"
+        },
+        {
+          "expr": "sum(rate(http_request_duration_seconds_sum{pilot=\"nodejs\"}[1m])) / sum(rate(http_request_duration_seconds_count{pilot=\"nodejs\"}[1m])) * 1000",
+          "legendFormat": "Node.js - Latencia media (ms)",
+          "refId": "E"
+        },
+        {
+          "expr": "sum(rate(http_request_duration_seconds_sum{job=\"dotnet-api\"}[1m])) / sum(rate(http_request_duration_seconds_count{job=\"dotnet-api\"}[1m])) * 1000",
+          "legendFormat": ".NET - Latencia media (ms)",
+          "refId": "F"
+        },
+        {
+          "expr": "sum(rate(http_requests_total{pilot=\"legacy\",status_code=~\"[45]..\"}[1m]))",
+          "legendFormat": "Pilot-0 - Errores/segundo",
+          "refId": "G"
+        },
+        {
+          "expr": "sum(rate(http_requests_total{pilot=\"nodejs\",status_code=~\"[45]..\"}[1m]))",
+          "legendFormat": "Node.js - Errores/segundo",
+          "refId": "H"
+        },
+        {
+          "expr": "sum(rate(http_request_duration_seconds_count{job=\"dotnet-api\",code=~\"[45]..\"}[1m]))",
+          "legendFormat": ".NET - Errores/segundo",
+          "refId": "I"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Peticiones/segundo"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "reqps"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Latencia media (ms)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Errores/segundo"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "reqps"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Pilot-0.*|.*Legacy.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Node.js.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\.NET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 2,
+      "title": "CPU & Memoria",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(legacy_process_cpu_seconds_total{job=\"legacy-api\"}[1m]) * 100",
+          "legendFormat": "Pilot-0 - CPU %",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(process_cpu_seconds_total{pilot=\"nodejs\",job=\"nodejs-api\"}[1m]) * 100",
+          "legendFormat": "Node.js - CPU %",
+          "refId": "B"
+        },
+        {
+          "expr": "rate(container_cpu_usage_seconds_total{name=\"dotnet-api\"}[1m]) * 100",
+          "legendFormat": ".NET - CPU %",
+          "refId": "C"
+        },
+        {
+          "expr": "legacy_process_resident_memory_bytes{job=\"legacy-api\"} / 1024 / 1024",
+          "legendFormat": "Pilot-0 - Memoria (MB)",
+          "refId": "D"
+        },
+        {
+          "expr": "process_resident_memory_bytes{pilot=\"nodejs\",job=\"nodejs-api\"} / 1024 / 1024",
+          "legendFormat": "Node.js - Memoria (MB)",
+          "refId": "E"
+        },
+        {
+          "expr": "container_memory_working_set_bytes{name=\"dotnet-api\"} / 1024 / 1024",
+          "legendFormat": ".NET - Memoria (MB)",
+          "refId": "F"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Memoria (MB)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "decmbytes"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Pilot-0.*|.*Legacy.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Node.js.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\.NET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 3,
+      "title": "Carga de Base de Datos - 3 Pilotos",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 8
+      },
+      "targets": [
+        {
+          "expr": "rate(mongodb_ss_metrics_commands[1m])",
+          "legendFormat": "Pilot-0 (MongoDB) - Comandos/s",
+          "refId": "A"
+        },
+        {
+          "expr": "mongodb_ss_connections{conn_type=\"current\"}",
+          "legendFormat": "Pilot-0 (MongoDB) - Conexiones activas",
+          "refId": "B"
+        },
+        {
+          "expr": "rate(mongodb_ss_network_bytesIn[1m]) + rate(mongodb_ss_network_bytesOut[1m])",
+          "legendFormat": "Pilot-0 (MongoDB) - Throughput (B/s)",
+          "refId": "C"
+        },
+        {
+          "expr": "sum(rate(mysql_global_status_commands_total{command=~\"select|insert|update|delete\"}[1m]))",
+          "legendFormat": "Node.js (MySQL) - Queries/s",
+          "refId": "D"
+        },
+        {
+          "expr": "mysql_global_status_threads_connected",
+          "legendFormat": "Node.js (MySQL) - Conexiones activas",
+          "refId": "E"
+        },
+        {
+          "expr": "rate(mysql_global_status_bytes_sent[1m]) + rate(mysql_global_status_bytes_received[1m])",
+          "legendFormat": "Node.js (MySQL) - Throughput (B/s)",
+          "refId": "F"
+        },
+        {
+          "expr": "rate(pg_stat_database_xact_commit{datname=\"vacations\"}[1m]) + rate(pg_stat_database_xact_rollback{datname=\"vacations\"}[1m])",
+          "legendFormat": ".NET (PostgreSQL) - Transactions/s",
+          "refId": "G"
+        },
+        {
+          "expr": "pg_stat_database_numbackends{datname=\"vacations\"}",
+          "legendFormat": ".NET (PostgreSQL) - Conexiones activas",
+          "refId": "H"
+        },
+        {
+          "expr": "rate(pg_stat_database_blks_read{datname=\"vacations\"}[1m]) * 8192",
+          "legendFormat": ".NET (PostgreSQL) - Throughput (B/s)",
+          "refId": "I"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Queries/segundo"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "qps"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Throughput (B/s)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "Bps"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Conexiones activas"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "connections"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "orange",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Pilot-0.*|.*MongoDB.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Node.js.*|.*MySQL.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\.NET.*|.*PostgreSQL.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 4,
+      "title": "Distribución de Tiempos de Respuesta",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 16
+      },
+      "targets": [
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(http_request_duration_seconds_bucket{pilot=\"legacy\"}[5m])) by (le)) * 1000",
+          "legendFormat": "Pilot-0 - P50 (ms)",
+          "refId": "A"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(http_request_duration_seconds_bucket{pilot=\"nodejs\"}[5m])) by (le)) * 1000",
+          "legendFormat": "Node.js - P50 (ms)",
+          "refId": "B"
+        },
+        {
+          "expr": "histogram_quantile(0.50, sum(rate(http_request_duration_seconds_bucket{job=\"dotnet-api\"}[5m])) by (le)) * 1000",
+          "legendFormat": ".NET - P50 (ms)",
+          "refId": "C"
+        },
+        {
+          "expr": "histogram_quantile(0.90, sum(rate(http_request_duration_seconds_bucket{pilot=\"legacy\"}[5m])) by (le)) * 1000",
+          "legendFormat": "Pilot-0 - P90 (ms)",
+          "refId": "D"
+        },
+        {
+          "expr": "histogram_quantile(0.90, sum(rate(http_request_duration_seconds_bucket{pilot=\"nodejs\"}[5m])) by (le)) * 1000",
+          "legendFormat": "Node.js - P90 (ms)",
+          "refId": "E"
+        },
+        {
+          "expr": "histogram_quantile(0.90, sum(rate(http_request_duration_seconds_bucket{job=\"dotnet-api\"}[5m])) by (le)) * 1000",
+          "legendFormat": ".NET - P90 (ms)",
+          "refId": "F"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{pilot=\"legacy\"}[5m])) by (le)) * 1000",
+          "legendFormat": "Pilot-0 - P95 (ms)",
+          "refId": "G"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{pilot=\"nodejs\"}[5m])) by (le)) * 1000",
+          "legendFormat": "Node.js - P95 (ms)",
+          "refId": "H"
+        },
+        {
+          "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{job=\"dotnet-api\"}[5m])) by (le)) * 1000",
+          "legendFormat": ".NET - P95 (ms)",
+          "refId": "I"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{pilot=\"legacy\"}[5m])) by (le)) * 1000",
+          "legendFormat": "Pilot-0 - P99 (ms)",
+          "refId": "J"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{pilot=\"nodejs\"}[5m])) by (le)) * 1000",
+          "legendFormat": "Node.js - P99 (ms)",
+          "refId": "K"
+        },
+        {
+          "expr": "histogram_quantile(0.99, sum(rate(http_request_duration_seconds_bucket{job=\"dotnet-api\"}[5m])) by (le)) * 1000",
+          "legendFormat": ".NET - P99 (ms)",
+          "refId": "L"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "line"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 200
+              },
+              {
+                "color": "red",
+                "value": 500
+              }
+            ]
+          },
+          "unit": "ms"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Pilot-0.*|.*Legacy.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Node.js.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\.NET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 5,
+      "title": "Eventos de GC (Garbage Collection)",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 16
+      },
+      "targets": [
+        {
+          "expr": "rate(legacy_nodejs_gc_duration_seconds_sum{pilot=\"legacy\",job=\"legacy-api\"}[1m]) * 1000",
+          "legendFormat": "Pilot-0 - GC Duración (ms/s)",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(legacy_nodejs_gc_duration_seconds_count{pilot=\"legacy\",job=\"legacy-api\"}[1m])",
+          "legendFormat": "Pilot-0 - GC Ejecuciones/s",
+          "refId": "B"
+        },
+        {
+          "expr": "rate(nodejs_gc_duration_seconds_sum{pilot=\"nodejs\",job=\"nodejs-api\"}[1m]) * 1000",
+          "legendFormat": "Node.js - GC Duración (ms/s)",
+          "refId": "C"
+        },
+        {
+          "expr": "rate(nodejs_gc_duration_seconds_count{pilot=\"nodejs\",job=\"nodejs-api\"}[1m])",
+          "legendFormat": "Node.js - GC Ejecuciones/s",
+          "refId": "D"
+        },
+        {
+          "expr": "rate(dotnet_gc_collection_count_total{gc_generation=\"0\",job=\"dotnet-api\"}[1m])",
+          "legendFormat": ".NET - Gen0 Collections/s",
+          "refId": "E"
+        },
+        {
+          "expr": "rate(dotnet_gc_collection_count_total{gc_generation=\"1\",job=\"dotnet-api\"}[1m])",
+          "legendFormat": ".NET - Gen1 Collections/s",
+          "refId": "F"
+        },
+        {
+          "expr": "rate(dotnet_gc_collection_count_total{gc_generation=\"2\",job=\"dotnet-api\"}[1m])",
+          "legendFormat": ".NET - Gen2 Collections/s",
+          "refId": "G"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GC Duración (ms/s)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ms"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "purple",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "GC Ejecuciones/s"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "ops"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Pilot-0.*|.*Legacy.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Node.js.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\.NET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "title": "Saturación de Red",
+      "type": "timeseries",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 0,
+        "y": 24
+      },
+      "targets": [
+        {
+          "expr": "rate(container_network_transmit_bytes_total{name=\"legacy-api\"}[1m])",
+          "legendFormat": "Pilot-0 - TX",
+          "refId": "A"
+        },
+        {
+          "expr": "rate(container_network_receive_bytes_total{name=\"legacy-api\"}[1m])",
+          "legendFormat": "Pilot-0 - RX",
+          "refId": "B"
+        },
+        {
+          "expr": "rate(container_network_transmit_bytes_total{name=\"nodejs-api\"}[1m])",
+          "legendFormat": "Node.js - TX",
+          "refId": "C"
+        },
+        {
+          "expr": "rate(container_network_receive_bytes_total{name=\"nodejs-api\"}[1m])",
+          "legendFormat": "Node.js - RX",
+          "refId": "D"
+        },
+        {
+          "expr": "rate(container_network_transmit_bytes_total{name=\"dotnet-api\"}[1m])",
+          "legendFormat": ".NET - TX",
+          "refId": "E"
+        },
+        {
+          "expr": "rate(container_network_receive_bytes_total{name=\"dotnet-api\"}[1m])",
+          "legendFormat": ".NET - RX",
+          "refId": "F"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 20,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "smooth",
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          },
+          "unit": "Bps"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*TX"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*RX"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "title": "Capacidad Operativa",
+      "type": "stat",
+      "gridPos": {
+        "h": 8,
+        "w": 12,
+        "x": 12,
+        "y": 24
+      },
+      "targets": [
+        {
+          "expr": "sum(rate(http_requests_total{pilot=\"legacy\"}[5m])) / scalar(sum(rate(http_requests_total{pilot=\"legacy\"}[5m] offset 1d)) > 0 or vector(1))",
+          "legendFormat": "Pilot-0 - Ratio actual/histórico",
+          "refId": "A"
+        },
+        {
+          "expr": "sum(rate(http_requests_total{pilot=\"nodejs\"}[5m])) / scalar(sum(rate(http_requests_total{pilot=\"nodejs\"}[5m] offset 1d)) > 0 or vector(1))",
+          "legendFormat": "Node.js - Ratio actual/histórico",
+          "refId": "B"
+        },
+        {
+          "expr": "sum(rate(http_request_duration_seconds_count{job=\"dotnet-api\"}[5m])) / scalar(sum(rate(http_request_duration_seconds_count{job=\"dotnet-api\"}[5m] offset 1d)) > 0 or vector(1))",
+          "legendFormat": ".NET - Ratio actual/histórico",
+          "refId": "C"
+        },
+        {
+          "expr": "clamp_max(sum(rate(http_requests_total{pilot=\"legacy\",status_code=~\"[23]..\"}[5m])) / (sum(rate(http_requests_total{pilot=\"legacy\"}[5m])) > 0 or vector(1)), 1) * 100",
+          "legendFormat": "Pilot-0 - Tasa de éxito (%)",
+          "refId": "D"
+        },
+        {
+          "expr": "clamp_max(sum(rate(http_requests_total{pilot=\"nodejs\",status_code=~\"[23]..\"}[5m])) / (sum(rate(http_requests_total{pilot=\"nodejs\"}[5m])) > 0 or vector(1)), 1) * 100",
+          "legendFormat": "Node.js - Tasa de éxito (%)",
+          "refId": "E"
+        },
+        {
+          "expr": "clamp_max(sum(increase(http_request_duration_seconds_count{job=\"dotnet-api\",code=~\"[23]..\"}[15m])) / (sum(increase(http_request_duration_seconds_count{job=\"dotnet-api\"}[15m])) > 0 or vector(1)), 1) * 100",
+          "legendFormat": ".NET - Tasa de éxito (%)",
+          "refId": "F"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "red",
+                "value": null
+              },
+              {
+                "color": "yellow",
+                "value": 0.7
+              },
+              {
+                "color": "green",
+                "value": 0.9
+              }
+            ]
+          },
+          "unit": "none"
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Ratio actual/histórico"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percentunit"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Tasa de éxito (%)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              },
+              {
+                "id": "thresholds",
+                "value": {
+                  "mode": "absolute",
+                  "steps": [
+                    {
+                      "color": "red",
+                      "value": null
+                    },
+                    {
+                      "color": "yellow",
+                      "value": 95
+                    },
+                    {
+                      "color": "green",
+                      "value": 99
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Pilot-0.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Node.js.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\.NET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "text": {},
+        "textMode": "auto"
+      }
+    },
+    {
+      "id": 8,
+      "title": "Previsión de Escalabilidad",
+      "type": "timeseries",
+      "description": "Proyección basada en tendencias actuales",
+      "gridPos": {
+        "h": 8,
+        "w": 24,
+        "x": 0,
+        "y": 32
+      },
+      "targets": [
+        {
+          "expr": "predict_linear(sum(rate(http_requests_total{pilot=\"legacy\"}[1h]))[2h:], 86400)",
+          "legendFormat": "Pilot-0 - Peticiones/s (Previsión 24h)",
+          "refId": "A"
+        },
+        {
+          "expr": "predict_linear(sum(rate(http_requests_total{pilot=\"nodejs\"}[1h]))[2h:], 86400)",
+          "legendFormat": "Node.js - Peticiones/s (Previsión 24h)",
+          "refId": "B"
+        },
+        {
+          "expr": "predict_linear(sum(rate(http_request_duration_seconds_count{job=\"dotnet-api\"}[1h]))[2h:], 86400)",
+          "legendFormat": ".NET - Peticiones/s (Previsión 24h)",
+          "refId": "C"
+        },
+        {
+          "expr": "predict_linear(sum(rate(legacy_process_cpu_seconds_total{job=\"legacy-api\"}[1h]) * 100)[2h:], 86400)",
+          "legendFormat": "Pilot-0 - CPU % (Previsión 24h)",
+          "refId": "D"
+        },
+        {
+          "expr": "predict_linear(sum(rate(process_cpu_seconds_total{pilot=\"nodejs\",job=\"nodejs-api\"}[1h]) * 100)[2h:], 86400)",
+          "legendFormat": "Node.js - CPU % (Previsión 24h)",
+          "refId": "E"
+        },
+        {
+          "expr": "predict_linear(sum(rate(container_cpu_usage_seconds_total{name=\"dotnet-api\"}[1h]) * 100)[2h:], 86400)",
+          "legendFormat": ".NET - CPU % (Previsión 24h)",
+          "refId": "F"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "drawStyle": "line",
+            "fillOpacity": 10,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineInterpolation": "linear",
+            "lineStyle": {
+              "fill": "dash"
+            },
+            "lineWidth": 2,
+            "pointSize": 5,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "spanNulls": true,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": null
+              }
+            ]
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU % (Previsión 24h)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Peticiones/s (Previsión 24h)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "reqps"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "DB Conexiones (Previsión 24h)"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "connections"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Pilot-0.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "red",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Node.js.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "green",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*\\.NET.*"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "fixedColor": "blue",
+                  "mode": "fixed"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*Peticiones/s.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "solid"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byRegexp",
+              "options": ".*CPU %.*"
+            },
+            "properties": [
+              {
+                "id": "custom.lineStyle",
+                "value": {
+                  "fill": "dash"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "none"
+        }
+      }
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "name": "Alertas de Alto Uso",
+        "datasource": "Prometheus",
+        "enable": true,
+        "expr": "rate(process_cpu_seconds_total{job=\"vacation-api\"}[1m]) * 100 > 80",
+        "iconColor": "rgba(255, 96, 96, 1)",
+        "titleFormat": "Alto uso de CPU",
+        "textFormat": "CPU uso > 80%"
+      }
+    ]
+  },
+  "templating": {
+    "list": []
+  }
+}

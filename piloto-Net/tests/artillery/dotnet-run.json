@@ -1,0 +1,103 @@
+{
+  "aggregate": {
+    "counters": {
+      "vusers.created_by_name.Many users request last slots same day": 1000,
+      "vusers.created": 1000,
+      "http.requests": 1000,
+      "plugins.metrics-by-endpoint./requests/day.errors.ENOTFOUND": 4,
+      "errors.ENOTFOUND": 4,
+      "vusers.failed": 1000,
+      "plugins.metrics-by-endpoint./requests/day.errors.ETIMEDOUT": 996,
+      "errors.ETIMEDOUT": 996
+    },
+    "rates": {
+      "http.request_rate": 26
+    },
+    "firstCounterAt": 1759413129156,
+    "lastCounterAt": 1759413150760,
+    "firstMetricAt": 1759413129156,
+    "lastMetricAt": 1759413150760,
+    "period": 1759413150000,
+    "summaries": {},
+    "histograms": {}
+  },
+  "intermediate": [
+    {
+      "counters": {
+        "vusers.created_by_name.Many users request last slots same day": 28,
+        "vusers.created": 28,
+        "http.requests": 28
+      },
+      "rates": {
+        "http.request_rate": 28
+      },
+      "http.request_rate": null,
+      "firstCounterAt": 1759413129156,
+      "lastCounterAt": 1759413129991,
+      "firstMetricAt": 1759413129156,
+      "lastMetricAt": 1759413129991,
+      "period": "1759413120000",
+      "summaries": {},
+      "histograms": {}
+    },
+    {
+      "counters": {
+        "vusers.created_by_name.Many users request last slots same day": 950,
+        "vusers.created": 950,
+        "http.requests": 950,
+        "plugins.metrics-by-endpoint./requests/day.errors.ENOTFOUND": 4,
+        "errors.ENOTFOUND": 4,
+        "vusers.failed": 28,
+        "plugins.metrics-by-endpoint./requests/day.errors.ETIMEDOUT": 24,
+        "errors.ETIMEDOUT": 24
+      },
+      "rates": {
+        "http.request_rate": 100
+      },
+      "http.request_rate": null,
+      "firstCounterAt": 1759413130003,
+      "lastCounterAt": 1759413139998,
+      "firstMetricAt": 1759413130003,
+      "lastMetricAt": 1759413139998,
+      "period": "1759413130000",
+      "summaries": {},
+      "histograms": {}
+    },
+    {
+      "counters": {
+        "plugins.metrics-by-endpoint./requests/day.errors.ETIMEDOUT": 950,
+        "errors.ETIMEDOUT": 950,
+        "vusers.failed": 950,
+        "vusers.created_by_name.Many users request last slots same day": 22,
+        "vusers.created": 22,
+        "http.requests": 22
+      },
+      "rates": {
+        "http.request_rate": 22
+      },
+      "firstCounterAt": 1759413140013,
+      "lastCounterAt": 1759413149994,
+      "firstMetricAt": 1759413140013,
+      "lastMetricAt": 1759413149994,
+      "period": "1759413140000",
+      "http.request_rate": null,
+      "summaries": {},
+      "histograms": {}
+    },
+    {
+      "counters": {
+        "plugins.metrics-by-endpoint./requests/day.errors.ETIMEDOUT": 22,
+        "errors.ETIMEDOUT": 22,
+        "vusers.failed": 22
+      },
+      "rates": {},
+      "firstCounterAt": 1759413150025,
+      "lastCounterAt": 1759413150760,
+      "firstMetricAt": 1759413150025,
+      "lastMetricAt": 1759413150760,
+      "period": "1759413150000",
+      "summaries": {},
+      "histograms": {}
+    }
+  ]
+}

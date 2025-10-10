@@ -1,0 +1,70 @@
+services:
+  artillery:
+    image: node:20-alpine
+    working_dir: /work
+    volumes:
+      - ./:/work
+    entrypoint: [ "sh", "-lc" ]
+    command: >
+      "npm -g i artillery@2 &&
+      PERIOD=2026 artillery run tests/artillery/opening-window.yml"
+    depends_on:
+      - app
+    networks:
+      - legacy-internal
+
+  app:
+    build: .
+    container_name: legacy-api
+    environment:
+      - LEGACY_STRICT_TEST=1
+      - MONGO=mongodb://mongo:27017
+      - PORT=3001
+    ports:
+      - "3001:3001"
+    depends_on:
+      - mongo
+    networks:
+      - legacy-internal
+      - observability
+
+  mongo:
+    image: mongo:6.0
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    networks:
+      - legacy-internal
+      - observability
+
+  # ========================================
+  # OBSERVABILITY ADDITION - START
+  # Added for benchmarking purposes only
+  # This was NOT in the original pilot-0
+  # ========================================
+  mongo-exporter:
+    image: percona/mongodb_exporter:0.40
+    container_name: mongo-exporter-legacy
+    command:
+      - '--mongodb.uri=mongodb://mongo:27017'
+      - '--collect-all'
+    depends_on:
+      - mongo
+    networks:
+      - legacy-internal
+      - observability
+  # ========================================
+  # OBSERVABILITY ADDITION - END
+  # ========================================
+
+networks:
+  legacy-internal:
+    name: legacy-internal
+    driver: bridge
+  observability:
+    external: true
+    name: observability
+
+volumes:
+  mongo_data: {}

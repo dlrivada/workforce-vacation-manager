@@ -1,0 +1,16 @@
+{
+  "OutputFile": "benchmark-results/observability-2025-09-27_22-42-14-results.txt",
+  "ObservabilityDir": null,
+  "ObservabilityCollected": {
+    "IsPresent": false
+  },
+  "Timestamp": "2025-09-27_22-42-14",
+  "StoppedDueToErrors": false,
+  "Duration": 120.4226077,
+  "Configuration": {
+    "Duration": 300,
+    "Description": "Incremento gradual hasta encontrar límites",
+    "MaxRPS": 400
+  },
+  "TestType": "gradual"
+}

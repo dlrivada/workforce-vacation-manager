@@ -1,0 +1,63 @@
+{
+  "MaxUsers": 1.0,
+  "Tests": [
+    true,
+    {
+      "SuccessRequests": 100.0,
+      "RPS": 8.0,
+      "Failed": false,
+      "MaxDbMem": 1,
+      "MaxApiCpu": 5,
+      "ErrorRequests": 140.0,
+      "Users": 1,
+      "TestName": "Single User",
+      "MaxApiMem": 0,
+      "SuccessRate": 41.67,
+      "TotalRequests": 240.0,
+      "ConflictRequests": 0.0,
+      "MaxDbCpu": 7,
+      "Duration": 30,
+      "AvgResponseTime": 58.43
+    },
+    true,
+    {
+      "SuccessRequests": 100.0,
+      "RPS": 21.03,
+      "Failed": true,
+      "MaxDbMem": 1,
+      "MaxApiCpu": 12,
+      "ErrorRequests": 531.0,
+      "Users": 3,
+      "TestName": "Light Load",
+      "MaxApiMem": 0,
+      "SuccessRate": 15.85,
+      "TotalRequests": 631.0,
+      "ConflictRequests": 0.0,
+      "MaxDbCpu": 12,
+      "Duration": 30,
+      "AvgResponseTime": 77.23
+    },
+    true,
+    {
+      "SuccessRequests": 100.0,
+      "RPS": 46.7,
+      "Failed": true,
+      "MaxDbMem": 1,
+      "MaxApiCpu": 19,
+      "ErrorRequests": 1301.0,
+      "Users": 8,
+      "TestName": "Medium Load",
+      "MaxApiMem": 0,
+      "SuccessRate": 7.14,
+      "TotalRequests": 1401.0,
+      "ConflictRequests": 0.0,
+      "MaxDbCpu": 22,
+      "Duration": 30,
+      "AvgResponseTime": 104.33
+    }
+  ],
+  "Timestamp": "2025-09-29 18:15:06",
+  "Name": ".NET",
+  "MaxRPS": 8.0,
+  "AvgResponseTime": 58.43
+}

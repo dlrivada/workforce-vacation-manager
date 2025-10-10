@@ -1,0 +1,122 @@
+# Node.js Pilot
+
+services:
+  mysql:
+    image: mysql:8.0.22
+    container_name: nodejs-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: vacations
+      MYSQL_USER: app
+      MYSQL_PASSWORD: app
+    command:
+      - "--default-authentication-plugin=mysql_native_password"
+    ports: ["3306:3306"]
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$$MYSQL_USER -p$$MYSQL_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes: ["mysql_data:/var/lib/mysql"]
+    networks:
+      - nodejs-internal
+      - observability
+
+  # MySQL exporter for Prometheus
+  mysql-exporter:
+    image: prom/mysqld-exporter:latest
+    container_name: mysql-exporter-nodejs
+    environment:
+      - MYSQLD_EXPORTER_PASSWORD=root
+    command:
+      - --mysqld.address=mysql:3306
+      - --mysqld.username=root
+      - --collect.info_schema.tables
+      - --collect.info_schema.tablestats
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - nodejs-internal
+      - observability
+
+  api:
+    build:
+      context: .
+      dockerfile: ./api/Dockerfile
+    container_name: nodejs-api
+    environment:
+      NODE_ENV: production
+      DB_SYNC: 1
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: app
+      DB_PASS: app
+      DB_NAME: vacations
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://shared-jaeger:4317
+      LOG_LEVEL: info
+    ports: ["3000:3000"]
+    depends_on:
+      mysql:
+        condition: service_healthy
+    command: >
+      sh -lc "
+        echo '⏳ Waiting for MySQL...';
+        until nc -z mysql 3306; do sleep 1; done;
+        echo '✅ MySQL ready. Running migrations...';
+        npm run typeorm:migration:run || true;
+        echo '🚀 Starting API';
+        npm start
+      "
+    networks:
+      - nodejs-internal
+      - observability
+
+  worker:
+    build:
+      context: .
+      dockerfile: ./api/Dockerfile
+    container_name: nodejs-worker
+    command: ["node", "dist/src/index.js", "--worker"]
+    environment:
+      NODE_ENV: production
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: app
+      DB_PASS: app
+      DB_NAME: vacations
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://shared-jaeger:4317
+      LOG_LEVEL: info
+    depends_on: [mysql]
+    networks:
+      - nodejs-internal
+      - observability
+
+  front:
+    build: ./front
+    container_name: nodejs-front
+    ports: ["5173:5173"]
+    depends_on: [api]
+    networks:
+      - nodejs-internal
+
+  artillery:
+    image: artilleryio/artillery:2.0.11
+    container_name: nodejs-artillery
+    working_dir: /scripts
+    volumes: ["./tests/artillery:/scripts"]
+    depends_on: [api]
+    networks:
+      - nodejs-internal
+
+networks:
+  nodejs-internal:
+    name: nodejs-internal
+    driver: bridge
+  observability:
+    external: true
+    name: observability
+
+volumes:
+  mysql_data:
+    name: nodejs_mysql_data

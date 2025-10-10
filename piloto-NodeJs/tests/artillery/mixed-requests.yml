@@ -1,0 +1,72 @@
+config:
+  target: "http://api:3000"
+  phases:
+    - duration: 5
+      arrivalRate: 5
+      name: "Calentamiento"
+    - duration: 20
+      arrivalRate: 20
+      rampTo: 50
+      name: "Incremento gradual"
+    - duration: 10
+      arrivalRate: 50
+      name: "Carga sostenida"
+  defaults:
+    headers:
+      Content-Type: "application/json"
+  plugins:
+    expect: {}
+scenarios:
+  - name: "Solicitudes de días y semanas"
+    weight: 60
+    flow:
+      - post:
+          url: "/requests/day"
+          headers:
+            Idempotency-Key: "{{ $uuid }}"
+          json:
+            periodIdHex: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            deptIdHex: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            employeeIdHex: "{{ $randomString(32) }}"
+            day: "2025-{{ $randomInt(1, 12) }}-{{ $randomInt(1, 28) }}"
+          expect:
+            - statusCode: [200, 409]
+      - think: 2
+      - post:
+          url: "/requests/week"
+          headers:
+            Idempotency-Key: "{{ $uuid }}"
+          json:
+            periodIdHex: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            deptIdHex: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            employeeIdHex: "{{ $randomString(32) }}"
+            startDay: "2025-{{ $randomInt(1, 12) }}-{{ $randomInt(1, 21) }}"
+          expect:
+            - statusCode: [200, 409]
+
+  - name: "Comprobaciones de salud"
+    weight: 30
+    flow:
+      - get:
+          url: "/health"
+          expect:
+            - statusCode: 200
+
+  - name: "Solicitudes incorrectas (para generar errores)"
+    weight: 10
+    flow:
+      - post:
+          url: "/requests/day"
+          json:
+            # Faltan campos requeridos
+            day: "2025-12-25"
+          capture:
+            - json: "$.message"
+              as: "error_message"
+          expect:
+            - statusCode: 400
+      - think: 1
+      - get:
+          url: "/non-existent-endpoint"
+          expect:
+            - statusCode: 404

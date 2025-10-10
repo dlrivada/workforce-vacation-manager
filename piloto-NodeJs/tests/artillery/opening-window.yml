@@ -1,0 +1,22 @@
+config:
+  target: "http://api:3000"
+  phases:
+    - duration: 5
+      arrivalRate: 0
+    - duration: 10
+      arrivalRate: 100
+  defaults:
+    headers:
+      Content-Type: "application/json"
+scenarios:
+  - name: Many users request last slots same day
+    flow:
+      - post:
+          url: "/requests/day"
+          headers:
+            Idempotency-Key: "{{ $uuid }}"
+          json:
+            periodIdHex: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            deptIdHex:   "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            employeeIdHex: "{{ $randomString(32) }}"
+            day: "{{ $datetime 'YYYY-MM-DD'  'utc' }}"

@@ -1,0 +1,334 @@
+### Vacation API - Piloto-0 (Legacy - Node.js + MongoDB)
+### Port: 3001 (HTTP)
+###
+### This file contains HTTP requests for testing the LEGACY vacation allocation API
+### ⚠️  WARNING: This is the legacy implementation that demonstrates the PROBLEMS
+###     of the original system (overbooking, no transactions, no idempotency, etc.)
+###
+### Compatible with VS Code (REST Client extension), Rider, IntelliJ, and can be imported to Postman
+###
+### Usage:
+### - Install REST Client extension in VS Code
+### - Click "Send Request" above each request
+### - Or import into Postman/Thunder Client/Insomnia
+
+@baseUrl = http://localhost:3001
+@contentType = application/json
+
+### Health Check
+GET {{baseUrl}}/health
+Accept: application/json
+
+###
+
+### Swagger UI (open in browser)
+# http://localhost:3001/api-docs
+
+###
+
+### OpenAPI Specification (JSON)
+GET {{baseUrl}}/api-docs/json
+Accept: application/json
+
+###
+
+### Home Page (Pug template - open in browser)
+# http://localhost:3001/
+
+###
+
+# ============================================================================
+# Legacy Request Endpoint (Single endpoint for both day and week)
+# ============================================================================
+
+### Allocate a single day (type: "day")
+### Note: Uses different format than modern pilots
+POST {{baseUrl}}/request
+Content-Type: {{contentType}}
+
+{
+  "type": "day",
+  "employeeId": "emp1",
+  "period": "2026",
+  "day": "2026-06-15"
+}
+
+###
+
+### Allocate a single day (retry - NO IDEMPOTENCY, will create duplicate!)
+POST {{baseUrl}}/request
+Content-Type: {{contentType}}
+
+{
+  "type": "day",
+  "employeeId": "emp1",
+  "period": "2026",
+  "day": "2026-06-15"
+}
+
+###
+
+### Allocate another day for different employee
+POST {{baseUrl}}/request
+Content-Type: {{contentType}}
+
+{
+  "type": "day",
+  "employeeId": "emp2",
+  "period": "2026",
+  "day": "2026-07-20"
+}
+
+###
+
+### Allocate a full week (type: "week")
+### ⚠️  WARNING: No atomic transaction - partial weeks possible on failure!
+POST {{baseUrl}}/request
+Content-Type: {{contentType}}
+
+{
+  "type": "week",
+  "employeeId": "emp3",
+  "period": "2026",
+  "startDay": "2026-08-03"
+}
+
+###
+
+### Allocate a week (retry - NO IDEMPOTENCY, will try to allocate again!)
+POST {{baseUrl}}/request
+Content-Type: {{contentType}}
+
+{
+  "type": "week",
+  "employeeId": "emp3",
+  "period": "2026",
+  "startDay": "2026-08-03"
+}
+
+###
+
+### Allocate with defaults (omit optional fields)
+### Period defaults to "2026", employeeId defaults to "emp1"
+POST {{baseUrl}}/request
+Content-Type: {{contentType}}
+
+{
+  "type": "day",
+  "day": "2026-09-15"
+}
+
+###
+
+### Invalid request (missing type - should fail)
+POST {{baseUrl}}/request
+Content-Type: {{contentType}}
+
+{
+  "employeeId": "emp1",
+  "period": "2026",
+  "day": "2026-06-15"
+}
+
+###
+
+### Invalid request (missing day for type: "day" - should fail)
+POST {{baseUrl}}/request
+Content-Type: {{contentType}}
+
+{
+  "type": "day",
+  "employeeId": "emp1",
+  "period": "2026"
+}
+
+###
+
+### Invalid request (missing startDay for type: "week" - should fail)
+POST {{baseUrl}}/request
+Content-Type: {{contentType}}
+
+{
+  "type": "week",
+  "employeeId": "emp1",
+  "period": "2026"
+}
+
+###
+
+# ============================================================================
+# Admin & Diagnostic Endpoints (Legacy-specific)
+# ============================================================================
+
+### Bootstrap demo data
+POST {{baseUrl}}/admin/bootstrap
+Content-Type: {{contentType}}
+
+###
+
+### Get guaranteed weeks (legacy-specific endpoint)
+### Shows employees with guaranteed week allocations
+GET {{baseUrl}}/admin/guaranteed-weeks
+Accept: application/json
+
+###
+
+### Get overbookings (legacy-specific endpoint)
+### ⚠️  This will show the PROBLEMS - days with more allocations than capacity!
+GET {{baseUrl}}/admin/overbookings
+Accept: application/json
+
+###
+
+### Get test metrics (legacy-specific endpoint)
+GET {{baseUrl}}/admin/test-metrics
+Accept: application/json
+
+###
+
+# ============================================================================
+# Admin/HR Endpoints (New - Common across all pilots)
+# ============================================================================
+
+### Get day allocations for a specific day
+### Shows all allocated slots for integrity checking
+GET {{baseUrl}}/admin/day-allocations?day=2026-12-25&deptIdHex=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+Accept: application/json
+
+###
+
+### Check for duplicate allocations (same employee, same day, multiple slots)
+### Should return 0 duplicates in a healthy system
+GET {{baseUrl}}/admin/check-duplicates
+Accept: application/json
+
+###
+
+### Check for duplicates filtered by department
+GET {{baseUrl}}/admin/check-duplicates?deptIdHex=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+Accept: application/json
+
+###
+
+### Get audit trail - all events
+GET {{baseUrl}}/admin/audit-trail?limit=50
+Accept: application/json
+
+###
+
+### Get audit trail filtered by day
+GET {{baseUrl}}/admin/audit-trail?day=2026-12-25&limit=20
+Accept: application/json
+
+###
+
+### Get audit trail filtered by correlation ID
+GET {{baseUrl}}/admin/audit-trail?correlationId=abc-123&limit=10
+Accept: application/json
+
+###
+
+### Check constraint violations (days with >3 slots)
+### Should return 0 violations in a healthy system
+GET {{baseUrl}}/admin/check-constraints
+Accept: application/json
+
+###
+
+### Check constraints filtered by department
+GET {{baseUrl}}/admin/check-constraints?deptIdHex=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+Accept: application/json
+
+###
+
+### Get system statistics
+### Shows total/allocated/available slots and utilization percentage
+GET {{baseUrl}}/admin/stats
+Accept: application/json
+
+###
+
+# ============================================================================
+# Edge Cases & Legacy Behavior Examples
+# ============================================================================
+
+### Demonstrate overbooking issue
+### Run this request multiple times quickly (10+ times)
+### Then check /admin/overbookings to see capacity violations
+POST {{baseUrl}}/request
+Content-Type: {{contentType}}
+
+{
+  "type": "day",
+  "employeeId": "emp-concurrent-{{$randomInt}}",
+  "period": "2026",
+  "day": "2026-12-25"
+}
+
+###
+
+### Demonstrate partial week allocation issue
+### This might fail mid-week, leaving partial allocations (check MongoDB)
+POST {{baseUrl}}/request
+Content-Type: {{contentType}}
+
+{
+  "type": "week",
+  "employeeId": "emp-partial-week",
+  "period": "2026",
+  "startDay": "2026-12-28"
+}
+
+###
+
+### Test with invalid date (should still succeed due to minimal validation)
+POST {{baseUrl}}/request
+Content-Type: {{contentType}}
+
+{
+  "type": "day",
+  "employeeId": "emp-invalid-date",
+  "period": "2026",
+  "day": "2026-13-99"
+}
+
+###
+
+### Test magic number behavior (period "2026" uses magic capacity values)
+POST {{baseUrl}}/request
+Content-Type: {{contentType}}
+
+{
+  "type": "day",
+  "employeeId": "emp-magic",
+  "period": "2026",
+  "day": "2026-01-15"
+}
+
+###
+
+# ============================================================================
+# Comparison with Modern Pilots
+# ============================================================================
+
+### Legacy format (piloto-0):
+# POST /request
+# { "type": "day", "employeeId": "emp1", "period": "2026", "day": "2026-06-15" }
+
+### Modern format (piloto-NodeJs & piloto-Net):
+# POST /requests/day
+# { "periodIdHex": "aaa...", "deptIdHex": "bbb...", "employeeIdHex": "ccc...", "day": "2025-06-15" }
+
+### Key differences:
+### - Legacy: Single endpoint with "type" parameter
+### - Modern: Separate endpoints for day/week
+### - Legacy: Simple string IDs (emp1, emp2, etc.)
+### - Modern: 32-char hex UUID format
+### - Legacy: No idempotency support
+### - Modern: Idempotency-Key header for day requests
+### - Legacy: Sequential week allocation (no atomicity)
+### - Modern: Two-phase commit for atomic week allocation
+### - Legacy: No concurrency control (overbooking possible)
+### - Modern: SELECT FOR UPDATE SKIP LOCKED (pessimistic locking)
+
+###

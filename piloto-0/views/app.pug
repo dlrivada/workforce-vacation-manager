@@ -1,0 +1,428 @@
+//- views/app.pug
+//- ES: Aplicación principal con tabs para Worker, HR y Admin
+//- EN: Main application with tabs for Worker, HR and Admin
+extends layout
+
+block content
+  h1 Vacation Allocation System
+  .subtitle Piloto 0 - Legacy System (MongoDB + No Slot Control)
+
+  .alert.alert-warning
+    strong ⚠️ Warning:
+    |  This is the LEGACY system with known anti-patterns: no idempotency, no capacity control, no transactions.
+    br
+    |  Use this UI to demonstrate problems like overbooking and duplicate allocations.
+
+  nav
+    a(href="/") Dashboard
+    a(href="/app" class="active") Application
+    a(href="/api-docs") API Docs
+
+  .tabs
+    button.tab.active(onclick="showTab('worker')") 👤 Worker
+    button.tab(onclick="showTab('hr')") 👔 HR
+    button.tab(onclick="showTab('admin')") ⚙️ Admin
+
+  //- ============================================
+  //- WORKER TAB
+  //- ============================================
+  .tab-content.active(id="worker-tab")
+    h2 Employee Vacation Requests
+
+    .grid.grid-2
+      .card
+        h3 📅 Request Single Day
+        form(onsubmit="return requestDay(event)")
+          .form-group
+            label Employee ID
+            input#day-emp(type="text" value="emp1" required)
+          .form-group
+            label Period
+            input#day-period(type="text" value="2026" required)
+          .form-group
+            label Day (YYYY-MM-DD)
+            input#day-date(type="date" required)
+          button(type="submit") Request Day
+        div#day-result
+
+      .card
+        h3 📆 Request Full Week
+        form(onsubmit="return requestWeek(event)")
+          .form-group
+            label Employee ID
+            input#week-emp(type="text" value="emp1" required)
+          .form-group
+            label Period
+            input#week-period(type="text" value="2026" required)
+          .form-group
+            label Week Start Day (YYYY-MM-DD)
+            input#week-date(type="date" required)
+          button(type="submit") Request Week (7 Days)
+        div#week-result
+
+    .card(style="margin-top: 20px")
+      h3 💡 Testing Tips
+      ul(style="margin-left: 20px; margin-top: 8px")
+        li Click "Request Day" multiple times to demonstrate <strong>lack of idempotency</strong>
+        li Use same day with different employees to cause <strong>overbooking</strong>
+        li Check HR tab to see <strong>integrity violations</strong>
+
+  //- ============================================
+  //- HR TAB
+  //- ============================================
+  .tab-content(id="hr-tab")
+    h2 HR - Integrity Verification
+
+    .card
+      h3 🔍 Overbooking Report
+      p Check for days where more vacations were allocated than the defined capacity.
+      form(onsubmit="return checkOverbookings(event)")
+        .grid.grid-2
+          .form-group
+            label Period
+            input#ob-period(type="text" value="2026" required)
+          .form-group
+            label Department
+            select#ob-dept
+              option(value="engineering") Engineering
+              option(value="hr") HR
+              option(value="sales") Sales
+              option(value="marketing") Marketing
+              option(value="finance") Finance
+        button(type="submit") Check Overbookings
+      div#overbooking-result
+
+    .card(style="margin-top: 20px")
+      h3 📊 Guaranteed Weeks
+      p View the weeks that were pre-allocated with guaranteed capacity for testing.
+      form(onsubmit="return viewGuaranteedWeeks(event)")
+        .grid.grid-2
+          .form-group
+            label Period
+            input#gw-period(type="text" value="2026" required)
+          .form-group
+            label Department (optional)
+            select#gw-dept
+              option(value="") All
+              option(value="engineering") Engineering
+              option(value="hr") HR
+              option(value="sales") Sales
+              option(value="marketing") Marketing
+              option(value="finance") Finance
+        button(type="submit") View Guaranteed Weeks
+      div#guaranteed-weeks-result
+
+  //- ============================================
+  //- ADMIN TAB
+  //- ============================================
+  .tab-content(id="admin-tab")
+    h2 System Administration
+
+    .card
+      h3 🚀 Bootstrap Demo Data
+      p Initialize the database with demo data including departments, reference capacities, and guaranteed weeks.
+      .alert.alert-info
+        strong ℹ️ Info:
+        |  Bootstrap creates 90 days of reference capacities and 3 guaranteed weeks per department.
+      button.btn-success(onclick="bootstrapData()") Run Bootstrap
+
+      div#bootstrap-result
+
+    .card(style="margin-top: 20px")
+      h3 📊 System Information
+      table
+        tr
+          th Property
+          th Value
+        tr
+          td Database
+          td MongoDB
+        tr
+          td Collection
+          td employees, dept_caps, requests, audit, guaranteed_weeks
+        tr
+          td Capacity Control
+          td
+            span.badge.badge-danger NONE (Anti-pattern demonstration)
+        tr
+          td Idempotency
+          td
+            span.badge.badge-danger NONE (Anti-pattern demonstration)
+        tr
+          td Transactions
+          td
+            span.badge.badge-danger NONE (Anti-pattern demonstration)
+
+    .card(style="margin-top: 20px")
+      h3 ⚠️ Known Issues (By Design)
+      ul(style="margin-left: 20px; margin-top: 8px; line-height: 1.8")
+        li
+          strong Overbooking:
+          |  Multiple employees can book the same day beyond capacity
+        li
+          strong Duplicate Allocations:
+          |  No idempotency means retry creates duplicates
+        li
+          strong Partial Week Allocation:
+          |  Week request can fail mid-way, leaving incomplete allocation
+        li
+          strong No Locking:
+          |  Race conditions under concurrent requests
+        li
+          strong No Audit Trail:
+          |  Minimal audit, no cryptographic chaining
+
+  script.
+    // Tab switching
+    function showTab(tabName) {
+      // Hide all tabs
+      const tabs = document.querySelectorAll('.tab-content');
+      tabs.forEach(tab => tab.classList.remove('active'));
+
+      // Remove active from all buttons
+      const buttons = document.querySelectorAll('.tab');
+      buttons.forEach(btn => btn.classList.remove('active'));
+
+      // Show selected tab
+      document.getElementById(tabName + '-tab').classList.add('active');
+      event.target.classList.add('active');
+    }
+
+    // Worker: Request Day
+    async function requestDay(e) {
+      e.preventDefault();
+      const emp = document.getElementById('day-emp').value;
+      const period = document.getElementById('day-period').value;
+      const day = document.getElementById('day-date').value;
+
+      try {
+        const res = await fetch('/request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'day', employeeId: emp, period, day })
+        });
+        const data = await res.json();
+        const resultDiv = document.getElementById('day-result');
+
+        if (res.ok) {
+          resultDiv.innerHTML = `
+            <div class="result success">
+              <strong>✅ Success:</strong> Day allocated (Legacy - no capacity check)
+              <pre>${JSON.stringify(data, null, 2)}</pre>
+            </div>
+          `;
+        } else {
+          resultDiv.innerHTML = `
+            <div class="result error">
+              <strong>❌ Error:</strong> ${data.error || 'Request failed'}
+              <pre>${JSON.stringify(data, null, 2)}</pre>
+            </div>
+          `;
+        }
+      } catch (err) {
+        document.getElementById('day-result').innerHTML = `
+          <div class="result error">
+            <strong>❌ Network Error:</strong> ${err.message}
+          </div>
+        `;
+      }
+      return false;
+    }
+
+    // Worker: Request Week
+    async function requestWeek(e) {
+      e.preventDefault();
+      const emp = document.getElementById('week-emp').value;
+      const period = document.getElementById('week-period').value;
+      const startDay = document.getElementById('week-date').value;
+
+      try {
+        const res = await fetch('/request', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ type: 'week', employeeId: emp, period, startDay })
+        });
+        const data = await res.json();
+        const resultDiv = document.getElementById('week-result');
+
+        if (res.ok) {
+          resultDiv.innerHTML = `
+            <div class="result success">
+              <strong>✅ Success:</strong> Week allocated (Legacy - no atomicity guarantee)
+              <pre>${JSON.stringify(data, null, 2)}</pre>
+            </div>
+          `;
+        } else {
+          resultDiv.innerHTML = `
+            <div class="result error">
+              <strong>❌ Error:</strong> ${data.error || 'Request failed'}
+              <pre>${JSON.stringify(data, null, 2)}</pre>
+            </div>
+          `;
+        }
+      } catch (err) {
+        document.getElementById('week-result').innerHTML = `
+          <div class="result error">
+            <strong>❌ Network Error:</strong> ${err.message}
+          </div>
+        `;
+      }
+      return false;
+    }
+
+    // HR: Check Overbookings
+    async function checkOverbookings(e) {
+      e.preventDefault();
+      const period = document.getElementById('ob-period').value;
+      const dept = document.getElementById('ob-dept').value;
+
+      try {
+        const res = await fetch(`/admin/overbookings?period=${period}&dept=${dept}`);
+        const data = await res.json();
+        const resultDiv = document.getElementById('overbooking-result');
+
+        if (res.ok && data.overbookings) {
+          if (data.overbookings.length === 0) {
+            resultDiv.innerHTML = `
+              <div class="result success">
+                <strong>✅ No Overbookings Detected</strong>
+                <p>All days are within capacity for period ${period}, department ${dept}</p>
+              </div>
+            `;
+          } else {
+            let table = `
+              <div class="result warning">
+                <strong>⚠️ Overbookings Found: ${data.overbookings.length} day(s)</strong>
+                <table>
+                  <tr>
+                    <th>Day</th>
+                    <th>Capacity</th>
+                    <th>Allocated</th>
+                    <th>Excess</th>
+                  </tr>
+            `;
+            data.overbookings.forEach(ob => {
+              table += `
+                <tr>
+                  <td>${ob.day}</td>
+                  <td>${ob.cap}</td>
+                  <td><strong>${ob.count}</strong></td>
+                  <td><span class="badge badge-danger">+${ob.count - ob.cap}</span></td>
+                </tr>
+              `;
+            });
+            table += '</table></div>';
+            resultDiv.innerHTML = table;
+          }
+        } else {
+          resultDiv.innerHTML = `
+            <div class="result error">
+              <strong>❌ Error:</strong> Failed to check overbookings
+            </div>
+          `;
+        }
+      } catch (err) {
+        document.getElementById('overbooking-result').innerHTML = `
+          <div class="result error">
+            <strong>❌ Network Error:</strong> ${err.message}
+          </div>
+        `;
+      }
+      return false;
+    }
+
+    // HR: View Guaranteed Weeks
+    async function viewGuaranteedWeeks(e) {
+      e.preventDefault();
+      const period = document.getElementById('gw-period').value;
+      const dept = document.getElementById('gw-dept').value;
+
+      try {
+        let url = `/admin/guaranteed-weeks?period=${period}`;
+        if (dept) url += `&dept=${dept}`;
+
+        const res = await fetch(url);
+        const data = await res.json();
+        const resultDiv = document.getElementById('guaranteed-weeks-result');
+
+        if (res.ok && data.weeks) {
+          if (data.weeks.length === 0) {
+            resultDiv.innerHTML = `
+              <div class="result info">
+                <strong>ℹ️ No Guaranteed Weeks Found</strong>
+                <p>Period: ${period}, Department: ${dept || 'All'}</p>
+              </div>
+            `;
+          } else {
+            let table = `
+              <div class="result info">
+                <strong>📊 Guaranteed Weeks: ${data.count}</strong>
+                <table>
+                  <tr>
+                    <th>Period</th>
+                    <th>Department</th>
+                    <th>Week Start</th>
+                    <th>Capacity</th>
+                  </tr>
+            `;
+            data.weeks.forEach(w => {
+              table += `
+                <tr>
+                  <td>${w.period}</td>
+                  <td>${w.dept}</td>
+                  <td>${w.startDay}</td>
+                  <td><span class="badge badge-success">${w.cap}</span></td>
+                </tr>
+              `;
+            });
+            table += '</table></div>';
+            resultDiv.innerHTML = table;
+          }
+        } else {
+          resultDiv.innerHTML = `
+            <div class="result error">
+              <strong>❌ Error:</strong> Failed to load guaranteed weeks
+            </div>
+          `;
+        }
+      } catch (err) {
+        document.getElementById('guaranteed-weeks-result').innerHTML = `
+          <div class="result error">
+            <strong>❌ Network Error:</strong> ${err.message}
+          </div>
+        `;
+      }
+      return false;
+    }
+
+    // Admin: Bootstrap Data
+    async function bootstrapData() {
+      const resultDiv = document.getElementById('bootstrap-result');
+      resultDiv.innerHTML = '<div class="result info">⏳ Running bootstrap...</div>';
+
+      try {
+        const res = await fetch('/admin/bootstrap', { method: 'POST' });
+        const data = await res.json();
+
+        if (res.ok) {
+          resultDiv.innerHTML = `
+            <div class="result success">
+              <strong>✅ Bootstrap Complete</strong>
+              <pre>${JSON.stringify(data, null, 2)}</pre>
+            </div>
+          `;
+        } else {
+          resultDiv.innerHTML = `
+            <div class="result error">
+              <strong>❌ Bootstrap Failed:</strong> ${data.error || 'Unknown error'}
+            </div>
+          `;
+        }
+      } catch (err) {
+        resultDiv.innerHTML = `
+          <div class="result error">
+            <strong>❌ Network Error:</strong> ${err.message}
+          </div>
+        `;
+      }
+    }

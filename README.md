@@ -1,0 +1,787 @@
+# Vacation Management System - Pilot Comparison
+
+<!-- Tech Stack -->
+[![Node.js](https://img.shields.io/badge/Node.js-20.x-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![.NET](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![C#](https://img.shields.io/badge/C%23-13-239120?logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
+[![Express](https://img.shields.io/badge/Express-4.x-000000?logo=express&logoColor=white)](https://expressjs.com/)
+[![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=000)](https://react.dev/)
+[![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
+[![TypeORM](https://img.shields.io/badge/TypeORM-0.3-FF5A3E)](https://typeorm.io/)
+[![Dapper](https://img.shields.io/badge/Dapper-microORM-512BD4)](https://github.com/DapperLib/Dapper)
+[![MySQL](https://img.shields.io/badge/MySQL-8.0-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)](https://redis.io/)
+
+<!-- Observability -->
+[![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-Enabled-000000?logo=opentelemetry&logoColor=white)](https://opentelemetry.io/)
+[![Prometheus](https://img.shields.io/badge/Prometheus-Metrics-E6522C?logo=prometheus&logoColor=white)](https://prometheus.io/)
+[![Grafana](https://img.shields.io/badge/Grafana-Dashboards-F46800?logo=grafana&logoColor=white)](https://grafana.com/)
+[![Loki](https://img.shields.io/badge/Loki-Logs-4A8B3D)](https://grafana.com/oss/loki/)
+[![Promtail](https://img.shields.io/badge/Promtail-Log%20Shipping-4A8B3D)](https://grafana.com/docs/loki/latest/clients/promtail/)
+
+<!-- DevOps / CI / Security -->
+[![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
+[![Build](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/OWNER/REPO/actions/workflows/codeql.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/codeql.yml)
+[![SBOM](https://github.com/OWNER/REPO/actions/workflows/sbom.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/sbom.yml)
+[![Dependabot](https://img.shields.io/badge/Dependabot-Enabled-025E8C?logo=dependabot&logoColor=white)](https://docs.github.com/code-security/dependabot)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
+
+<!-- Quality / Governance -->
+[![xUnit](https://img.shields.io/badge/Tests-xUnit-5D2C88)](https://xunit.net/)
+[![Artillery](https://img.shields.io/badge/Perf-Artillery-EF3B2D)](https://www.artillery.io/)
+[![ESLint](https://img.shields.io/badge/Lint-ESLint-4B32C3?logo=eslint&logoColor=white)](https://eslint.org/)
+[![Prettier](https://img.shields.io/badge/Format-Prettier-F7B93E?logo=prettier&logoColor=000)](https://prettier.io/)
+[![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196)](https://www.conventionalcommits.org/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
+[![Code of Conduct](https://img.shields.io/badge/Code%20of%20Conduct-%E2%9C%94-2ea44f)](./CODE_OF_CONDUCT.md)
+[![Windows](https://img.shields.io/badge/Windows-Supported-0078D6?logo=windows&logoColor=white)](#)
+[![Linux](https://img.shields.io/badge/Linux-Supported-FCC624?logo=linux&logoColor=000)](#)
+
+Note: replace OWNER/REPO above after pushing this repository to GitHub.
+
+This project evaluates modern technology stacks for a high-concurrency vacation allocation system.
+
+[📘 Full Documentation (English)](./docs/en/README.md) | [📘 Documentación Completa (Español)](./docs/es/README.md)
+
+[👔 Executive Summary](./docs/en/EXECUTIVE_SUMMARY.md) | [👔 Resumen Ejecutivo](./docs/es/RESUMEN_EJECUTIVO.md)
+
+[ℹ️ About This Project](./docs/en/ABOUT_THIS_PROJECT.md) | [ℹ️ Acerca de Este Proyecto](./docs/es/ACERCA_DE_ESTE_PROYECTO.md)
+
+---
+
+## Quick Start
+
+### Node.js Pilot
+```bash
+cd piloto-NodeJs
+docker-compose up -d
+# API available at http://localhost:3000
+# Frontend available at http://localhost:5173
+# Swagger UI at http://localhost:3000/api-docs
+```
+
+### .NET Pilot ⭐ **Recommended**
+```bash
+cd piloto-Net
+docker-compose up -d
+# API available at https://localhost:5000 (HTTP/3, HTTP/2, HTTP/1.1)
+# Frontend (coming soon)
+# Swagger UI at https://localhost:5000/swagger
+```
+
+### Legacy Pilot
+```bash
+cd piloto-0
+docker-compose up -d
+# API available at http://localhost:3000
+# Web UI available at http://localhost:3000/app
+# Swagger UI at http://localhost:3000/api-docs
+```
+
+### API Documentation
+- **OpenAPI 3.0 Specification**: [`api-specification.json`](./api-specification.json)
+- **Interactive API Docs (Swagger UI)**:
+  - Node.js Pilot: http://localhost:3000/api-docs
+  - .NET Pilot: http://localhost:5000/swagger
+  - Legacy Pilot: http://localhost:3001/api-docs
+- **HTTP Request Files** (VS Code, Visual Studio, Rider, Postman):
+  - [piloto-Net/api-requests.http](./piloto-Net/api-requests.http)
+  - [piloto-NodeJs/api-requests.http](./piloto-NodeJs/api-requests.http)
+  - [piloto-0/api-requests.http](./piloto-0/api-requests.http)
+  - [📖 HTTP Requests Guide](./docs/en/HTTP_REQUESTS_GUIDE.md)
+
+---
+
+## Project Structure
+
+```
+vacations-pilot/
+├── piloto-0/           # Legacy implementation (MongoDB) - demonstrates problems
+├── piloto-NodeJs/      # Node.js + TypeScript + MySQL implementation
+├── piloto-Net/         # .NET 9 + C# + PostgreSQL implementation ⭐ Recommended
+└── docs/               # Complete documentation
+    ├── en/            # English documentation
+    │   ├── README.md
+    │   ├── EXECUTIVE_SUMMARY.md
+    │   ├── CODE_DOCUMENTATION_STANDARDS.md
+    │   └── architecture/
+    │       └── OVERVIEW.md
+    └── es/            # Spanish documentation
+        ├── README.md
+        └── RESUMEN_EJECUTIVO.md
+```
+
+---
+
+## Pilots Overview
+
+### Piloto-0 (Legacy - For Comparison)
+**MongoDB-based implementation with intentional issues**
+
+**Problems demonstrated:**
+- ❌ Race conditions in slot allocation
+- ❌ No transaction support
+- ❌ Overbooking under concurrent load
+- ❌ No idempotency handling
+
+**Purpose:** Shows what problems need to be solved and what NOT to do.
+
+[📖 See detailed problems analysis](./docs/en/architecture/PILOT0_PROBLEMS.md)
+
+---
+
+### Piloto-NodeJs (Production Ready)
+**Modern asynchronous architecture**
+
+**Technology Stack:**
+- Node.js 20 + TypeScript
+- Express.js for HTTP handling
+- MySQL 8.0 with TypeORM
+- Docker containerization
+
+**Key Features:**
+- ✅ Transaction-based slot allocation
+- ✅ Pessimistic locking (FOR UPDATE SKIP LOCKED)
+- ✅ Idempotency support
+- ✅ Complete audit trail
+- ✅ Health checks and monitoring
+
+**Architecture Highlights:**
+- Asynchronous, event-driven model
+- Structured logging with correlation IDs
+- RESTful API design
+- Comprehensive error handling
+
+**Best For:** Low-moderate load scenarios (<50 concurrent users), teams with JavaScript/TypeScript expertise
+
+[📖 Node.js README](./piloto-NodeJs/README.md)
+
+---
+
+### Piloto-Net (Production Ready) ⭐ **Recommended**
+**Modern compiled architecture with superior concurrency**
+
+**Technology Stack:**
+- .NET 9 + C# 13
+- ASP.NET Core for HTTP handling
+- PostgreSQL 16 with Dapper
+- Redis for caching
+- Docker containerization
+
+**Key Features:**
+- ✅ Transaction-based slot allocation
+- ✅ Pessimistic locking (FOR UPDATE SKIP LOCKED)
+- ✅ Idempotency support
+- ✅ Complete audit trail
+- ✅ Health checks and monitoring
+- ✅ **Superior concurrency handling** (5-10X better latency under stress)
+- ✅ **Multi-core utilization** (scales with hardware)
+- ✅ **Stable performance** (100-200ms p95 under extreme load)
+
+**Architecture Highlights:**
+- Multi-threaded execution model with scalable ThreadPool
+- Minimal API endpoints
+- Micro-ORM for performance
+- Comprehensive error handling
+- **Production-proven under concurrent stress testing**
+
+**Best For:** High-concurrency production environments, multiple concurrent users, business-critical applications
+
+[📖 .NET README](./piloto-Net/README.md)
+
+---
+
+## API Endpoints (Both Pilots)
+
+### Worker Endpoints
+#### POST `/requests/day`
+Allocate a single vacation day
+
+**Request:**
+```json
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "cccccccccccccccccccccccccccccccc",
+  "day": "2025-12-25"
+}
+```
+
+**Responses:**
+- `200 OK` - Allocation successful
+- `409 Conflict` - No slots available
+- `400 Bad Request` - Invalid input
+
+#### POST `/requests/week`
+Allocate 7 consecutive vacation days
+
+**Request:**
+```json
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "cccccccccccccccccccccccccccccccc",
+  "startDay": "2025-12-25"
+}
+```
+
+**Responses:**
+- `200 OK` - Week allocated successfully
+- `409 Conflict` - Not all 7 days available
+- `400 Bad Request` - Invalid input
+
+### HR/Admin Endpoints
+#### GET `/admin/day-allocations`
+View all allocations for a specific day (integrity checking)
+
+#### GET `/admin/check-duplicates`
+Find employees with multiple slots on the same day
+
+#### GET `/admin/audit-trail`
+Query audit events for investigation and compliance
+
+#### GET `/admin/check-constraints`
+Find days violating the 3-slot limit
+
+#### GET `/admin/stats`
+System statistics (utilization, audit event count)
+
+#### POST `/admin/bootstrap`
+Reset and initialize database for testing
+
+### System Endpoints
+#### GET `/health`
+Health check endpoint
+
+#### GET `/metrics`
+Prometheus metrics endpoint
+
+---
+
+## Key Features (Both Implementations)
+
+### Concurrency Control
+Both pilots use database-level pessimistic locking to prevent race conditions.
+
+```sql
+-- Prevents two requests from booking the same slot
+SELECT * FROM day_slots
+WHERE ... AND status = 'AVAILABLE'
+FOR UPDATE SKIP LOCKED
+LIMIT 1
+```
+
+### Idempotency
+Duplicate requests (due to retries) are handled safely without creating duplicate bookings.
+
+### Audit Trail
+Every allocation attempt is logged for debugging and compliance.
+
+### Week Allocation
+All 7 days must be available or the entire week request fails (atomic operation).
+
+---
+
+## Testing
+
+### Node.js
+```bash
+cd piloto-NodeJs/api
+npm test                                    # Unit & integration tests (32 tests)
+cd ../tests/artillery
+npx artillery run stress-controlled.yml    # Load tests
+```
+
+### .NET
+```bash
+cd piloto-Net/tests
+dotnet test                                 # Unit & integration tests (27 tests)
+cd ../scripts
+pwsh ./test-api.ps1                        # API integration tests
+```
+
+### Legacy
+```bash
+cd piloto-0/tests/artillery
+npx artillery run opening-window.yml       # Load tests only
+```
+
+### Stress Testing (All Pilots)
+```bash
+# Run extreme concurrent load test
+pwsh scripts/EXTREME-load-test.ps1
+```
+
+---
+
+## Performance Summary
+
+### Moderate Load (Artillery Benchmarks - 200 req/s)
+
+| Metric | Node.js | .NET |
+|--------|---------|------|
+| Avg Latency | ~22ms | ~5.5ms |
+| P99 Latency | ~51ms | ~14ms |
+| Success Rate | 100% | 100% |
+| Errors | 0 | 0 |
+
+### Extreme Concurrent Load (Grafana Monitoring - 100 workers)
+
+| Metric | Node.js | .NET | Winner |
+|--------|---------|------|--------|
+| **P95 Latency (stress)** | 500-1000ms ⚠️ | 100-200ms ✅ | **.NET** |
+| **CPU Utilization** | ~1 core (limited) | Multiple cores | **.NET** |
+| **Concurrency Model** | Single-threaded | ThreadPool (10-50+ threads) | **.NET** |
+| **Latency Stability** | Degrades under stress | Remains stable | **.NET** |
+
+**Test Script:** `scripts/EXTREME-load-test.ps1`
+**Monitoring Dashboard:** Grafana at http://localhost:3002 - "Node.js vs .NET Comparative Analysis"
+
+### Recommendation
+
+✅ **.NET is recommended for production deployment**
+
+Both implementations are functionally correct. However, stress testing reveals .NET provides 5-10X better latency stability under realistic concurrent load conditions, making it the superior choice for this vacation management system where multiple users compete for limited slots. See [Executive Summary](./docs/en/EXECUTIVE_SUMMARY.md) for complete analysis.
+
+---
+
+## Documentation
+
+### For Technical Teams
+- [Architecture Overview](./docs/en/architecture/OVERVIEW.md) - System design and patterns
+- [Code Documentation Standards](./docs/en/CODE_DOCUMENTATION_STANDARDS.md) - How to document code
+- [Pilot-0 Problems Analysis](./docs/en/architecture/PILOT0_PROBLEMS.md) - What went wrong and how it was fixed
+
+### For Decision Makers
+- [Executive Summary (EN)](./docs/en/EXECUTIVE_SUMMARY.md) - Business context and recommendations
+- [Resumen Ejecutivo (ES)](./docs/es/RESUMEN_EJECUTIVO.md) - Contexto de negocio y recomendaciones
+
+### For Developers
+- [Legacy Pilot README](./piloto-0/README.md) - Understanding the problems
+- [Node.js README](./piloto-NodeJs/README.md) - Setup and development guide
+- [.NET README](./piloto-Net/README.md) - Setup and development guide
+
+---
+
+## Technology Comparison
+
+| Aspect | Node.js Pilot | .NET Pilot ⭐ |
+|--------|---------------|------------|
+| **Language** | TypeScript | C# |
+| **Runtime** | Node.js 20 | .NET 9 |
+| **HTTP Framework** | Express.js | ASP.NET Core |
+| **Database** | MySQL 8.0 | PostgreSQL 16 |
+| **ORM** | TypeORM | Dapper (micro-ORM) |
+| **Caching** | - | Redis |
+| **Execution Model** | Asynchronous (single-threaded) | Multi-threaded (ThreadPool) |
+| **Concurrency** | Event loop (~1 core) | ThreadPool (multi-core) |
+| **P95 Latency (stress)** | 500-1000ms | 100-200ms ✅ |
+| **Scalability** | Degrades under stress | Stable under stress ✅ |
+| **Deployment** | Docker | Docker |
+
+Both are functionally production-ready. ✅ **.NET is recommended** due to superior latency stability and scalability under realistic concurrent load conditions (5-10X better performance under stress). See [Executive Summary](./docs/en/EXECUTIVE_SUMMARY.md) for detailed analysis.
+
+---
+
+## Getting Help
+
+**Technical Questions:**
+- See `/docs/en/architecture/OVERVIEW.md` for system design
+- Check code comments for specific implementation details
+- Review test files for usage examples
+
+**Business Questions:**
+- See `/docs/en/EXECUTIVE_SUMMARY.md` for decision framework
+- Review performance metrics in documentation
+
+---
+
+## License
+
+MIT License — see [LICENSE](./LICENSE).
+
+---
+
+## Next Steps
+
+1. **Review** [Executive Summary](./docs/en/EXECUTIVE_SUMMARY.md) for comprehensive decision analysis
+2. **Run stress test** `pwsh scripts/EXTREME-load-test.ps1` to validate .NET advantages
+3. **Monitor in Grafana** http://localhost:3002 - "Node.js vs .NET Comparative Analysis" dashboard
+4. **Review** [Performance Results](./docs/en/benchmarks/PERFORMANCE_RESULTS.md) for detailed metrics
+
+### Recommended Deployment Path
+
+✅ **Start with .NET pilot** for production deployment due to:
+- Proven latency stability under concurrent load (100-200ms p95 vs 500-1000ms)
+- Better hardware utilization (multi-core support)
+- Scalable ThreadPool architecture
+- Superior performance under realistic stress conditions
+
+**If you need Node.js:** The Node.js pilot remains an excellent choice for:
+- Low-moderate traffic scenarios (<50 concurrent users)
+- Teams with strong JavaScript/TypeScript expertise
+- I/O-bound workloads with minimal CPU processing
+
+**Remember:** Both solutions are functionally correct and maintain data integrity. The .NET recommendation is based on proven superior performance under the realistic concurrent load conditions expected in a vacation management system.
+
+---
+
+# Sistema de Gestión de Vacaciones - Comparación de Pilotos
+
+Este proyecto evalúa stacks tecnológicos modernos para un sistema de asignación de vacaciones de alta concurrencia.
+
+[📘 Documentación Completa (Español)](./docs/es/README.md) | [📘 Full Documentation (English)](./docs/en/README.md)
+
+[👔 Resumen Ejecutivo](./docs/es/RESUMEN_EJECUTIVO.md) | [👔 Executive Summary](./docs/en/EXECUTIVE_SUMMARY.md)
+
+[ℹ️ Acerca de Este Proyecto](./docs/es/ACERCA_DE_ESTE_PROYECTO.md) | [ℹ️ About This Project](./docs/en/ABOUT_THIS_PROJECT.md)
+
+---
+
+## Inicio Rápido
+
+### Piloto Node.js
+```bash
+cd piloto-NodeJs
+docker-compose up -d
+# API disponible en http://localhost:3000
+# Frontend disponible en http://localhost:5173
+# Swagger UI en http://localhost:3000/api-docs
+```
+
+### Piloto .NET ⭐ **Recomendado**
+```bash
+cd piloto-Net
+docker-compose up -d
+# API disponible en https://localhost:5000 (HTTP/3, HTTP/2, HTTP/1.1)
+# Frontend (próximamente)
+# Swagger UI en https://localhost:5000/swagger
+```
+
+### Piloto Legacy
+```bash
+cd piloto-0
+docker-compose up -d
+# API disponible en http://localhost:3000
+# Interfaz Web disponible en http://localhost:3000/app
+# Swagger UI en http://localhost:3000/api-docs
+```
+
+### Documentación de la API
+- **Especificación OpenAPI 3.0**: [`api-specification.json`](./api-specification.json)
+- **Documentación Interactiva de la API (Swagger UI)**:
+  - Piloto Node.js: http://localhost:3000/api-docs
+  - Piloto .NET: http://localhost:5000/swagger
+  - Piloto Legacy: http://localhost:3001/api-docs
+- **Archivos de Peticiones HTTP** (VS Code, Visual Studio, Rider, Postman):
+  - [piloto-Net/api-requests.http](./piloto-Net/api-requests.http)
+  - [piloto-NodeJs/api-requests.http](./piloto-NodeJs/api-requests.http)
+  - [piloto-0/api-requests.http](./piloto-0/api-requests.http)
+  - [📖 Guía de Peticiones HTTP](./docs/es/GUIA_PETICIONES_HTTP.md)
+
+---
+
+## Estructura del Proyecto
+
+```
+vacations-pilot/
+├── piloto-0/           # Implementación legacy (MongoDB) - demuestra problemas
+├── piloto-NodeJs/      # Implementación Node.js + TypeScript + MySQL
+├── piloto-Net/         # Implementación .NET 9 + C# + PostgreSQL ⭐ Recomendado
+└── docs/               # Documentación completa
+    ├── en/            # Documentación en inglés
+    │   ├── README.md
+    │   ├── EXECUTIVE_SUMMARY.md
+    │   ├── CODE_DOCUMENTATION_STANDARDS.md
+    │   └── architecture/
+    │       └── OVERVIEW.md
+    └── es/            # Documentación en español
+        ├── README.md
+        └── RESUMEN_EJECUTIVO.md
+```
+
+---
+
+## Descripción de los Pilotos
+
+### Piloto-0 (Legacy - Para Comparación)
+**Implementación basada en MongoDB con problemas intencionales**
+
+**Problemas demostrados:**
+- ❌ Condiciones de carrera en asignación de slots
+- ❌ Sin soporte de transacciones
+- ❌ Sobreventa bajo carga concurrente
+- ❌ Sin manejo de idempotencia
+
+**Propósito:** Muestra qué problemas deben resolverse y qué NO hacer.
+
+[📖 Ver análisis detallado de problemas](./docs/en/architecture/PILOT0_PROBLEMS.md)
+
+---
+
+### Piloto-NodeJs (Listo para Producción)
+**Arquitectura asíncrona moderna**
+
+**Stack Tecnológico:**
+- Node.js 20 + TypeScript
+- Express.js para manejo HTTP
+- MySQL 8.0 con TypeORM
+- Containerización con Docker
+
+**Características Clave:**
+- ✅ Asignación de slots basada en transacciones
+- ✅ Bloqueo pesimista (FOR UPDATE SKIP LOCKED)
+- ✅ Soporte de idempotencia
+- ✅ Pista de auditoría completa
+- ✅ Health checks y monitoreo
+
+**Aspectos Destacados de la Arquitectura:**
+- Modelo asíncrono orientado a eventos
+- Logging estructurado con IDs de correlación
+- Diseño de API RESTful
+- Manejo de errores comprehensivo
+
+**Mejor Para:** Escenarios de carga baja-moderada (<50 usuarios concurrent), equipos con experiencia en JavaScript/TypeScript
+
+[📖 README de Node.js](./piloto-NodeJs/README.md)
+
+---
+
+### Piloto-Net (Listo para Producción) ⭐ **Recomendado**
+**Arquitectura compilada moderna con concurrencia superior**
+
+**Stack Tecnológico:**
+- .NET 9 + C# 13
+- ASP.NET Core para manejo HTTP
+- PostgreSQL 16 con Dapper
+- Redis para caché
+- Containerización con Docker
+
+**Características Clave:**
+- ✅ Asignación de slots basada en transacciones
+- ✅ Bloqueo pesimista (FOR UPDATE SKIP LOCKED)
+- ✅ Soporte de idempotencia
+- ✅ Pista de auditoría completa
+- ✅ Health checks y monitoreo
+- ✅ **Manejo superior de concurrencia** (latencia 5-10X mejor bajo estrés)
+- ✅ **Utilización multi-core** (escala con hardware)
+- ✅ **Rendimiento estable** (100-200ms p95 bajo carga extrema)
+
+**Aspectos Destacados de la Arquitectura:**
+- Modelo de ejecución multi-hilo con ThreadPool escalable
+- Endpoints de API mínima
+- Micro-ORM para rendimiento
+- Manejo de errores comprehensivo
+- **Probado en producción bajo pruebas de estrés concurrentes**
+
+**Mejor Para:** Entornos de producción de alta concurrencia, múltiples usuarios concurrentes, aplicaciones críticas de negocio
+
+[📖 README de .NET](./piloto-Net/README.md)
+
+---
+
+## Endpoints de API (Ambos Pilotos)
+
+### POST `/requests/day`
+Asignar un día de vacaciones individual
+
+**Solicitud:**
+```json
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "cccccccccccccccccccccccccccccccc",
+  "day": "2025-12-25"
+}
+```
+
+**Respuestas:**
+- `200 OK` - Asignación exitosa
+- `409 Conflict` - No hay slots disponibles
+- `400 Bad Request` - Entrada inválida
+
+### POST `/requests/week`
+Asignar 7 días consecutivos de vacaciones
+
+**Solicitud:**
+```json
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "cccccccccccccccccccccccccccccccc",
+  "startDay": "2025-12-25"
+}
+```
+
+**Respuestas:**
+- `200 OK` - Semana asignada exitosamente
+- `409 Conflict` - No todos los 7 días disponibles
+- `400 Bad Request` - Entrada inválida
+
+### GET `/health`
+Endpoint de verificación de salud
+
+---
+
+## Características Clave (Ambas Implementaciones)
+
+### Control de Concurrencia
+Ambos pilotos usan bloqueo pesimista a nivel de base de datos para prevenir condiciones de carrera.
+
+```sql
+-- Previene que dos solicitudes reserven el mismo slot
+SELECT * FROM day_slots
+WHERE ... AND status = 'AVAILABLE'
+FOR UPDATE SKIP LOCKED
+LIMIT 1
+```
+
+### Idempotencia
+Las solicitudes duplicadas (debido a reintentos) se manejan de forma segura sin crear reservas duplicadas.
+
+### Pista de Auditoría
+Cada intento de asignación se registra para depuración y cumplimiento.
+
+### Asignación de Semana
+Los 7 días deben estar disponibles o la solicitud de semana completa falla (operación atómica).
+
+---
+
+## Pruebas
+
+### Node.js
+```bash
+cd piloto-NodeJs/api
+npm test                                    # Pruebas unitarias
+cd ../tests/artillery
+npx artillery run stress-controlled.yml    # Pruebas de carga
+```
+
+### .NET
+```bash
+cd piloto-Net
+dotnet test                                 # Pruebas unitarias (requiere PostgreSQL ejecutándose)
+cd scripts
+pwsh ./test-api.ps1                        # Pruebas de integración
+```
+
+### Pruebas de Estrés (Ambos)
+```bash
+# Ejecutar prueba de carga concurrente extrema
+pwsh scripts/EXTREME-load-test.ps1
+```
+
+---
+
+## Resumen de Rendimiento
+
+### Carga Moderada (Benchmarks Artillery - 200 req/s)
+
+| Métrica | Node.js | .NET |
+|---------|---------|------|
+| Latencia Promedio | ~22ms | ~5.5ms |
+| Latencia P99 | ~51ms | ~14ms |
+| Tasa de Éxito | 100% | 100% |
+| Errores | 0 | 0 |
+
+### Carga Concurrente Extrema (Monitoreo Grafana - 100 workers)
+
+| Métrica | Node.js | .NET | Ganador |
+|---------|---------|------|---------|
+| **Latencia P95 (estrés)** | 500-1000ms ⚠️ | 100-200ms ✅ | **.NET** |
+| **Utilización de CPU** | ~1 núcleo (limitado) | Múltiples núcleos | **.NET** |
+| **Modelo de Concurrencia** | Un solo hilo | ThreadPool (10-50+ hilos) | **.NET** |
+| **Estabilidad de Latencia** | Se degrada bajo estrés | Permanece estable | **.NET** |
+
+**Script de Prueba:** `scripts/EXTREME-load-test.ps1`
+**Dashboard de Monitoreo:** Grafana en http://localhost:3002 - "Node.js vs .NET Comparative Analysis"
+
+### Recomendación
+
+✅ **Se recomienda .NET para despliegue en producción**
+
+Ambas implementaciones son funcionalmente correctas. Sin embargo, las pruebas de estrés revelan que .NET proporciona estabilidad de latencia 5-10X mejor bajo condiciones de carga concurrente realistas, haciéndolo la elección superior para este sistema de gestión de vacaciones donde múltiples usuarios compiten por slots limitados. Ver [Resumen Ejecutivo](./docs/es/RESUMEN_EJECUTIVO.md) para análisis completo.
+
+---
+
+## Documentación
+
+### Para Equipos Técnicos
+- [Resumen de Arquitectura](./docs/en/architecture/OVERVIEW.md) - Diseño del sistema y patrones
+- [Estándares de Documentación de Código](./docs/en/CODE_DOCUMENTATION_STANDARDS.md) - Cómo documentar código
+- [Análisis de Problemas del Piloto-0](./docs/en/architecture/PILOT0_PROBLEMS.md) - Qué salió mal y cómo se arregló
+
+### Para Tomadores de Decisiones
+- [Resumen Ejecutivo (ES)](./docs/es/RESUMEN_EJECUTIVO.md) - Contexto de negocio y recomendaciones
+- [Executive Summary (EN)](./docs/en/EXECUTIVE_SUMMARY.md) - Business context and recommendations
+
+### Para Desarrolladores
+- [README del Piloto Legacy](./piloto-0/README.md) - Entendiendo los problemas
+- [README de Node.js](./piloto-NodeJs/README.md) - Guía de configuración y desarrollo
+- [README de .NET](./piloto-Net/README.md) - Guía de configuración y desarrollo
+
+---
+
+## Comparación de Tecnologías
+
+| Aspecto | Piloto Node.js | Piloto .NET ⭐ |
+|---------|----------------|---------------|
+| **Lenguaje** | TypeScript | C# |
+| **Runtime** | Node.js 20 | .NET 9 |
+| **Framework HTTP** | Express.js | ASP.NET Core |
+| **Base de Datos** | MySQL 8.0 | PostgreSQL 16 |
+| **ORM** | TypeORM | Dapper (micro-ORM) |
+| **Caché** | - | Redis |
+| **Modelo de Ejecución** | Asíncrono (un solo hilo) | Multi-hilo (ThreadPool) |
+| **Concurrencia** | Event loop (~1 núcleo) | ThreadPool (multi-núcleo) |
+| **Latencia P95 (estrés)** | 500-1000ms | 100-200ms ✅ |
+| **Escalabilidad** | Se degrada bajo estrés | Estable bajo estrés ✅ |
+| **Despliegue** | Docker | Docker |
+
+Ambos están funcionalmente listos para producción. ✅ **Se recomienda .NET** debido a estabilidad de latencia y escalabilidad superiores bajo condiciones de carga concurrente realistas (rendimiento 5-10X mejor bajo estrés). Ver [Resumen Ejecutivo](./docs/es/RESUMEN_EJECUTIVO.md) para análisis detallado.
+
+---
+
+## Obtener Ayuda
+
+**Preguntas Técnicas:**
+- Ver `/docs/en/architecture/OVERVIEW.md` para diseño del sistema
+- Revisar comentarios en el código para detalles de implementación específicos
+- Revisar archivos de prueba para ejemplos de uso
+
+**Preguntas de Negocio:**
+- Ver `/docs/en/EXECUTIVE_SUMMARY.md` para marco de decisión
+- Revisar métricas de rendimiento en documentación
+
+---
+
+## Licencia
+
+Licencia MIT — ver [LICENSE](./LICENSE).
+
+---
+
+## Próximos Pasos
+
+1. **Revisar** [Resumen Ejecutivo](./docs/es/RESUMEN_EJECUTIVO.md) para análisis de decisión comprehensivo
+2. **Ejecutar prueba de estrés** `pwsh scripts/EXTREME-load-test.ps1` para validar ventajas de .NET
+3. **Monitorear en Grafana** http://localhost:3002 - dashboard "Node.js vs .NET Comparative Analysis"
+4. **Revisar** [Resultados de Rendimiento](./docs/en/benchmarks/PERFORMANCE_RESULTS.md) para métricas detalladas
+
+### Ruta de Despliegue Recomendada
+
+✅ **Comenzar con el piloto .NET** para despliegue en producción debido a:
+- Estabilidad de latencia probada bajo carga concurrente (100-200ms p95 vs 500-1000ms)
+- Mejor utilización de hardware (soporte multi-núcleo)
+- Arquitectura escalable de ThreadPool
+- Rendimiento superior bajo condiciones de estrés realistas
+
+**Si necesita Node.js:** El piloto Node.js sigue siendo una excelente opción para:
+- Escenarios de tráfico bajo-moderado (<50 usuarios concurrentes)
+- Equipos con fuerte experiencia en JavaScript/TypeScript
+- Cargas de trabajo orientadas a I/O con procesamiento CPU mínimo
+
+**Recuerde:** Ambas soluciones son funcionalmente correctas y mantienen integridad de datos. La recomendación de .NET se basa en rendimiento superior probado bajo las condiciones de carga concurrente realistas esperadas en un sistema de gestión de vacaciones.

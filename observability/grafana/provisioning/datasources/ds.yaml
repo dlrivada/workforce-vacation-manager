@@ -1,0 +1,63 @@
+apiVersion: 1
+
+deleteDatasources:
+  - name: Prometheus
+  - name: Loki
+  - name: Jaeger
+
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    url: http://prometheus:9090
+    uid: prometheus-uid
+    isDefault: true
+    editable: false
+    jsonData:
+      httpMethod: GET
+      queryTimeout: 60s
+
+  - name: Loki
+    type: loki
+    access: proxy
+    url: http://loki:3100
+    uid: loki-uid
+    editable: false
+
+  - name: Jaeger
+    type: jaeger
+    access: proxy
+    url: http://jaeger:16686
+    uid: jaeger-uid
+    editable: false
+
+  - name: MySQL-Direct
+    type: mysql
+    access: proxy
+    url: nodejs-mysql:3306
+    uid: mysql-direct-uid
+    database: vacations
+    user: root
+    secureJsonData:
+      password: root
+    editable: false
+    jsonData:
+      maxOpenConns: 100
+      maxIdleConns: 100
+      maxIdleConnsAuto: true
+
+  - name: PostgreSQL-Direct
+    type: postgres
+    access: proxy
+    url: dotnet-postgres:5432
+    uid: postgres-direct-uid
+    database: vacations
+    user: app
+    secureJsonData:
+      password: app
+    editable: false
+    jsonData:
+      sslmode: disable
+      maxOpenConns: 100
+      maxIdleConns: 100
+      maxIdleConnsAuto: true

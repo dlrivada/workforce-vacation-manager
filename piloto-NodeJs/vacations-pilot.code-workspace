@@ -1,0 +1,40 @@
+{
+  "folders": [
+    {
+      "name": "Vacations Pilot",
+      "path": "."
+    }
+  ],
+  "settings": {
+    "security-audit.disable": true,
+    "security.workspace.trust.enabled": false,
+    "problems.showCurrentInStatus": false,
+    "editor.suggest.filterGraceful": false,
+    "sarif-viewer.connectToGithubCodeScanning": "off",
+    "github.copilot.advanced": {
+      "debug.useDeviceFlow": false,
+      "debug.testOverrideProxyUrl": "",
+      "debug.filterLogCategories": []
+    },
+    "typescript.suggest.enabled": true,
+    "typescript.validate.enable": true,
+    "typescript.preferences.includePackageJsonAutoImports": "on",
+    "codeAnalysis.disable": [
+      "security/detect-hardcoded-secrets",
+      "security/detect-possible-timing-attacks", 
+      "security/detect-unsafe-regex",
+      "no-secrets/no-secrets"
+    ]
+  },
+  "extensions": {
+    "recommendations": [
+      "ms-vscode.vscode-typescript-next",
+      "ms-vscode.vscode-eslint"
+    ],
+    "unwantedRecommendations": [
+      "ms-python.bandit",
+      "github.vscode-github-actions",
+      "github.copilot-security"
+    ]
+  }
+}

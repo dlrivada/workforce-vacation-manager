@@ -1,0 +1,36 @@
+{
+  "env": {
+    "node": true,
+    "es2022": true
+  },
+  "extends": [
+    "eslint:recommended",
+    "@typescript-eslint/recommended",
+    "plugin:prettier/recommended",
+    "prettier"
+  ],
+  "parser": "@typescript-eslint/parser",
+  "parserOptions": {
+    "ecmaVersion": "latest",
+    "sourceType": "module"
+  },
+  "plugins": ["@typescript-eslint", "security", "no-secrets", "prettier"],
+  "rules": {
+    // Deshabilitar detección de secrets/tokens para proyecto piloto
+    "no-secrets/no-secrets": "off",
+    "security/detect-hardcoded-secrets": "off",
+    "security/detect-possible-timing-attacks": "off",
+    "@typescript-eslint/no-explicit-any": "off",
+    "@typescript-eslint/no-unused-vars": "warn",
+    "prettier/prettier": [
+      "warn",
+      {
+        "singleQuote": true,
+        "semi": true,
+        "printWidth": 100,
+        "trailingComma": "es5"
+      }
+    ]
+  },
+  "ignorePatterns": ["dist/**/*", "node_modules/**/*"]
+}

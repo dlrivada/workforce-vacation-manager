@@ -1,0 +1,279 @@
+### Vacation API - Piloto-Net (.NET 9)
+### Port: 5000 (HTTPS)
+###
+### This file contains HTTP requests for testing the .NET vacation allocation API
+### Compatible with Visual Studio, VS Code (REST Client extension), Rider, and IntelliJ
+###
+### Usage:
+### - Click "Send Request" above each request in VS Code (requires REST Client extension)
+### - Or use Visual Studio's built-in HTTP Request support
+### - Or import into Postman/Thunder Client
+
+@baseUrl = https://localhost:5000
+@contentType = application/json
+
+### Health Check
+GET {{baseUrl}}/health
+Accept: application/json
+
+###
+
+### Swagger UI (open in browser)
+# https://localhost:5000/swagger
+
+###
+
+### OpenAPI Specification (JSON)
+GET {{baseUrl}}/api-docs/json
+Accept: application/json
+
+###
+
+### Prometheus Metrics
+GET {{baseUrl}}/metrics
+Accept: text/plain
+
+###
+
+# ============================================================================
+# Day Allocation Endpoints
+# ============================================================================
+
+### Allocate a single day (success case)
+POST {{baseUrl}}/requests/day
+Content-Type: {{contentType}}
+Idempotency-Key: test-day-001
+
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "cccccccccccccccccccccccccccccccc",
+  "day": "2025-06-15"
+}
+
+###
+
+### Allocate a single day with idempotency (retry - should return same result)
+POST {{baseUrl}}/requests/day
+Content-Type: {{contentType}}
+Idempotency-Key: test-day-001
+
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "cccccccccccccccccccccccccccccccc",
+  "day": "2025-06-15"
+}
+
+###
+
+### Allocate another day for different employee
+POST {{baseUrl}}/requests/day
+Content-Type: {{contentType}}
+Idempotency-Key: test-day-002
+
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "dddddddddddddddddddddddddddddddd",
+  "day": "2025-07-20"
+}
+
+###
+
+### Allocate a day (invalid date format - should return 400)
+POST {{baseUrl}}/requests/day
+Content-Type: {{contentType}}
+
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "cccccccccccccccccccccccccccccccc",
+  "day": "15/06/2025"
+}
+
+###
+
+### Allocate a day (invalid hex ID - should return 400)
+POST {{baseUrl}}/requests/day
+Content-Type: {{contentType}}
+
+{
+  "periodIdHex": "invalid-id",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "cccccccccccccccccccccccccccccccc",
+  "day": "2025-06-15"
+}
+
+###
+
+# ============================================================================
+# Week Allocation Endpoints
+# ============================================================================
+
+### Allocate a full week (7 consecutive days)
+POST {{baseUrl}}/requests/week
+Content-Type: {{contentType}}
+
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "startDay": "2025-08-04"
+}
+
+###
+
+### Allocate a week (retry - should return 409 if already allocated)
+POST {{baseUrl}}/requests/week
+Content-Type: {{contentType}}
+
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "startDay": "2025-08-04"
+}
+
+###
+
+### Allocate another week for different employee
+POST {{baseUrl}}/requests/week
+Content-Type: {{contentType}}
+
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "ffffffffffffffffffffffffffffffff",
+  "startDay": "2025-09-01"
+}
+
+###
+
+### Allocate a week (invalid start day - should return 400)
+POST {{baseUrl}}/requests/week
+Content-Type: {{contentType}}
+
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "cccccccccccccccccccccccccccccccc",
+  "startDay": "2025-13-40"
+}
+
+###
+
+# ============================================================================
+# Admin Endpoints
+# ============================================================================
+
+### Bootstrap test data (reset database for testing)
+POST {{baseUrl}}/admin/bootstrap
+Content-Type: {{contentType}}
+
+###
+
+### Cleanup expired HELD slots
+DELETE {{baseUrl}}/requests/cleanup
+
+###
+
+### Get day allocations for a specific day
+### Shows all allocated slots for integrity checking
+GET {{baseUrl}}/admin/day-allocations?day=2025-12-25&deptIdHex=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+Accept: application/json
+
+###
+
+### Check for duplicate allocations (same employee, same day, multiple slots)
+### Should return 0 duplicates in a healthy system
+GET {{baseUrl}}/admin/check-duplicates
+Accept: application/json
+
+###
+
+### Check for duplicates filtered by department
+GET {{baseUrl}}/admin/check-duplicates?deptIdHex=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+Accept: application/json
+
+###
+
+### Get audit trail - all events
+GET {{baseUrl}}/admin/audit-trail?limit=50
+Accept: application/json
+
+###
+
+### Get audit trail filtered by day
+GET {{baseUrl}}/admin/audit-trail?day=2025-12-25&limit=20
+Accept: application/json
+
+###
+
+### Get audit trail filtered by correlation ID
+GET {{baseUrl}}/admin/audit-trail?correlationId=abc-123&limit=10
+Accept: application/json
+
+###
+
+### Check constraint violations (days with >3 slots)
+### Should return 0 violations in a healthy system
+GET {{baseUrl}}/admin/check-constraints
+Accept: application/json
+
+###
+
+### Check constraints filtered by department
+GET {{baseUrl}}/admin/check-constraints?deptIdHex=bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+Accept: application/json
+
+###
+
+### Get system statistics
+### Shows total/allocated/available slots and utilization percentage
+GET {{baseUrl}}/admin/stats
+Accept: application/json
+
+###
+
+# ============================================================================
+# Edge Cases & Load Testing Examples
+# ============================================================================
+
+### Try to allocate a day that doesn't exist (should return 400)
+POST {{baseUrl}}/requests/day
+Content-Type: {{contentType}}
+
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "cccccccccccccccccccccccccccccccc",
+  "day": "2025-02-30"
+}
+
+###
+
+### Try to allocate a week starting on February 28 (should handle leap years)
+POST {{baseUrl}}/requests/week
+Content-Type: {{contentType}}
+
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "employeeIdHex": "cccccccccccccccccccccccccccccccc",
+  "startDay": "2025-02-28"
+}
+
+###
+
+### Allocate with missing required field (should return 400)
+POST {{baseUrl}}/requests/day
+Content-Type: {{contentType}}
+
+{
+  "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "day": "2025-06-15"
+}
+
+###

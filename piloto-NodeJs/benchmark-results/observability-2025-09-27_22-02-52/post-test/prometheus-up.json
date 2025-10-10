@@ -1,0 +1,52 @@
+{
+  "status": "success",
+  "data": {
+    "resultType": "vector",
+    "result": [
+      {
+        "metric": {
+          "__name__": "up",
+          "instance": "api:3000",
+          "job": "vacation-api"
+        },
+        "value": [
+          1759003717.039,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "up",
+          "instance": "localhost:9090",
+          "job": "prometheus"
+        },
+        "value": [
+          1759003717.039,
+          "1"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "up",
+          "instance": "mysql-exporter:9104",
+          "job": "mysql-exporter"
+        },
+        "value": [
+          1759003717.039,
+          "0"
+        ]
+      },
+      {
+        "metric": {
+          "__name__": "up",
+          "instance": "node-exporter:9100",
+          "job": "node-exporter"
+        },
+        "value": [
+          1759003717.039,
+          "0"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,656 @@
+# CLAUDE — Guía de colaboración para IA (estilo Claude)
+
+Última actualización: 2025-10-10
+Ámbito: Documentación, programación, testing, observabilidad y mantenimiento del proyecto
+
+## Objetivo
+
+Establecer reglas claras y verificables para que una IA contribuya a la documentación del repositorio sin romper la estructura bilingüe, manteniendo la coherencia, evitando duplicados y pasando los linters.
+
+## Principios clave
+
+- Separación estricta de idiomas: cada archivo en un solo idioma (EN o ES), nunca mixto.
+- Un único README por raíz de idioma: `docs/en/README.md` y `docs/es/README.md`.
+- Todo el contenido real vive en subcarpetas espejo: `architecture/`, `guides/`, `benchmarks/`, `executive/`, `observability/`, `http/`, `standards/`, `provenance/`, `maps/`.
+- Los mapas de documentación son canónicos y deben mantenerse siempre actualizados y cruzados EN/ES.
+- Usar diagramas Mermaid de forma consistente donde aporten claridad (arquitectura, flujos, estados).
+- Mantener formato, fechas “Last Updated” y enlaces relativos correctos tras cada cambio.
+
+## Estructura y ubicaciones canónicas
+
+- Inglés (`docs/en/`):
+  - Executive summary: `executive/EXECUTIVE_SUMMARY.md`
+  - Map: `maps/DOCUMENTATION_MAP.md`
+  - Guías: `guides/*.md` (p.ej., `DEPLOYMENT.md`, `TESTING.md`, `HTTP3_IMPLEMENTATION.md`, `performance-testing.md`, `SECURITY_CI.md`)
+  - Arquitectura: `architecture/*.md` (p.ej., `OVERVIEW.md`, `PILOT0_PROBLEMS.md`)
+  - Estándares: `standards/CODE_DOCUMENTATION_STANDARDS.md`
+  - Observabilidad: `observability/overview.md`
+  - Benchmarks: `benchmarks/PERFORMANCE_RESULTS.md`
+  - Sobre el proyecto: `about/` (contexto), no en la raíz
+- Español (`docs/es/`) con espejos 1:1:
+  - Resumen ejecutivo: `executive/RESUMEN_EJECUTIVO.md`
+  - Mapa: `maps/MAPA_DOCUMENTACION.md`
+  - Guías: `guides/*.md` (p.ej., `DEPLOYMENT.md`, `TESTING.md`, `HTTP3_IMPLEMENTATION.md`, `performance-testing.md`, `SECURITY_CI.md`)
+  - Arquitectura: `architecture/*.md` (p.ej., `OVERVIEW.md`, `PILOT0_PROBLEMS.md`)
+  - Estándares: `standards/CODE_DOCUMENTATION_STANDARDS.md`
+  - Observabilidad: `observability/overview.md`
+  - Benchmarks: `benchmarks/PERFORMANCE_RESULTS.md`
+  - Procedencia: `provenance/PROCEDENCIA.md` (ES es la versión canónica de procedencia)
+  - Sobre el proyecto: `about/` (contexto), no en la raíz
+
+## Mapa de documentación (reglas)
+
+- EN: `docs/en/maps/DOCUMENTATION_MAP.md`
+  - Debe enlazar con rutas relativas con prefijo `../` hacia subcarpetas, nunca a la raíz duplicada.
+  - Debe enlazar a ES con: `../../es/maps/MAPA_DOCUMENTACION.md`.
+- ES: `docs/es/maps/MAPA_DOCUMENTACION.md`
+  - Debe enlazar con `../` hacia subcarpetas.
+  - En “Cumplimiento y Procedencia”: usar `../provenance/PROCEDENCIA.md` y `../guides/SECURITY_CI.md`.
+  - Debe enlazar a EN con: `../../en/maps/DOCUMENTATION_MAP.md`.
+- Incluir fecha de última actualización y mantener consistencia de secciones/emoji.
+
+## Linting de documentación
+
+- Usar markdownlint.
+- En documentos reales, respetar reglas comunes:
+  - Espacios y líneas en blanco alrededor de bloques de código (MD031).
+  - Listas rodeadas de líneas en blanco (MD032).
+  - Jerarquía de encabezados coherente (MD001/MD003).
+- Al terminar cambios estructurales, revisar que no queden restos de contenido viejo que disparen lint.
+
+## Checklist de cambios en documentación
+
+Antes de cerrar un PR:
+
+1. Estructura y paridad
+   - [ ] El contenido nuevo existe en EN y ES (cuando aplique) en rutas espejo
+   - [ ] No hay archivos con idiomas mezclados
+   - [ ] Solo hay un README en cada raíz de idioma
+2. Mapas
+   - [ ] EN map y ES map actualizados y cruzados correctamente
+   - [ ] Enlaces relativos apuntan a subcarpetas canónicas
+3. Lint y estilo
+   - [ ] markdownlint sin errores en archivos tocados
+   - [ ] Fechas “Last Updated” actualizadas donde proceda
+4. Proveniencia y seguridad
+   - [ ] En ES, `provenance/PROCEDENCIA.md` enlazado desde el mapa
+   - [ ] Guía `guides/SECURITY_CI.md` enlazada desde ambos mapas
+
+## Notas de contexto del repositorio (referencias)
+
+- Políticas de bootstrap (contexto del proyecto): ambos pilotos deben generar 3 slots por día para el año actual y el siguiente en el arranque; los tests pueden usar rangos más cortos.
+- CI/Seguridad (objetivo): Dependabot, CodeQL, SBOM (CycloneDX), MIT license; enlazar desde los mapas.
+- Procedencia (clean-room): documento canónico en `docs/es/provenance/PROCEDENCIA.md`.
+
+## Estilo y tono
+
+- Claro, conciso y profesional.
+- Incluir diagramas Mermaid cuando aporten.
+- Evitar jergas internas o datos sensibles.
+
+## Glosario rápido
+
+- Stub: archivo mínimo que solo redirige a la ubicación canónica.
+- Canónica: ubicación oficial del documento (no-duplicada).
+- Paridad EN/ES: contenido equivalente en ambos idiomas y rutas espejo.
+
+## Estructura del proyecto: Los tres pilotos
+
+El proyecto implementa el mismo sistema de gestión de vacaciones en tres tecnologías diferentes:
+
+### piloto-0 (Legacy)
+
+- **Tecnología**: Node.js + MongoDB
+- **Puerto API**: 3001 (HTTP)
+- **Base de datos**: MongoDB en puerto 27017
+- **Características**: Implementación legacy, sistema sin slots explícitos
+- **Frontend**: No tiene (solo API)
+- **Observabilidad**: MongoDB exporter para Prometheus
+
+### piloto-NodeJs
+
+- **Tecnología**: Node.js 20 + TypeScript + MySQL
+- **Puerto API**: 3000 (HTTP)
+- **Puerto Frontend**: 5173 (React + Vite)
+- **Base de datos**: MySQL 8.0.22 en puerto 3306
+- **Características**: Implementación moderna con TypeORM, sistema de slots
+- **Frontend**: React con interfaces Worker, HR y Admin
+- **Observabilidad**: MySQL exporter, métricas Prometheus, trazas OTLP a Jaeger
+- **Tests**: Jest unitarios, Artillery para carga
+
+### piloto-Net
+
+- **Tecnología**: .NET 9 + C# 13 + PostgreSQL + Redis
+- **Puerto API**: 5000 (HTTPS con HTTP/3)
+- **Puerto Frontend**: 5174 (Blazor WebAssembly)
+- **Bases de datos**:
+  - PostgreSQL 16 en puerto 5432
+  - Redis 7 en puerto 6379 (caché)
+- **Características**: Implementación de alto rendimiento con Dapper (micro-ORM)
+- **Frontends**:
+  - Blazor WebAssembly (C#) - preferido por el equipo .NET
+  - React (JavaScript) - implementación alternativa
+- **Observabilidad**: PostgreSQL exporter, Redis exporter, métricas Prometheus, trazas OTLP
+- **Tests**: xUnit unitarios, Artillery para carga
+- **Certificados**: Usa certificados auto-firmados en `https/aspnetapp.pfx`
+
+## Reglas de programación y arquitectura
+
+### Principios generales
+
+1. **Paridad funcional**: Los tres pilotos deben implementar las mismas funcionalidades
+2. **Idiosincrasia tecnológica**: Cada piloto usa las mejores prácticas de su stack
+3. **Clean room**: El código debe ser original, no copiado de fuentes externas
+4. **Slots por día**: Máximo 3 slots por departamento y día (regla de negocio crítica)
+
+### Estructura de endpoints comunes
+
+Todos los pilotos deben implementar estos endpoints:
+
+#### Worker endpoints
+
+- `POST /requests/day` - Solicitar un día de vacaciones
+- `POST /requests/week` - Solicitar una semana completa
+
+#### HR endpoints
+
+- `GET /admin/day-allocations` - Ver asignaciones de un día específico
+  - Query params: `day` (YYYY-MM-DD), `deptIdHex` (string)
+
+#### Admin endpoints
+
+- `GET /admin/stats` - Estadísticas del sistema
+- `GET /admin/check-duplicates` - Detectar duplicados (empleado con múltiples slots mismo día)
+- `GET /admin/check-constraints` - Detectar violaciones del límite de 3 slots/día
+- `GET /admin/audit-trail` - Consultar eventos de auditoría
+  - Query params opcionales: `correlationId`, `day`, `limit`
+- `POST /admin/bootstrap` - Inicializar base de datos (solo piloto-Net por ahora)
+
+#### Monitoring endpoints
+
+- `GET /health` - Health check
+- `GET /metrics` - Métricas Prometheus
+
+### Reglas de base de datos
+
+#### Bootstrap de datos
+
+- **Política**: Generar 3 slots por día para el año actual y el siguiente
+- **Tests**: Pueden usar rangos más cortos para agilizar
+- **Comandos**:
+  - piloto-Net: `curl -sk -X POST https://localhost:5000/admin/bootstrap`
+  - piloto-NodeJs: No implementado aún
+  - piloto-0: No implementado aún
+
+#### Migraciones y esquema de base de datos
+
+- **piloto-NodeJs**: TypeORM migrations en `api/src/migrations/`
+  - Ejecutar: `npm run typeorm:migration:run`
+  - Generar: `npm run typeorm:migration:generate -- -n NombreMigracion`
+- **piloto-Net**: Usa Dapper (micro-ORM sin migraciones)
+  - Schema SQL embebido en `src/Api/Data/DatabaseInitializer.cs`
+  - Crea tablas e índices automáticamente al iniciar la aplicación
+  - Usa `CREATE TABLE IF NOT EXISTS` y `CREATE INDEX IF NOT EXISTS`
+  - Tablas: `day_slots`, `audit_events`, `idempotency_keys`
+  - Para modificar schema: editar DatabaseInitializer.cs y reiniciar
+
+### Frontends
+
+#### React (piloto-NodeJs, piloto-Net alternativo)
+
+- **Framework**: React 18 + Vite
+- **Estructura**: Componentes funcionales con hooks
+- **Páginas requeridas**:
+  - Home: Landing page con descripción de características
+  - Worker: Formularios para solicitar día individual o semana completa
+  - HR: Consultar asignaciones de un día específico
+  - Admin: Estadísticas, duplicados, violaciones de constraints
+
+#### Blazor WebAssembly (piloto-Net, preferido)
+
+- **Framework**: Blazor WebAssembly + .NET 9
+- **Deployment**: Multi-stage Docker (build con SDK, serve con nginx)
+- **Configuración API**: Via `wwwroot/appsettings.json`
+- **Binding de fechas**: Usar `DateTime` (no string) para `<input type="date">`
+- **Páginas requeridas**: Las mismas que React (Home, Worker, HR, Admin)
+- **nginx**: Configurar MIME types para `.wasm`, cache inmutable para `_framework/`
+
+### Reglas de Docker
+
+#### Estructura docker-compose
+
+Cada piloto tiene su propio `docker-compose.yml` con:
+
+- Base(s) de datos con healthcheck
+- API con depends_on esperando DB healthy
+- Frontend(s) (si aplica)
+- Artillery para pruebas de carga
+- Exporters para observabilidad (Prometheus)
+- Dos redes: `{piloto}-internal` y `observability` (externa)
+
+#### Puertos reservados
+
+- 3001: piloto-0 API
+- 3000: piloto-NodeJs API
+- 5000: piloto-Net API (HTTPS)
+- 5173: piloto-NodeJs React frontend
+- 5174: piloto-Net Blazor frontend
+- 3002: Grafana
+- 9090: Prometheus
+- 16686: Jaeger UI
+- 3100: Loki
+- 27017: MongoDB (piloto-0)
+- 3306: MySQL (piloto-NodeJs)
+- 5432: PostgreSQL (piloto-Net)
+- 6379: Redis (piloto-Net)
+
+#### Comandos Docker comunes
+
+```bash
+# Iniciar piloto con observabilidad
+cd {piloto} && docker-compose up -d
+
+# Ver logs
+docker logs {container-name} --tail 50 -f
+
+# Reiniciar servicio
+docker-compose restart {service-name}
+
+# Reconstruir tras cambios
+docker-compose build {service-name}
+docker-compose up -d {service-name}
+
+# Limpiar todo
+docker-compose down -v
+```
+
+## Testing y calidad
+
+### Tests unitarios e integración
+
+#### piloto-0 (Mocha + Chai)
+
+- **Ubicación**: `tests/unit/`
+- **Ejecutar**: `npm test`
+- **Requisito**: MongoDB corriendo (`docker-compose up -d mongo`)
+- **Total actual**: 14 tests passing, 2 pending
+- **Tipo**: Tests de integración con MongoDB real
+- **Características**:
+  - Tests de operaciones de base de datos (employees, dept_caps, audit)
+  - Tests de asignaciones de días y semanas
+  - Tests de admin endpoints (guaranteed-weeks, overbookings, bootstrap)
+  - Tests que **documentan problemas del sistema legacy**:
+    - Problema 1: Sin idempotencia (duplicados al reintentar)
+    - Problema 2: Sin verificación de capacidad (sobrecupo)
+    - Problema 3: Semanas no atómicas (fallos parciales)
+    - Problema 4: Sin transacciones (condiciones de carrera)
+- **Nota**: Si MongoDB no está disponible, tests se saltan automáticamente
+
+#### piloto-NodeJs (Jest)
+
+- **Ubicación**: `api/test/`
+- **Ejecutar**: `npm test` o `npm run test:watch`
+- **Cobertura**: `npm run test:coverage`
+- **Objetivo**: 100% de los tests pasando
+- **Total actual**: 32 tests
+- **Características**:
+  - Tests de controladores (day, week, admin, health)
+  - Tests de servicios de negocio
+  - Tests de repositorios
+  - Mocks de TypeORM
+
+#### piloto-Net (xUnit)
+
+- **Ubicación**: `tests/`
+- **Ejecutar**: `cd tests && dotnet test`
+- **Cobertura**: `dotnet test --collect:"XPlat Code Coverage"`
+- **Objetivo**: 100% de los tests pasando
+- **Total actual**: 30 tests
+- **Características**:
+  - Tests de integration (8 tests): RequestDay, RequestWeek, Health, Metrics, validaciones
+  - Tests de admin endpoints (12 tests): day-allocations, duplicates, audit-trail (con filtros), constraints, stats, bootstrap
+  - Tests de VacationService (9 tests): lógica de negocio, idempotencia, cleanup
+  - Tests de fairness (1 test): distribución equitativa de slots
+- **Paridad con NodeJs**: Ambos pilotos tienen cobertura equivalente de funcionalidad
+
+### Tests de carga (Artillery)
+
+#### Ubicación
+
+- piloto-0: `tests/artillery/opening-window.yml`
+- piloto-NodeJs: `tests/artillery/*.yml` (múltiples escenarios)
+- piloto-Net: `tests/artillery/opening-window.yml`
+
+#### Ejecutar tests de carga
+
+```bash
+# piloto-NodeJs
+cd piloto-NodeJs
+docker-compose run --rm artillery run opening-window.yml
+docker-compose run --rm artillery run stress-controlled.yml
+
+# piloto-Net
+cd piloto-Net
+docker-compose run --rm artillery run opening-window.yml
+
+# piloto-0 (diferente sintaxis)
+cd piloto-0
+docker-compose up artillery
+```
+
+#### Escenarios típicos
+
+- `opening-window.yml`: Muchos usuarios solicitando últimos slots del mismo día
+- `stress-controlled.yml`: Carga controlada escalando progresivamente
+- `sustained-load-test.yml`: Carga sostenida durante tiempo prolongado
+- `high-load.yml`: Carga muy alta para probar límites
+
+### Reglas de commits de tests
+
+- NUNCA commitear tests fallando
+- Si se añade funcionalidad, añadir tests correspondientes
+- Si se modifica API, actualizar tests existentes
+- Ejecutar tests antes de cada commit
+- Los tests deben ser deterministas (no flaky)
+
+## Observabilidad y monitoreo
+
+### Stack de observabilidad
+
+El proyecto usa un stack completo definido en `docker-compose.observability.yml`:
+
+#### Métricas (Prometheus)
+
+- **Puerto**: 9090
+- **Configuración**: `observability/prometheus/prometheus.yml`
+- **Targets monitorizados**:
+  - APIs de los 3 pilotos
+  - Bases de datos (MongoDB, MySQL, PostgreSQL, Redis)
+  - Sistema (cadvisor para contenedores, node-exporter para host)
+- **Scrape interval**: 5 segundos
+- **Exporters usados**:
+  - percona/mongodb_exporter para MongoDB
+  - prom/mysqld-exporter para MySQL
+  - prometheuscommunity/postgres-exporter para PostgreSQL
+  - oliver006/redis_exporter para Redis
+
+#### Visualización (Grafana)
+
+- **Puerto**: 3002
+- **Credenciales**: admin/admin
+- **Dashboards**: `observability/grafana/dashboards/`
+- **Datasources**: Configurados automáticamente (Prometheus, Loki, Jaeger)
+- **Provisioning**: Automático via `observability/grafana/provisioning/`
+
+#### Logs (Loki + Promtail)
+
+- **Loki puerto**: 3100
+- **Configuración**: `observability/loki/loki-config.yml`
+- **Promtail**: Recolecta logs de contenedores Docker
+- **Retention**: Configurado en Loki config
+
+#### Trazas (Jaeger)
+
+- **Puerto UI**: 16686
+- **Puerto OTLP**: 4317 (gRPC), 4318 (HTTP)
+- **APIs configuradas**: piloto-NodeJs y piloto-Net envían trazas OTLP
+- **Variable de entorno**: `OTEL_EXPORTER_OTLP_ENDPOINT=http://shared-jaeger:4317`
+
+### Iniciar observabilidad
+
+```bash
+# Iniciar stack de observabilidad
+docker-compose -f docker-compose.observability.yml up -d
+
+# Verificar servicios
+docker-compose -f docker-compose.observability.yml ps
+
+# Ver logs
+docker-compose -f docker-compose.observability.yml logs -f {service}
+
+# Parar todo
+docker-compose -f docker-compose.observability.yml down
+```
+
+### Métricas custom en APIs
+
+#### piloto-NodeJs (prom-client)
+
+```typescript
+// Contador de requests
+http_requests_total{method, endpoint, status_code}
+
+// Histograma de duración
+http_request_duration_seconds{method, endpoint, status_code}
+```
+
+#### piloto-Net (prometheus-net)
+
+```csharp
+// Métricas automáticas ASP.NET Core
+http_request_duration_seconds{code, method, controller, action, endpoint}
+
+// Métricas custom se añaden según necesidad
+```
+
+### Verificar que observabilidad funciona
+
+```bash
+# Verificar Prometheus targets
+curl -s http://localhost:9090/api/v1/targets | grep '"health":"up"'
+
+# Verificar métricas de un piloto
+curl -s http://localhost:3000/metrics | grep http_requests_total
+curl -sk https://localhost:5000/metrics | grep http_request_duration
+
+# Verificar Loki
+curl -s http://localhost:3100/loki/api/v1/labels
+
+# Verificar Jaeger services
+curl -s http://localhost:16686/api/services
+```
+
+## Documentación de API
+
+### Especificaciones OpenAPI
+
+Cada piloto mantiene:
+
+- `api-specification.json`: OpenAPI 3.0 spec completa
+- `api-requests.http`: Ejemplos de requests para VSCode REST Client / IntelliJ HTTP Client
+
+#### Mantener sincronizadas
+
+Cuando se añade/modifica un endpoint:
+
+1. Actualizar el código del endpoint en los 3 pilotos
+2. Actualizar `api-specification.json` en los 3 pilotos:
+   - Añadir path y método
+   - Definir parámetros (query, path, body)
+   - Definir schemas de request/response
+   - Añadir ejemplos realistas
+3. Actualizar `api-requests.http` en los 3 pilotos:
+   - Añadir ejemplo de request
+   - Incluir comentarios explicativos
+   - Usar variables `{{baseUrl}}` para portabilidad
+4. Swagger UI se genera automáticamente desde las anotaciones del código (no requiere actualización manual)
+
+#### Formato de ejemplos en OpenAPI
+
+- Fechas: `2026-12-25` (formato ISO YYYY-MM-DD)
+- IDs hexadecimales: 32 caracteres (ej: `aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa`)
+- Usar ejemplos realistas y consistentes entre pilotos
+
+## Seguridad y certificados
+
+### Certificados HTTPS (piloto-Net)
+
+El piloto .NET usa HTTPS con HTTP/3 (QUIC):
+
+- **Certificado**: `piloto-Net/https/aspnetapp.pfx`
+- **Password**: `YourSecurePassword123`
+- **Generación**: Script en `piloto-Net/https/generate-cert.sh`
+- **Configuración Docker**: Montado como volumen read-only
+
+```bash
+# Regenerar certificado si es necesario
+cd piloto-Net/https
+./generate-cert.sh
+```
+
+### Reglas de seguridad
+
+- NO commitear secretos reales (usar valores de ejemplo para desarrollo)
+- NO commitear archivos `.env` con credenciales reales
+- Usar certificados auto-firmados solo para desarrollo
+- Las contraseñas en docker-compose son para desarrollo local únicamente
+- Para producción: usar secrets management (no cubierto en este proyecto)
+
+## Flujo de trabajo con Claude
+
+### Al añadir nueva funcionalidad
+
+1. **Analizar requisito**: Entender qué se pide y en qué pilotos aplica
+2. **Verificar paridad**: Si aplica a todos los pilotos, implementar en los 3
+3. **Implementar código**:
+   - Respetar convenciones de cada stack
+   - Añadir manejo de errores apropiado
+   - Incluir logging donde corresponda
+4. **Añadir tests**:
+   - Tests unitarios para nueva lógica
+   - Actualizar tests existentes si hay breaking changes
+   - Verificar que todos los tests pasen
+5. **Actualizar documentación**:
+   - OpenAPI specs (`api-specification.json`)
+   - HTTP request examples (`api-requests.http`)
+   - README del piloto si cambia arquitectura
+   - Documentación en `docs/` si es feature mayor
+6. **Verificar observabilidad**:
+   - Nuevos endpoints exponen métricas
+   - Logs apropiados se generan
+   - Trazas se propagan correctamente
+
+### Al debugear problemas
+
+1. **Reproducir localmente**:
+
+   ```bash
+   docker-compose logs {service} --tail 100
+   docker-compose ps
+   docker stats
+   ```
+
+2. **Verificar bases de datos**:
+
+   ```bash
+   # MongoDB (piloto-0)
+   docker exec -it {mongo-container} mongosh
+
+   # MySQL (piloto-NodeJs)
+   docker exec -it nodejs-mysql mysql -u app -papp vacations
+
+   # PostgreSQL (piloto-Net)
+   docker exec -it dotnet-postgres psql -U app -d vacations
+   ```
+
+3. **Verificar métricas y logs**:
+   - Grafana: <http://localhost:3002>
+   - Prometheus: <http://localhost:9090>
+   - Jaeger: <http://localhost:16686>
+4. **Revisar código**:
+   - Buscar con Grep/Glob antes de modificar
+   - Entender contexto completo del archivo
+   - Verificar tests relacionados
+
+### Al hacer refactoring
+
+1. **Tests primero**: Asegurar que hay tests que cubren comportamiento actual
+2. **Refactor incremental**: Cambios pequeños y verificables
+3. **Ejecutar tests tras cada cambio**: `npm test` o `dotnet test`
+4. **Verificar que no se rompe nada**:
+
+   ```bash
+   # Reconstruir y probar
+   docker-compose build {service}
+   docker-compose up -d {service}
+   # Ejecutar smoke tests
+   curl -s http://localhost:{port}/health
+   ```
+
+5. **Actualizar documentación**: Si cambian interfaces públicas
+
+## Troubleshooting común
+
+### Conflictos de puertos
+
+```bash
+# Identificar qué usa el puerto
+netstat -ano | findstr :{port}  # Windows
+lsof -i :{port}                  # Linux/Mac
+
+# Solución: Cambiar puerto en docker-compose.yml
+ports:
+  - "{nuevo-puerto}:{puerto-interno}"
+```
+
+### Contenedor no inicia
+
+```bash
+# Ver logs detallados
+docker-compose logs {service}
+
+# Ver estado
+docker-compose ps
+
+# Reconstruir desde cero
+docker-compose down
+docker-compose build --no-cache {service}
+docker-compose up -d
+```
+
+### Tests fallando
+
+```bash
+# Ver output detallado
+npm test -- --verbose          # Node.js
+dotnet test --logger "console;verbosity=detailed"  # .NET
+
+# Ejecutar test específico
+npm test -- -t "nombre del test"
+dotnet test --filter "FullyQualifiedName~NombreTest"
+```
+
+### Base de datos no responde
+
+```bash
+# Verificar healthcheck
+docker inspect {db-container} | grep -A 10 Health
+
+# Conectar manualmente
+docker exec -it {db-container} {comando-cli}
+
+# Recrear volumen (CUIDADO: borra datos)
+docker-compose down -v
+docker-compose up -d
+```
+
+### Métricas no aparecen en Grafana
+
+```bash
+# Verificar Prometheus scraping
+curl http://localhost:9090/api/v1/targets
+
+# Verificar que API expone métricas
+curl http://localhost:{api-port}/metrics
+
+# Verificar datasource en Grafana
+# UI -> Configuration -> Data Sources -> Test
+```
+
+## Mantenimiento de este CLAUDE.md
+
+- Actualizar cuando cambie la estructura de documentación o se introduzcan nuevas carpetas temáticas
+- Actualizar cuando se añadan nuevos pilotos, tecnologías o herramientas
+- Actualizar cuando cambien reglas de negocio, arquitectura o convenciones
+- Registrar "Última actualización" con fecha ISO o legible
+- Mantener ejemplos de código actualizados y funcionales

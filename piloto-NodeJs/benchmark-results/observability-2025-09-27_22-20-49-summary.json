@@ -1,0 +1,16 @@
+{
+  "TestType": "quick",
+  "StoppedDueToErrors": false,
+  "Timestamp": "2025-09-27_22-20-49",
+  "ObservabilityDir": "benchmark-results/observability-2025-09-27_22-20-49",
+  "Duration": 163.2694795,
+  "ObservabilityCollected": {
+    "IsPresent": true
+  },
+  "Configuration": {
+    "Duration": 120,
+    "MaxRPS": 100,
+    "Description": "Test rápido de 2 minutos"
+  },
+  "OutputFile": "benchmark-results/observability-2025-09-27_22-20-49-results.txt"
+}

@@ -1,0 +1,11 @@
+metric	value
+timestamp	2025-09-27 20:23:34
+threads_connected	11
+queries_total	985836
+bytes_received	298451146
+bytes_sent	300550407
+total_slots
+135
+status	count
+ALLOCATED	123
+AVAILABLE	12

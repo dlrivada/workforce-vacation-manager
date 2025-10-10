@@ -1,0 +1,143 @@
+# Shared Observability Stack for All Pilots
+# This compose file provides centralized monitoring for all 3 pilots:
+#   - Pilot-0 (Legacy): Node.js + MongoDB
+#   - Piloto Node.js: Node.js 20 + MySQL
+#   - Piloto .NET: ASP.NET Core 9 + PostgreSQL + Redis
+#
+# Usage:
+#   docker-compose -f docker-compose.observability.yml up -d
+#   cd piloto-0 && docker-compose up -d
+#   cd piloto-NodeJs && docker-compose up -d
+#   cd piloto-Net && docker-compose up -d
+#
+# Access Points:
+#   - Grafana: http://localhost:3002
+#   - Prometheus: http://localhost:9090
+#   - Jaeger: http://localhost:16686
+
+services:
+  # Jaeger for distributed tracing (shared by both pilots)
+  jaeger:
+    image: jaegertracing/all-in-one:1.57
+    container_name: shared-jaeger
+    ports:
+      - "16686:16686"  # Jaeger UI
+      - "4317:4317"    # OTLP gRPC
+      - "4318:4318"    # OTLP HTTP
+    networks:
+      - observability
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+
+  # Loki for log aggregation (shared by both pilots)
+  loki:
+    image: grafana/loki:2.9.8
+    container_name: shared-loki
+    command: ["-config.file=/etc/loki/local-config.yaml"]
+    volumes:
+      - ./observability/loki/config.yml:/etc/loki/local-config.yaml
+    ports:
+      - "3100:3100"
+    networks:
+      - observability
+
+  # Promtail for log collection (shared)
+  promtail:
+    image: grafana/promtail:2.9.8
+    container_name: shared-promtail
+    volumes:
+      - ./observability/promtail/config.yml:/etc/promtail/config.yml
+      - /var/lib/docker/containers:/var/lib/docker/containers:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    command: ["--config.file=/etc/promtail/config.yml"]
+    networks:
+      - observability
+    depends_on:
+      - loki
+
+  # Prometheus for metrics collection (collects from both pilots)
+  prometheus:
+    image: prom/prometheus:v2.47.0
+    container_name: shared-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus/prometheus-shared.yml:/etc/prometheus/prometheus.yml
+      - prometheus_data:/prometheus
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--storage.tsdb.path=/prometheus"
+      - "--web.console.libraries=/etc/prometheus/console_libraries"
+      - "--web.console.templates=/etc/prometheus/consoles"
+      - "--storage.tsdb.retention.time=24h"
+      - "--web.enable-lifecycle"
+    networks:
+      - observability
+
+  # Node Exporter for host metrics
+  node-exporter:
+    image: prom/node-exporter:v1.6.1
+    container_name: shared-node-exporter
+    ports:
+      - "9100:9100"
+    command:
+      - "--path.rootfs=/host"
+      - "--collector.filesystem.mount-points-exclude=^/(sys|proc|dev|host|etc)($$|/)"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    networks:
+      - observability
+
+  # cAdvisor for container metrics
+  cadvisor:
+    image: gcr.io/cadvisor/cadvisor:v0.47.2
+    container_name: shared-cadvisor
+    privileged: true
+    volumes:
+      - /:/rootfs:ro
+      - /var/run:/var/run:ro
+      - /sys:/sys:ro
+      - /var/lib/docker/:/var/lib/docker:ro
+      - /dev/disk/:/dev/disk:ro
+    ports:
+      - "8080:8080"
+    devices:
+      - /dev/kmsg:/dev/kmsg
+    networks:
+      - observability
+
+  # Grafana for visualization (shared dashboards for comparison)
+  grafana:
+    image: grafana/grafana:10.4.6
+    container_name: shared-grafana
+    ports:
+      - "3002:3000"  # Access at http://localhost:3002 (changed from 3001 to avoid conflict with pilot-0)
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+      - GF_AUTH_ANONYMOUS_ENABLED=true
+      - GF_AUTH_ANONYMOUS_ORG_ROLE=Viewer
+      - GF_INSTALL_PLUGINS=
+    volumes:
+      - ./observability/grafana/provisioning:/etc/grafana/provisioning
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards
+      - grafana_data:/var/lib/grafana
+    networks:
+      - observability
+    depends_on:
+      - prometheus
+      - loki
+
+networks:
+  observability:
+    name: observability
+    driver: bridge
+
+volumes:
+  prometheus_data:
+    name: shared_prometheus_data
+  grafana_data:
+    name: shared_grafana_data
