@@ -48,7 +48,7 @@ function Get-ContainerStats($containerName) {
             }
         }
     } catch {
-        # Ignore errors
+        Write-Verbose "Could not retrieve container stats: $($_.Exception.Message)"
     }
     return $null
 }
@@ -228,7 +228,7 @@ function Start-LoadTest($testConfig) {
                     }
                 }
             } catch {
-                # Ignore errors in monitoring
+                Write-Host "Warning: Could not collect monitoring metrics - $($_.Exception.Message)" -ForegroundColor Yellow
             }
             
             Start-Sleep 3

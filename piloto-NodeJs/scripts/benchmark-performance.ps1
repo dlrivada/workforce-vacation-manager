@@ -242,7 +242,7 @@ function Start-LoadTest($testConfig) {
                         }
                     }
                 } catch {
-                    # Ignore errors
+                    Write-Host "Warning: Could not collect resource metrics" -ForegroundColor Yellow
                 }
             }
             
