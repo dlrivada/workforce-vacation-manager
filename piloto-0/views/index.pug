@@ -1,0 +1,108 @@
+//- views/index.pug
+//- ES: Vista de inicio con información del sistema
+//- EN: Home view with system information
+extends layout
+
+block content
+  h1 Vacation Allocation System
+  .subtitle Piloto 0 - Legacy System Dashboard
+
+  nav
+    a(href="/" class="active") Dashboard
+    a(href="/app") Application
+    a(href="/api-docs") API Docs
+
+  .alert.alert-warning
+    strong ⚠️ This is the LEGACY System
+    br
+    | This pilot demonstrates anti-patterns from the original system: no capacity control, no idempotency, no transactions.
+    br
+    | It exists for educational purposes to show what NOT to do.
+
+  .grid.grid-2
+    .card
+      h3 📊 System Status
+      table
+        tr
+          th Property
+          th Value
+        tr
+          td Database
+          td MongoDB (#{process.env.MONGO || 'mongodb://mongo:27017'})
+        tr
+          td Database Name
+          td #{process.env.DB_NAME || 'legacy_vacations_v2'}
+        tr
+          td Default Period
+          td 2026
+        tr
+          td Port
+          td #{process.env.PORT || '3001'}
+
+    .card
+      h3 ⚙️ Quick Actions
+      p(style="margin-bottom: 12px")
+        a(href="/app")
+          button.btn-success(style="width: 100%") Open Application
+      p(style="margin-bottom: 12px")
+        a(href="/api-docs")
+          button(style="width: 100%") View API Documentation
+      p(style="margin-bottom: 12px")
+        a(href="/metrics")
+          button(style="width: 100%") View Metrics
+      p
+        a(href="/health")
+          button(style="width: 100%") Health Check
+
+  .card
+    h3 📋 Reference Capacities (Sample)
+    p Showing first 50 reference capacity entries for period 2026
+    if caps && caps.length > 0
+      table
+        tr
+          th Day
+          th Department
+          th Capacity
+        each c in caps
+          tr
+            td= c.day
+            td= c.dept
+            td
+              span.badge.badge-info= c.cap
+    else
+      .alert.alert-info
+        strong ℹ️ No data found
+        br
+        | Run bootstrap to initialize demo data:
+        code POST /admin/bootstrap
+
+  .card
+    h3 ⚠️ Known Anti-Patterns (By Design)
+    ul(style="margin-left: 20px; line-height: 1.8")
+      li
+        strong No Capacity Control:
+        |  Writes vacations directly to employee documents without checking daily limits
+      li
+        strong No Idempotency:
+        |  Duplicate requests create duplicate allocations
+      li
+        strong No Transactions:
+        |  Week requests can fail mid-way, leaving partial allocations
+      li
+        strong No Pessimistic Locking:
+        |  Race conditions occur under concurrent load
+      li
+        strong Minimal Audit Trail:
+        |  Basic logging without cryptographic chaining
+      li
+        strong After-the-fact Overbooking Detection:
+        |  Must query to detect violations instead of preventing them
+
+  .card
+    h3 🎯 Learning Objectives
+    ul(style="margin-left: 20px; line-height: 1.8")
+      li Compare this legacy system with modern pilots (Node.js and .NET)
+      li Understand why capacity control at write-time is critical
+      li See how idempotency prevents duplicate allocations
+      li Learn why transactions are needed for multi-step operations
+      li Appreciate the value of pessimistic locking under concurrency

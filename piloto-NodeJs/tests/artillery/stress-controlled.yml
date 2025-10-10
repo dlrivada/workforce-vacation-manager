@@ -1,0 +1,69 @@
+# Test de estrés controlado - Para encontrar límites exactos
+config:
+  target: "http://api:3000"
+  phases:
+    - duration: 30
+      arrivalRate: 20
+      name: "Baseline"
+    - duration: 60
+      arrivalRate: 100
+      name: "Normal Load"
+    - duration: 60
+      arrivalRate: 200
+      name: "Heavy Load"  
+    - duration: 30
+      arrivalRate: 50
+      name: "Recovery"
+  processor: "./functions.js"
+  defaults:
+    headers:
+      Content-Type: "application/json"
+  plugins:
+    expect:
+      outputFormat: silent
+    metrics-by-endpoint: {}
+
+scenarios:
+  - weight: 70
+    name: "Day requests controlled"
+    flow:
+      - function: "generateRandomDay"
+      - post:
+          url: "/requests/day"
+          headers:
+            Idempotency-Key: "{{ $uuid }}"
+          json:
+            periodIdHex: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            deptIdHex: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            employeeIdHex: "{{ employeeId }}"
+            day: "{{ randomDay }}"
+          expect:
+            - statusCode:
+                - 200
+                - 409
+
+  - weight: 20
+    name: "Week requests controlled"
+    flow:
+      - function: "generateRandomWeekStart" 
+      - post:
+          url: "/requests/week"
+          headers:
+            Idempotency-Key: "{{ $uuid }}"
+          json:
+            periodIdHex: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 
+            deptIdHex: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            employeeIdHex: "{{ employeeId }}"
+            startDay: "{{ weekStart }}"
+          expect:
+            - statusCode:
+                - 200
+                - 409
+
+  - weight: 10
+    name: "Health monitoring"
+    flow:
+      - get:
+          url: "/health"
+          expect:
+            - statusCode: 200

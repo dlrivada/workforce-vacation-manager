@@ -1,0 +1,144 @@
+{
+  "aggregate": {
+    "counters": {
+      "vusers.created_by_name.full week (guaranteed)": 2538,
+      "vusers.created": 7500,
+      "http.requests": 7500,
+      "vusers.created_by_name.scripted cheater on week": 841,
+      "vusers.created_by_name.normal day requests": 2460,
+      "vusers.created_by_name.repeated clicks": 818,
+      "vusers.created_by_name.hot day hammer (deterministic)": 843,
+      "plugins.metrics-by-endpoint./request.errors.ENOTFOUND": 4,
+      "errors.ENOTFOUND": 4,
+      "vusers.failed": 7500,
+      "plugins.metrics-by-endpoint./request.errors.ETIMEDOUT": 7496,
+      "errors.ETIMEDOUT": 7496
+    },
+    "rates": {
+      "http.request_rate": 230
+    },
+    "firstCounterAt": 1759413128070,
+    "lastCounterAt": 1759413164824,
+    "firstMetricAt": 1759413128070,
+    "lastMetricAt": 1759413164824,
+    "period": 1759413160000,
+    "summaries": {},
+    "histograms": {}
+  },
+  "intermediate": [
+    {
+      "counters": {
+        "vusers.created_by_name.full week (guaranteed)": 103,
+        "vusers.created": 324,
+        "http.requests": 324,
+        "vusers.created_by_name.scripted cheater on week": 34,
+        "vusers.created_by_name.normal day requests": 111,
+        "vusers.created_by_name.repeated clicks": 40,
+        "vusers.created_by_name.hot day hammer (deterministic)": 36
+      },
+      "rates": {
+        "http.request_rate": 256
+      },
+      "http.request_rate": null,
+      "firstCounterAt": 1759413128070,
+      "lastCounterAt": 1759413129999,
+      "firstMetricAt": 1759413128070,
+      "lastMetricAt": 1759413129999,
+      "period": "1759413120000",
+      "summaries": {},
+      "histograms": {}
+    },
+    {
+      "counters": {
+        "vusers.created_by_name.normal day requests": 982,
+        "vusers.created": 3001,
+        "http.requests": 3000,
+        "vusers.created_by_name.repeated clicks": 330,
+        "vusers.created_by_name.full week (guaranteed)": 1031,
+        "vusers.created_by_name.scripted cheater on week": 333,
+        "vusers.created_by_name.hot day hammer (deterministic)": 325,
+        "plugins.metrics-by-endpoint./request.errors.ENOTFOUND": 4,
+        "errors.ENOTFOUND": 4,
+        "vusers.failed": 324,
+        "plugins.metrics-by-endpoint./request.errors.ETIMEDOUT": 320,
+        "errors.ETIMEDOUT": 320
+      },
+      "rates": {
+        "http.request_rate": 300
+      },
+      "http.request_rate": null,
+      "firstCounterAt": 1759413130000,
+      "lastCounterAt": 1759413139999,
+      "firstMetricAt": 1759413130000,
+      "lastMetricAt": 1759413139999,
+      "period": "1759413130000",
+      "summaries": {},
+      "histograms": {}
+    },
+    {
+      "counters": {
+        "vusers.created_by_name.normal day requests": 997,
+        "vusers.created": 3000,
+        "http.requests": 3000,
+        "plugins.metrics-by-endpoint./request.errors.ETIMEDOUT": 2999,
+        "errors.ETIMEDOUT": 2999,
+        "vusers.failed": 2999,
+        "vusers.created_by_name.repeated clicks": 329,
+        "vusers.created_by_name.full week (guaranteed)": 986,
+        "vusers.created_by_name.hot day hammer (deterministic)": 342,
+        "vusers.created_by_name.scripted cheater on week": 346
+      },
+      "rates": {
+        "http.request_rate": 300
+      },
+      "http.request_rate": null,
+      "firstCounterAt": 1759413140000,
+      "lastCounterAt": 1759413149999,
+      "firstMetricAt": 1759413140000,
+      "lastMetricAt": 1759413149999,
+      "period": "1759413140000",
+      "summaries": {},
+      "histograms": {}
+    },
+    {
+      "counters": {
+        "plugins.metrics-by-endpoint./request.errors.ETIMEDOUT": 2999,
+        "errors.ETIMEDOUT": 2999,
+        "vusers.failed": 2999,
+        "vusers.created_by_name.normal day requests": 370,
+        "vusers.created": 1175,
+        "http.requests": 1176,
+        "vusers.created_by_name.scripted cheater on week": 128,
+        "vusers.created_by_name.full week (guaranteed)": 418,
+        "vusers.created_by_name.hot day hammer (deterministic)": 140,
+        "vusers.created_by_name.repeated clicks": 119
+      },
+      "rates": {
+        "http.request_rate": 300
+      },
+      "http.request_rate": null,
+      "firstCounterAt": 1759413150000,
+      "lastCounterAt": 1759413159996,
+      "firstMetricAt": 1759413150000,
+      "lastMetricAt": 1759413159996,
+      "period": "1759413150000",
+      "summaries": {},
+      "histograms": {}
+    },
+    {
+      "counters": {
+        "plugins.metrics-by-endpoint./request.errors.ETIMEDOUT": 1178,
+        "errors.ETIMEDOUT": 1178,
+        "vusers.failed": 1178
+      },
+      "rates": {},
+      "firstCounterAt": 1759413160011,
+      "lastCounterAt": 1759413164824,
+      "firstMetricAt": 1759413160011,
+      "lastMetricAt": 1759413164824,
+      "period": "1759413160000",
+      "summaries": {},
+      "histograms": {}
+    }
+  ]
+}

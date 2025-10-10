@@ -1,0 +1,173 @@
+/* Admin.css - Admin panel styles */
+
+.admin-subtitle {
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.admin-grid {
+  display: grid;
+  gap: 20px;
+}
+
+.admin-section {
+  background: #f8f9fa;
+  padding: 16px;
+  border-radius: 4px;
+  border: 1px solid #dee2e6;
+}
+
+.admin-section h3 {
+  margin-top: 0;
+}
+
+.admin-section-description {
+  color: #666;
+  margin-bottom: 12px;
+}
+
+.admin-list {
+  color: #666;
+  line-height: 1.8;
+  margin-left: 20px;
+}
+
+.admin-button {
+  padding: 10px 20px;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.admin-button:disabled {
+  cursor: not-allowed;
+}
+
+.admin-button.bootstrap {
+  background: #27ae60;
+}
+
+.admin-button.stats {
+  background: #3498db;
+}
+
+.admin-button.health {
+  background: #9b59b6;
+}
+
+.admin-result {
+  margin-top: 16px;
+  padding: 12px;
+  border-radius: 4px;
+}
+
+.admin-result.success {
+  background: #d5f4e6;
+  border: 1px solid #27ae60;
+}
+
+.admin-result.info {
+  background: #d6eaf8;
+  border: 1px solid #3498db;
+}
+
+.admin-result.error {
+  background: #fadbd8;
+  border: 1px solid #e74c3c;
+}
+
+.admin-result pre {
+  margin-top: 8px;
+  background: #2c3e50;
+  color: #ecf0f1;
+  padding: 12px;
+  border-radius: 4px;
+  font-size: 12px;
+  overflow-x: auto;
+}
+
+.admin-table {
+  width: 100%;
+  margin-top: 12px;
+  border-collapse: collapse;
+}
+
+.admin-table tr {
+  border-bottom: 1px solid #bdc3c7;
+}
+
+.admin-table td {
+  padding: 8px;
+}
+
+.admin-table td:first-child {
+  font-weight: 600;
+}
+
+.admin-table td:last-child {
+  text-align: right;
+}
+
+.admin-badge {
+  padding: 2px 8px;
+  border-radius: 4px;
+  color: white;
+  font-size: 12px;
+}
+
+.admin-badge.allocated {
+  background: #e74c3c;
+}
+
+.admin-badge.available {
+  background: #27ae60;
+}
+
+.admin-badge.protocol {
+  background: #3498db;
+  margin-right: 4px;
+}
+
+.admin-badge.protocol.http3 {
+  background: #9b59b6;
+  margin-right: 0;
+}
+
+.admin-badge.feature {
+  background: #27ae60;
+}
+
+.admin-info-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.admin-info-table tr {
+  border-bottom: 1px solid #dee2e6;
+}
+
+.admin-info-table td {
+  padding: 8px;
+}
+
+.admin-info-table td:first-child {
+  font-weight: 600;
+}
+
+.admin-reference {
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.admin-reference ul {
+  margin-left: 20px;
+  color: #666;
+}
+
+.admin-features {
+  line-height: 1.8;
+  margin-left: 20px;
+  color: #666;
+}

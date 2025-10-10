@@ -1,0 +1,39 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.5.2.0
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "piloto-Net", "piloto-Net", "{6CB6782C-58A6-53DA-6F32-F486E74E158A}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Tests", "piloto-Net\tests\Tests.csproj", "{FD031D72-BB51-C0A2-F1A9-112C1CAC1544}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{A082E83A-5544-2060-B02D-791111A72C1F}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Api", "piloto-Net\src\Api\Api.csproj", "{B85F5C2D-3F8E-124F-B3EE-01A86C5BDB83}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FD031D72-BB51-C0A2-F1A9-112C1CAC1544}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FD031D72-BB51-C0A2-F1A9-112C1CAC1544}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FD031D72-BB51-C0A2-F1A9-112C1CAC1544}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FD031D72-BB51-C0A2-F1A9-112C1CAC1544}.Release|Any CPU.Build.0 = Release|Any CPU
+		{B85F5C2D-3F8E-124F-B3EE-01A86C5BDB83}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{B85F5C2D-3F8E-124F-B3EE-01A86C5BDB83}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{B85F5C2D-3F8E-124F-B3EE-01A86C5BDB83}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{B85F5C2D-3F8E-124F-B3EE-01A86C5BDB83}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{FD031D72-BB51-C0A2-F1A9-112C1CAC1544} = {6CB6782C-58A6-53DA-6F32-F486E74E158A}
+		{A082E83A-5544-2060-B02D-791111A72C1F} = {6CB6782C-58A6-53DA-6F32-F486E74E158A}
+		{B85F5C2D-3F8E-124F-B3EE-01A86C5BDB83} = {A082E83A-5544-2060-B02D-791111A72C1F}
+	EndGlobalSection
+	GlobalSection(ExtensibilityGlobals) = postSolution
+		SolutionGuid = {DCAD6A56-DF81-409E-8354-5FD93BA56AC0}
+	EndGlobalSection
+EndGlobal

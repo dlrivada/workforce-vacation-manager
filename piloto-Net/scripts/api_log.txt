@@ -1,0 +1,50 @@
+api-1  | info: Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult[3]
+api-1  |       Writing value of type 'ProblemDetails' as Json.
+api-1  | info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+api-1  |       Executed endpoint 'HTTP: POST /requests/day'
+api-1  | info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+api-1  |       Request finished HTTP/1.1 POST http://localhost:5000/requests/day - 409 - application/problem+json 53.2594ms
+api-1  | info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+api-1  |       Request starting HTTP/1.1 POST http://localhost:5000/requests/day - application/json 167
+api-1  | info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+api-1  |       Executing endpoint 'HTTP: POST /requests/day'
+api-1  | info: Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult[1]
+api-1  |       Setting HTTP status code 409.
+api-1  | info: Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult[3]
+api-1  |       Writing value of type 'ProblemDetails' as Json.
+api-1  | info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+api-1  |       Executed endpoint 'HTTP: POST /requests/day'
+api-1  | info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+api-1  |       Request finished HTTP/1.1 POST http://localhost:5000/requests/day - 409 - application/problem+json 53.0710ms
+api-1  | info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+api-1  |       Request starting HTTP/1.1 POST http://localhost:5000/requests/week - application/json 172
+api-1  | info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+api-1  |       Executing endpoint 'HTTP: POST /requests/week'
+api-1  | info: Microsoft.AspNetCore.Http.Result.OkObjectResult[1]
+api-1  |       Setting HTTP status code 200.
+api-1  | info: Microsoft.AspNetCore.Http.Result.OkObjectResult[3]
+api-1  |       Writing value of type '<>f__AnonymousType21`3' as Json.
+api-1  | info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+api-1  |       Executed endpoint 'HTTP: POST /requests/week'
+api-1  | info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+api-1  |       Request finished HTTP/1.1 POST http://localhost:5000/requests/week - 200 - application/json;+charset=utf-8 144.5476ms
+api-1  | info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+api-1  |       Request starting HTTP/1.1 POST http://localhost:5000/requests/day - application/json 167
+api-1  | info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+api-1  |       Executing endpoint 'HTTP: POST /requests/day'
+api-1  | info: Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult[1]
+api-1  |       Setting HTTP status code 409.
+api-1  | info: Microsoft.AspNetCore.Http.HttpResults.ProblemHttpResult[3]
+api-1  |       Writing value of type 'ProblemDetails' as Json.
+api-1  | info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+api-1  |       Executed endpoint 'HTTP: POST /requests/day'
+api-1  | info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+api-1  |       Request finished HTTP/1.1 POST http://localhost:5000/requests/day - 409 - application/problem+json 57.1039ms
+api-1  | info: Microsoft.AspNetCore.Hosting.Diagnostics[1]
+api-1  |       Request starting HTTP/1.1 POST http://localhost:5000/requests/day - application/json 167
+api-1  | info: Microsoft.AspNetCore.Routing.EndpointMiddleware[0]
+api-1  |       Executing endpoint 'HTTP: POST /requests/day'
+api-1  | info: Microsoft.AspNetCore.Routing.EndpointMiddleware[1]
+api-1  |       Executed endpoint 'HTTP: POST /requests/day'
+api-1  | info: Microsoft.AspNetCore.Hosting.Diagnostics[2]
+api-1  |       Request finished HTTP/1.1 POST http://localhost:5000/requests/day - 400 0 - 1.3656ms

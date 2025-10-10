@@ -1,0 +1,188 @@
+# Mapa de Documentación - Proyecto Piloto de Asignación de Vacaciones
+
+**Última Actualización:** 1 de octubre de 2025
+**Idioma:** Español
+**Versión:** 2.0
+
+Este documento proporciona un mapa completo de toda la documentación disponible para el Proyecto Piloto de Asignación de Vacaciones.
+
+---
+
+## Navegación Rápida
+
+```mermaid
+mindmap
+  root((Documentación))
+    Primeros Pasos
+      README
+      Resumen Ejecutivo
+      Inicio Rápido
+    Arquitectura
+      Visión General del Sistema
+      Problemas Pilot-0
+      Patrones de Diseño
+    Guías de Implementación
+      Despliegue
+      Pruebas
+      Pruebas de Rendimiento
+      Configuración HTTP/3
+    Resultados y Benchmarks
+      Resultados de Rendimiento
+      Reportes de Pruebas
+    Estándares
+      Documentación de Código
+      Observabilidad
+```
+
+---
+
+## 📚 Estructura de la Documentación
+
+### Nivel Raíz
+
+| Documento | Descripción | Audiencia |
+|----------|-------------|----------|
+| [README.md](../README.md) | Visión general e introducción al proyecto | Todos |
+| [RESUMEN_EJECUTIVO.md](../executive/RESUMEN_EJECUTIVO.md) | Resumen de alto nivel para tomadores de decisiones | Ejecutivos, Gerentes |
+| [TAREAS_PENDIENTES.md](../TAREAS_PENDIENTES.md) | Estado del desarrollo y seguimiento de tareas | Desarrolladores |
+
+---
+
+## 🏗️ Documentación de Arquitectura
+
+**Ubicación:** `/docs/es/architecture/`
+
+| Documento | Descripción | Temas Clave |
+|----------|-------------|------------|
+| [OVERVIEW.md](../architecture/OVERVIEW.md) | Arquitectura completa del sistema | Control de concurrencia, Estrategia de bloqueo, Modelo de datos, Patrones de diseño |
+| [PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) | Problemas encontrados en Pilot-0 y soluciones | Condiciones de carrera, Idempotencia, Atomicidad, Registro de auditoría |
+| [PARALELISMO_VS_CONCURRENCIA.md](../architecture/PARALELISMO_VS_CONCURRENCIA.md) | Aclara paralelismo en .NET vs concurrencia en Node | ThreadPool, Event loop, Uso de hardware |
+
+**Lo que Aprenderás:**
+- Cómo el bloqueo pesimista previene las condiciones de carrera
+- Por qué la idempotencia es crítica para la confiabilidad de la red
+- Patrón de confirmación de dos fases para asignaciones de semanas
+- Modelo de datos completo y máquinas de estado
+
+**Diagramas Incluidos:**
+- Arquitectura de componentes del sistema
+- Diagramas de secuencia para flujos de asignación
+- Máquinas de estado para estados de slots
+- Arquitectura de despliegue
+- Flujos de manejo de errores
+
+---
+
+## 🚀 Guías de Implementación
+
+**Ubicación:** `/docs/es/guides/`
+
+### Guía de Despliegue
+**Archivo:** [../guides/DEPLOYMENT.md](../guides/DEPLOYMENT.md)
+
+### Guía de Pruebas
+**Archivo:** [../guides/TESTING.md](../guides/TESTING.md)
+
+### Guía de Pruebas de Rendimiento
+**Archivo:** [../guides/performance-testing.md](../guides/performance-testing.md)
+
+### Guía de Implementación HTTP/3
+**Archivo:** [../guides/HTTP3_IMPLEMENTATION.md](../guides/HTTP3_IMPLEMENTATION.md)
+
+### Guía de Seguridad en CI
+**Archivo:** [../guides/SECURITY_CI.md](../guides/SECURITY_CI.md)
+
+---
+
+## 📊 Benchmarks y Resultados
+
+**Ubicación:** `/docs/es/benchmarks/`
+
+### Resultados de Rendimiento
+**Archivo:** [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
+
+---
+
+## 📖 Estándares y Mejores Prácticas
+
+### Estándares de Documentación de Código
+**Archivo:** [../standards/CODE_DOCUMENTATION_STANDARDS.md](../standards/CODE_DOCUMENTATION_STANDARDS.md)
+
+### Guía de Observabilidad
+**Archivo:** [../observability/overview.md](../observability/overview.md)
+
+---
+
+## 🗂️ Por Rol de Usuario
+
+### Para Desarrolladores
+1. [../README.md](../README.md) - Visión general del proyecto
+2. [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md) - Diseño del sistema
+3. [../standards/CODE_DOCUMENTATION_STANDARDS.md](../standards/CODE_DOCUMENTATION_STANDARDS.md) - Estándares de codificación
+4. [../guides/DEPLOYMENT.md](../guides/DEPLOYMENT.md) - Configuración local
+5. [../guides/TESTING.md](../guides/TESTING.md) - Ejecutar pruebas
+
+### Para DevOps/SRE
+1. [../guides/DEPLOYMENT.md](../guides/DEPLOYMENT.md) - Procedimientos de despliegue
+2. [../observability/overview.md](../observability/overview.md) - Configuración de monitoreo
+3. [../guides/performance-testing.md](../guides/performance-testing.md) - Líneas base de rendimiento
+
+### Para Arquitectos
+1. [../executive/RESUMEN_EJECUTIVO.md](../executive/RESUMEN_EJECUTIVO.md) - Visión general de alto nivel
+2. [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md) - Arquitectura completa
+3. [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) - Decisiones de diseño
+4. [../architecture/PARALELISMO_VS_CONCURRENCIA.md](../architecture/PARALELISMO_VS_CONCURRENCIA.md) - Paralelismo vs Concurrencia
+5. [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md) - Análisis de rendimiento
+
+### Para Tomadores de Decisiones
+1. [../executive/RESUMEN_EJECUTIVO.md](../executive/RESUMEN_EJECUTIVO.md) - Contexto de negocio
+2. [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md) - Resultados de pruebas
+3. [../README.md](../README.md) - Comparación de tecnologías
+
+---
+
+## 🔎 Por Tema
+
+### Control de Concurrencia
+- Primario: [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md)
+- Profundización: [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md)
+- Validación: [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
+
+### Paralelismo vs Concurrencia
+
+- Comparativa: [../architecture/PARALELISMO_VS_CONCURRENCIA.md](../architecture/PARALELISMO_VS_CONCURRENCIA.md)
+- Observabilidad: [../observability/overview.md](../observability/overview.md)
+
+### Idempotencia
+- Primario: [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md)
+- Profundización: [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md)
+- Validación: [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
+
+### Asignaciones de Semanas
+- Primario: [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md)
+- Profundización: [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md)
+- Validación: [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
+
+### Optimización de Rendimiento
+- Primario: [../guides/performance-testing.md](../guides/performance-testing.md)
+- HTTP/3: [../guides/HTTP3_IMPLEMENTATION.md](../guides/HTTP3_IMPLEMENTATION.md)
+- Resultados: [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
+
+---
+
+## 🌐 Versiones de Idioma
+
+| Inglés | Español |
+|--------|---------|
+| `/docs/en/` | `/docs/es/` |
+
+---
+
+## 🧾 Cumplimiento y Procedencia
+
+- [../provenance/PROCEDENCIA.md](../provenance/PROCEDENCIA.md) — Registro de procedencia (clean-room).
+- [../guides/SECURITY_CI.md](../guides/SECURITY_CI.md) — Guía de seguridad en CI: CodeQL, Dependabot y SBOM.
+
+---
+
+**Para la versión en inglés de este mapa, ver:** [../../en/maps/DOCUMENTATION_MAP.md](../../en/maps/DOCUMENTATION_MAP.md)

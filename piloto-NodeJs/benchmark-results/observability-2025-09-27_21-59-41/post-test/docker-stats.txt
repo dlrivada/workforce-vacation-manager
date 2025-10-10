@@ -1,0 +1,8 @@
+NAME                           CPU %     MEM USAGE / LIMIT    NET I/O           BLOCK I/O
+vacations-pilot-prometheus-1   0.40%     46.79MiB / 31.2GiB   32kB / 26.1kB     766kB / 213kB
+vacations-pilot-api-1          0.00%     82.66MiB / 31.2GiB   247MB / 235MB     17.9MB / 4.1kB
+vacations-pilot-grafana-1      0.04%     48.92MiB / 31.2GiB   33.2kB / 8.95kB   128MB / 274kB
+vacations-pilot-promtail-1     0.41%     48.12MiB / 31.2GiB   3.29kB / 126B     73.7MB / 1.55MB
+vacations-pilot-jaeger-1       0.01%     10.4MiB / 31.2GiB    5.35kB / 1.9kB    31.2MB / 0B
+vacations-pilot-front-1        0.06%     39.26MiB / 31.2GiB   1.7kB / 126B      13.6MB / 4.1kB
+vacations-pilot-mysql-1        0.94%     499.1MiB / 31.2GiB   201MB / 199MB     162MB / 1.14GB

@@ -1,0 +1,916 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Vacation API - Piloto-Net",
+    "version": "2.0.0",
+    "description": "High-performance vacation allocation API built with .NET 9 and PostgreSQL. Features: HTTP/3 support, idempotency, atomic week allocations, slot-based capacity management, comprehensive telemetry, and optimized for extreme concurrency.",
+    "contact": {
+      "name": "Vacation API Support"
+    }
+  },
+  "servers": [
+    {
+      "url": "http://localhost:5000",
+      "description": ".NET pilot server (supports HTTP/1.1, HTTP/2, and HTTP/3)"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Health",
+      "description": "Health check and metrics endpoints"
+    },
+    {
+      "name": "Vacation Requests",
+      "description": "Vacation allocation endpoints with proper concurrency control"
+    },
+    {
+      "name": "Admin",
+      "description": "Administrative endpoints for testing and maintenance"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Health check endpoint",
+        "description": "Returns service availability status with timestamp for monitoring and load balancers",
+        "operationId": "Health",
+        "responses": {
+          "200": {
+            "description": "Service is healthy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "timestamp": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Current server UTC timestamp",
+                      "example": "2025-10-06T14:30:00.000Z"
+                    }
+                  },
+                  "required": ["ok", "timestamp"]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/metrics": {
+      "get": {
+        "tags": ["Health"],
+        "summary": "Prometheus metrics endpoint",
+        "description": "Returns comprehensive metrics in Prometheus text format including HTTP, .NET runtime, GC, and custom business metrics",
+        "operationId": "GetMetrics",
+        "responses": {
+          "200": {
+            "description": "Prometheus metrics",
+            "content": {
+              "text/plain": {
+                "schema": {
+                  "type": "string",
+                  "example": "# HELP http_requests_received_total Total HTTP requests\n# TYPE http_requests_received_total counter\nhttp_requests_received_total{code=\"200\",method=\"POST\"} 42"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/day": {
+      "post": {
+        "tags": ["Vacation Requests"],
+        "summary": "Allocate a single vacation day",
+        "description": "Allocates a single vacation day for an employee with proper capacity checking and idempotency support. Uses slot-based allocation with pessimistic locking to prevent overbooking. Compatible with Node.js API contract.",
+        "operationId": "AllocateDay",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "description": "Optional unique key for safe request retries. If provided, duplicate requests with the same key will return the cached result instead of creating a new allocation.",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "abc-123-retry-1"
+            }
+          },
+          {
+            "name": "X-Trace-ID",
+            "in": "header",
+            "description": "Optional distributed tracing ID for correlation across services",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "550e8400e29b41d4a716446655440000"
+            }
+          },
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "description": "Optional request correlation ID",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "req-123-456"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "periodIdHex": {
+                    "type": "string",
+                    "description": "Vacation period UUID as 32-character hex string (no hyphens)",
+                    "pattern": "^[0-9a-fA-F]{32}$",
+                    "minLength": 32,
+                    "maxLength": 32,
+                    "example": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  },
+                  "deptIdHex": {
+                    "type": "string",
+                    "description": "Department UUID as 32-character hex string (no hyphens)",
+                    "pattern": "^[0-9a-fA-F]{32}$",
+                    "minLength": 32,
+                    "maxLength": 32,
+                    "example": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "employeeIdHex": {
+                    "type": "string",
+                    "description": "Employee UUID as 32-character hex string (no hyphens)",
+                    "pattern": "^[0-9a-fA-F]{32}$",
+                    "minLength": 32,
+                    "maxLength": 32,
+                    "example": "cccccccccccccccccccccccccccccccc"
+                  },
+                  "day": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "ISO date (YYYY-MM-DD) - must be a valid date",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "example": "2025-12-25"
+                  }
+                },
+                "required": ["periodIdHex", "deptIdHex", "employeeIdHex", "day"]
+              },
+              "example": {
+                "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "employeeIdHex": "cccccccccccccccccccccccccccccccc",
+                "day": "2025-12-25"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Day allocated successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["SUCCESS"],
+                      "example": "SUCCESS"
+                    },
+                    "day": {
+                      "type": "string",
+                      "format": "date",
+                      "example": "2025-12-25"
+                    },
+                    "slotId": {
+                      "type": "integer",
+                      "format": "int64",
+                      "description": "Database ID of the allocated slot",
+                      "example": 12345
+                    }
+                  },
+                  "required": ["status", "day", "slotId"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["INVALID_DATE", "INVALID_ID"],
+                      "example": "INVALID_DATE"
+                    },
+                    "day": {
+                      "type": "string",
+                      "format": "date",
+                      "example": "2025-12-25"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict - no available slots for the requested day",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["FULL"],
+                      "example": "FULL"
+                    },
+                    "day": {
+                      "type": "string",
+                      "format": "date",
+                      "example": "2025-12-25"
+                    }
+                  },
+                  "required": ["status", "day"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "example": "https://tools.ietf.org/html/rfc7231#section-6.6.1"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "An error occurred while processing your request."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 500
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/week": {
+      "post": {
+        "tags": ["Vacation Requests"],
+        "summary": "Allocate a full week (7 consecutive days)",
+        "description": "Allocates 7 consecutive vacation days atomically using two-phase commit protocol. All 7 days must be available or the entire request fails. Compatible with Node.js API contract.",
+        "operationId": "AllocateWeek",
+        "parameters": [
+          {
+            "name": "X-Trace-ID",
+            "in": "header",
+            "description": "Optional distributed tracing ID for correlation across services",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "550e8400e29b41d4a716446655440000"
+            }
+          },
+          {
+            "name": "X-Request-ID",
+            "in": "header",
+            "description": "Optional request correlation ID",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "req-789-012"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "periodIdHex": {
+                    "type": "string",
+                    "description": "Vacation period UUID as 32-character hex string (no hyphens)",
+                    "pattern": "^[0-9a-fA-F]{32}$",
+                    "minLength": 32,
+                    "maxLength": 32,
+                    "example": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+                  },
+                  "deptIdHex": {
+                    "type": "string",
+                    "description": "Department UUID as 32-character hex string (no hyphens)",
+                    "pattern": "^[0-9a-fA-F]{32}$",
+                    "minLength": 32,
+                    "maxLength": 32,
+                    "example": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                  },
+                  "employeeIdHex": {
+                    "type": "string",
+                    "description": "Employee UUID as 32-character hex string (no hyphens)",
+                    "pattern": "^[0-9a-fA-F]{32}$",
+                    "minLength": 32,
+                    "maxLength": 32,
+                    "example": "cccccccccccccccccccccccccccccccc"
+                  },
+                  "startDay": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "ISO date (YYYY-MM-DD) for the first day of the week - must be a valid date",
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "example": "2025-12-23"
+                  }
+                },
+                "required": ["periodIdHex", "deptIdHex", "employeeIdHex", "startDay"]
+              },
+              "example": {
+                "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "deptIdHex": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                "employeeIdHex": "cccccccccccccccccccccccccccccccc",
+                "startDay": "2025-12-23"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Week allocated successfully (all 7 days)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["SUCCESS"],
+                      "example": "SUCCESS"
+                    },
+                    "startDay": {
+                      "type": "string",
+                      "format": "date",
+                      "example": "2025-12-23"
+                    },
+                    "slots": {
+                      "type": "array",
+                      "description": "Array of 7 allocated day-slot pairs",
+                      "minItems": 7,
+                      "maxItems": 7,
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "day": {
+                            "type": "string",
+                            "format": "date",
+                            "example": "2025-12-23"
+                          },
+                          "slotId": {
+                            "type": "integer",
+                            "format": "int64",
+                            "description": "Database ID of the allocated slot",
+                            "example": 12345
+                          }
+                        },
+                        "required": ["day", "slotId"]
+                      },
+                      "example": [
+                        {"day": "2025-12-23", "slotId": 12345},
+                        {"day": "2025-12-24", "slotId": 12346},
+                        {"day": "2025-12-25", "slotId": 12347},
+                        {"day": "2025-12-26", "slotId": 12348},
+                        {"day": "2025-12-27", "slotId": 12349},
+                        {"day": "2025-12-28", "slotId": 12350},
+                        {"day": "2025-12-29", "slotId": 12351}
+                      ]
+                    }
+                  },
+                  "required": ["status", "startDay", "slots"]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request - invalid input data",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["INVALID_DATE", "INVALID_ID"],
+                      "example": "INVALID_DATE"
+                    },
+                    "startDay": {
+                      "type": "string",
+                      "format": "date",
+                      "example": "2025-12-23"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict - not all 7 days are available",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": ["FULL"],
+                      "example": "FULL"
+                    },
+                    "startDay": {
+                      "type": "string",
+                      "format": "date",
+                      "example": "2025-12-23"
+                    }
+                  },
+                  "required": ["status", "startDay"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "example": "https://tools.ietf.org/html/rfc7231#section-6.6.1"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "An error occurred while processing your request."
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 500
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/requests/cleanup": {
+      "delete": {
+        "tags": ["Vacation Requests"],
+        "summary": "Cleanup expired HELD slots",
+        "description": "Releases expired HELD slots back to AVAILABLE status. This is a safety mechanism for stuck reservations and should be called periodically (e.g., via cron job or scheduled task).",
+        "operationId": "CleanupExpired",
+        "responses": {
+          "200": {
+            "description": "Cleanup completed successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "deleted": {
+                      "type": "integer",
+                      "description": "Number of expired slots released",
+                      "example": 42
+                    }
+                  },
+                  "required": ["deleted"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error during cleanup",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Internal server error during cleanup"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 500
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "Internal server error during cleanup"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/bootstrap": {
+      "post": {
+        "tags": ["Admin"],
+        "summary": "Reset database for testing",
+        "description": "Resets all allocated vacation slots to AVAILABLE status, clears employee_id assignments, and deletes idempotency keys and audit events for testing purposes",
+        "operationId": "Bootstrap",
+        "responses": {
+          "200": {
+            "description": "Database reset successfully",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    },
+                    "message": {
+                      "type": "string",
+                      "example": "Database reset for testing"
+                    }
+                  },
+                  "required": ["success", "message"]
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Bootstrap failed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Bootstrap failed"
+                    },
+                    "status": {
+                      "type": "integer",
+                      "example": 500
+                    },
+                    "detail": {
+                      "type": "string",
+                      "example": "Connection timeout"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/day-allocations": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "View all allocations for a specific day",
+        "description": "Returns all allocated slots for a given day and department for integrity checking",
+        "operationId": "GetDayAllocations",
+        "parameters": [
+          {
+            "name": "day",
+            "in": "query",
+            "description": "Day to query (YYYY-MM-DD format)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2025-12-25"
+            }
+          },
+          {
+            "name": "deptIdHex",
+            "in": "query",
+            "description": "Department ID in hex format",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of allocations for the day",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "day": { "type": "string", "example": "2025-12-25" },
+                    "deptIdHex": { "type": "string", "example": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" },
+                    "count": { "type": "integer", "example": 3 },
+                    "maxSlots": { "type": "integer", "example": 3 },
+                    "slots": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "slotNo": { "type": "integer", "example": 1 },
+                          "employeeId": { "type": "string", "example": "cccccccccccccccccccccccccccccccc" },
+                          "status": { "type": "string", "example": "ALLOCATED" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/check-duplicates": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Find employees with multiple slots on the same day",
+        "description": "Returns employees who have more than one slot allocated on the same day (integrity violation)",
+        "operationId": "CheckDuplicates",
+        "parameters": [
+          {
+            "name": "deptIdHex",
+            "in": "query",
+            "description": "Optional department filter",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of duplicate violations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "duplicatesFound": { "type": "integer", "example": 0 },
+                    "duplicates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "employeeId": { "type": "string", "example": "cccccccccccccccccccccccccccccccc" },
+                          "day": { "type": "string", "example": "2025-12-25" },
+                          "count": { "type": "integer", "example": 2 }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/audit-trail": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Query audit events for investigation",
+        "description": "Returns filtered audit events for compliance and debugging",
+        "operationId": "GetAuditTrail",
+        "parameters": [
+          {
+            "name": "correlationId",
+            "in": "query",
+            "description": "Filter by correlation ID",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "abc-123"
+            }
+          },
+          {
+            "name": "day",
+            "in": "query",
+            "description": "Filter by day",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "example": "2025-12-25"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "description": "Maximum number of events to return",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "default": 50,
+              "example": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of audit events",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "count": { "type": "integer", "example": 10 },
+                    "events": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "traceId": { "type": "string", "example": "abc-123" },
+                          "requestId": { "type": "string", "example": "req-456" },
+                          "type": { "type": "string", "example": "DAY_ALLOCATION" },
+                          "data": { "type": "object" },
+                          "createdAt": { "type": "string", "format": "date-time" }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/check-constraints": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Find days violating the 3-slot limit",
+        "description": "Returns days that have more than 3 slots allocated (constraint violation)",
+        "operationId": "CheckConstraints",
+        "parameters": [
+          {
+            "name": "deptIdHex",
+            "in": "query",
+            "description": "Optional department filter",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "example": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of constraint violations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "violationsFound": { "type": "integer", "example": 0 },
+                    "violations": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "day": { "type": "string", "example": "2025-12-25" },
+                          "allocated": { "type": "integer", "example": 4 },
+                          "max": { "type": "integer", "example": 3 },
+                          "excess": { "type": "integer", "example": 1 }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/admin/stats": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "System statistics",
+        "description": "Returns overall system statistics including slot utilization and audit event counts",
+        "operationId": "GetStats",
+        "responses": {
+          "200": {
+            "description": "System statistics",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "slots": {
+                      "type": "object",
+                      "properties": {
+                        "total": { "type": "integer", "example": 1095 },
+                        "allocated": { "type": "integer", "example": 247 },
+                        "available": { "type": "integer", "example": 848 },
+                        "utilizationPercent": { "type": "number", "example": 22.56 }
+                      }
+                    },
+                    "audit": {
+                      "type": "object",
+                      "properties": {
+                        "totalEvents": { "type": "integer", "example": 1543 }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/swagger": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Swagger UI documentation",
+        "description": "Interactive API documentation using Swagger UI (auto-generated from code)",
+        "operationId": "GetSwaggerUI",
+        "responses": {
+          "200": {
+            "description": "Swagger UI HTML page",
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/swagger/v1/swagger.json": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Auto-generated OpenAPI specification",
+        "description": "Returns the auto-generated OpenAPI specification from .NET code annotations",
+        "operationId": "GetSwaggerJson",
+        "responses": {
+          "200": {
+            "description": "Auto-generated OpenAPI specification",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api-docs/json": {
+      "get": {
+        "tags": ["Admin"],
+        "summary": "Manual OpenAPI specification",
+        "description": "Returns the manually maintained OpenAPI 3.0 specification in JSON format (compatible with other pilots)",
+        "operationId": "GetApiDocsJson",
+        "responses": {
+          "200": {
+            "description": "Manual OpenAPI specification",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

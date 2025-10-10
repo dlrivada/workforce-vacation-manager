@@ -1,0 +1,280 @@
+@page "/admin"
+@inject HttpClient Http
+@using System.Text.Json
+
+<PageTitle>Admin - System Management</PageTitle>
+
+<h3>Admin - System Statistics & Integrity Checks</h3>
+
+<div class="row mt-3">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>System Statistics</h5>
+            </div>
+            <div class="card-body">
+                <button class="btn btn-info" @onclick="LoadStats" disabled="@loadingStats">
+                    @if (loadingStats) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                    Load Stats
+                </button>
+
+                @if (stats != null)
+                {
+                    <div class="mt-3">
+                        <h6>Slots:</h6>
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Total Slots:</span>
+                                <strong>@stats.Slots.Total</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Allocated:</span>
+                                <strong class="text-success">@stats.Slots.Allocated</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Available:</span>
+                                <strong class="text-primary">@stats.Slots.Available</strong>
+                            </li>
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Utilization:</span>
+                                <strong>@stats.Slots.UtilizationPercent%</strong>
+                            </li>
+                        </ul>
+
+                        <h6 class="mt-3">Audit:</h6>
+                        <ul class="list-group">
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>Total Events:</span>
+                                <strong>@stats.Audit.TotalEvents</strong>
+                            </li>
+                        </ul>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Check for Duplicates</h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label">Department ID (Optional):</label>
+                    <input type="text" class="form-control" @bind="dupDeptId" placeholder="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" />
+                </div>
+                <button class="btn btn-warning" @onclick="CheckDuplicates" disabled="@loadingDuplicates">
+                    @if (loadingDuplicates) { <span class="spinner-border spinner-border-sm me-2"></span> }
+                    Check Duplicates
+                </button>
+
+                @if (duplicates != null)
+                {
+                    <div class="mt-3">
+                        @if (duplicates.DuplicatesFound > 0)
+                        {
+                            <div class="alert alert-danger">
+                                ⚠️ Found @duplicates.DuplicatesFound duplicate(s)!
+                            </div>
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Employee ID</th>
+                                        <th>Day</th>
+                                        <th>Count</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var dup in duplicates.Duplicates)
+                                    {
+                                        <tr>
+                                            <td><code>@dup.EmployeeId</code></td>
+                                            <td>@dup.Day</td>
+                                            <td><span class="badge bg-danger">@dup.Count</span></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <div class="alert alert-success mt-2">
+                                ✅ No duplicates found!
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mt-3">
+    <div class="card-header">
+        <h5>Check Constraint Violations (>3 slots per day)</h5>
+    </div>
+    <div class="card-body">
+        <div class="mb-3">
+            <label class="form-label">Department ID (Optional):</label>
+            <input type="text" class="form-control" @bind="constraintDeptId" placeholder="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" />
+        </div>
+        <button class="btn btn-danger" @onclick="CheckConstraints" disabled="@loadingConstraints">
+            @if (loadingConstraints) { <span class="spinner-border spinner-border-sm me-2"></span> }
+            Check Constraints
+        </button>
+
+        @if (constraints != null)
+        {
+            <div class="mt-3">
+                @if (constraints.ViolationsFound > 0)
+                {
+                    <div class="alert alert-danger">
+                        ⚠️ Found @constraints.ViolationsFound violation(s)!
+                    </div>
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Day</th>
+                                <th>Allocated</th>
+                                <th>Max</th>
+                                <th>Excess</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var violation in constraints.Violations)
+                            {
+                                <tr>
+                                    <td>@violation.Day</td>
+                                    <td><span class="badge bg-danger">@violation.Allocated</span></td>
+                                    <td>@violation.Max</td>
+                                    <td>+@violation.Excess</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                else
+                {
+                    <div class="alert alert-success mt-2">
+                        ✅ No constraint violations found!
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    private bool loadingStats = false;
+    private bool loadingDuplicates = false;
+    private bool loadingConstraints = false;
+    private string dupDeptId = "";
+    private string constraintDeptId = "";
+    private SystemStatsResponse? stats;
+    private DuplicatesResponse? duplicates;
+    private ConstraintsResponse? constraints;
+
+    private async Task LoadStats()
+    {
+        loadingStats = true;
+        try
+        {
+            stats = await Http.GetFromJsonAsync<SystemStatsResponse>("/admin/stats");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        finally
+        {
+            loadingStats = false;
+        }
+    }
+
+    private async Task CheckDuplicates()
+    {
+        loadingDuplicates = true;
+        try
+        {
+            var url = string.IsNullOrEmpty(dupDeptId)
+                ? "/admin/check-duplicates"
+                : $"/admin/check-duplicates?deptIdHex={dupDeptId}";
+            duplicates = await Http.GetFromJsonAsync<DuplicatesResponse>(url);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        finally
+        {
+            loadingDuplicates = false;
+        }
+    }
+
+    private async Task CheckConstraints()
+    {
+        loadingConstraints = true;
+        try
+        {
+            var url = string.IsNullOrEmpty(constraintDeptId)
+                ? "/admin/check-constraints"
+                : $"/admin/check-constraints?deptIdHex={constraintDeptId}";
+            constraints = await Http.GetFromJsonAsync<ConstraintsResponse>(url);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        finally
+        {
+            loadingConstraints = false;
+        }
+    }
+
+    public class SystemStatsResponse
+    {
+        public SlotsStats Slots { get; set; } = new();
+        public AuditStats Audit { get; set; } = new();
+    }
+
+    public class SlotsStats
+    {
+        public int Total { get; set; }
+        public int Allocated { get; set; }
+        public int Available { get; set; }
+        public double UtilizationPercent { get; set; }
+    }
+
+    public class AuditStats
+    {
+        public int TotalEvents { get; set; }
+    }
+
+    public class DuplicatesResponse
+    {
+        public int DuplicatesFound { get; set; }
+        public List<DuplicateInfo> Duplicates { get; set; } = new();
+    }
+
+    public class DuplicateInfo
+    {
+        public string EmployeeId { get; set; } = string.Empty;
+        public string Day { get; set; } = string.Empty;
+        public int Count { get; set; }
+    }
+
+    public class ConstraintsResponse
+    {
+        public int ViolationsFound { get; set; }
+        public List<ViolationInfo> Violations { get; set; } = new();
+    }
+
+    public class ViolationInfo
+    {
+        public string Day { get; set; } = string.Empty;
+        public int Allocated { get; set; }
+        public int Max { get; set; }
+        public int Excess { get; set; }
+    }
+}

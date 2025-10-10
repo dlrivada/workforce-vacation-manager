@@ -1,0 +1,12 @@
+# Build outputs
+/dist
+/build
+
+# Dependencies
+/node_modules
+
+# Coverage
+/coverage
+
+# Generated assets
+*.min.js

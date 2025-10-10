@@ -1,0 +1,77 @@
+# Test de carga gradual - Encuentra el punto de quiebre
+config:
+  target: "http://api:3000"
+  processor: "./functions.js"
+  phases:
+    # Calentamiento
+    - duration: 30
+      arrivalRate: 10
+      name: "Warmup"
+    # Carga gradual hasta encontrar límites
+    - duration: 60
+      arrivalRate: 50
+      name: "Light Load"
+    - duration: 60
+      arrivalRate: 100
+      name: "Medium Load"
+    - duration: 60
+      arrivalRate: 200
+      name: "Heavy Load"
+    - duration: 60
+      arrivalRate: 400
+      name: "Extreme Load"
+    - duration: 60
+      arrivalRate: 600
+      name: "Breaking Point"
+  defaults:
+    headers:
+      Content-Type: "application/json"
+  plugins:
+    expect:
+      outputFormat: silent
+    metrics-by-endpoint: {}
+
+scenarios:
+  - weight: 70
+    name: "Day requests with different dates"
+    flow:
+      - function: "generateRandomDay"
+      - post:
+          url: "/requests/day"
+          headers:
+            Idempotency-Key: "{{ $uuid }}"
+          json:
+            periodIdHex: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            deptIdHex: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            employeeIdHex: "{{ employeeId }}"
+            day: "{{ randomDay }}"
+          expect:
+            - statusCode:
+                - 200
+                - 409
+
+  - weight: 20
+    name: "Week requests"
+    flow:
+      - function: "generateRandomWeekStart" 
+      - post:
+          url: "/requests/week"
+          headers:
+            Idempotency-Key: "{{ $uuid }}"
+          json:
+            periodIdHex: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" 
+            deptIdHex: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            employeeIdHex: "{{ employeeId }}"
+            startDay: "{{ weekStart }}"
+          expect:
+            - statusCode:
+                - 200
+                - 409
+
+  - weight: 10
+    name: "Health checks"
+    flow:
+      - get:
+          url: "/health"
+          expect:
+            - statusCode: 200

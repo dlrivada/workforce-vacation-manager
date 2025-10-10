@@ -1,0 +1,25 @@
+# Archivos y directorios a ignorar por ESLint
+node_modules/
+dist/
+build/
+*.min.js
+*.d.ts
+coverage/
+.nyc_output/
+
+# Archivos de configuración
+*.config.js
+*.config.ts
+vite.config.*
+
+# Archivos de prueba con datos hardcodeados
+tests/**/*
+*.test.ts
+*.test.tsx
+*.spec.ts
+*.spec.tsx
+
+# Archivos de configuración de observabilidad
+observability/**/*
+docker-compose.yml
+Dockerfile

@@ -1,0 +1,45 @@
+name: Generate SBOMs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main", "master" ]
+
+jobs:
+  sbom-node-dotnet:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Install CycloneDX for npm
+        run: npm i -g @cyclonedx/cyclonedx-npm
+
+      - name: Generate SBOM (Node)
+        working-directory: ./piloto-NodeJs
+        run: cyclonedx-npm --json --output-file sbom-node.json
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '9.0.x'
+
+      - name: Install CycloneDX .NET tool
+        run: dotnet tool install --global CycloneDX
+
+      - name: Generate SBOM (dotnet)
+        working-directory: ./piloto-Net
+        run: dotnet CycloneDX --json --out ./sbom-dotnet
+
+      - name: Upload SBOM artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sboms
+          path: |
+            piloto-NodeJs/sbom-node.json
+            piloto-Net/sbom-dotnet/*.json

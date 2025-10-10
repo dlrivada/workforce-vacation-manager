@@ -1,0 +1,144 @@
+{
+  "aggregate": {
+    "counters": {
+      "vusers.created_by_name.Comprobaciones de salud": 379,
+      "vusers.created": 1225,
+      "http.requests": 1225,
+      "vusers.created_by_name.Solicitudes de días y semanas": 741,
+      "vusers.created_by_name.Solicitudes incorrectas (para generar errores)": 105,
+      "plugins.metrics-by-endpoint./health.errors.ENOTFOUND": 1,
+      "errors.ENOTFOUND": 4,
+      "vusers.failed": 1225,
+      "plugins.metrics-by-endpoint./requests/day.errors.ETIMEDOUT": 843,
+      "errors.ETIMEDOUT": 1221,
+      "plugins.metrics-by-endpoint./health.errors.ETIMEDOUT": 378,
+      "plugins.metrics-by-endpoint./requests/day.errors.ENOTFOUND": 3
+    },
+    "rates": {
+      "http.request_rate": 31
+    },
+    "firstCounterAt": 1759413130120,
+    "lastCounterAt": 1759413176130,
+    "firstMetricAt": 1759413130120,
+    "lastMetricAt": 1759413176130,
+    "period": 1759413170000,
+    "summaries": {},
+    "histograms": {}
+  },
+  "intermediate": [
+    {
+      "counters": {
+        "vusers.created_by_name.Comprobaciones de salud": 38,
+        "vusers.created": 128,
+        "http.requests": 128,
+        "vusers.created_by_name.Solicitudes de días y semanas": 83,
+        "vusers.created_by_name.Solicitudes incorrectas (para generar errores)": 7,
+        "plugins.metrics-by-endpoint./health.errors.ENOTFOUND": 1,
+        "errors.ENOTFOUND": 2,
+        "vusers.failed": 2,
+        "plugins.metrics-by-endpoint./requests/day.errors.ENOTFOUND": 1
+      },
+      "rates": {
+        "http.request_rate": 26
+      },
+      "http.request_rate": null,
+      "firstCounterAt": 1759413130120,
+      "lastCounterAt": 1759413139935,
+      "firstMetricAt": 1759413130120,
+      "lastMetricAt": 1759413139935,
+      "period": "1759413130000",
+      "summaries": {},
+      "histograms": {}
+    },
+    {
+      "counters": {
+        "vusers.created_by_name.Solicitudes de días y semanas": 211,
+        "vusers.created": 346,
+        "http.requests": 346,
+        "plugins.metrics-by-endpoint./requests/day.errors.ETIMEDOUT": 87,
+        "errors.ETIMEDOUT": 124,
+        "vusers.failed": 126,
+        "vusers.created_by_name.Comprobaciones de salud": 106,
+        "plugins.metrics-by-endpoint./health.errors.ETIMEDOUT": 37,
+        "vusers.created_by_name.Solicitudes incorrectas (para generar errores)": 29,
+        "plugins.metrics-by-endpoint./requests/day.errors.ENOTFOUND": 2,
+        "errors.ENOTFOUND": 2
+      },
+      "rates": {
+        "http.request_rate": 37
+      },
+      "http.request_rate": null,
+      "firstCounterAt": 1759413140012,
+      "lastCounterAt": 1759413149994,
+      "firstMetricAt": 1759413140012,
+      "lastMetricAt": 1759413149994,
+      "period": "1759413140000",
+      "summaries": {},
+      "histograms": {}
+    },
+    {
+      "counters": {
+        "plugins.metrics-by-endpoint./requests/day.errors.ETIMEDOUT": 240,
+        "errors.ETIMEDOUT": 346,
+        "vusers.failed": 346,
+        "vusers.created_by_name.Solicitudes de días y semanas": 291,
+        "vusers.created": 481,
+        "http.requests": 481,
+        "plugins.metrics-by-endpoint./health.errors.ETIMEDOUT": 106,
+        "vusers.created_by_name.Comprobaciones de salud": 148,
+        "vusers.created_by_name.Solicitudes incorrectas (para generar errores)": 42
+      },
+      "rates": {
+        "http.request_rate": 50
+      },
+      "http.request_rate": null,
+      "firstCounterAt": 1759413150009,
+      "lastCounterAt": 1759413159996,
+      "firstMetricAt": 1759413150009,
+      "lastMetricAt": 1759413159996,
+      "period": "1759413150000",
+      "summaries": {},
+      "histograms": {}
+    },
+    {
+      "counters": {
+        "plugins.metrics-by-endpoint./requests/day.errors.ETIMEDOUT": 332,
+        "errors.ETIMEDOUT": 480,
+        "vusers.failed": 480,
+        "vusers.created_by_name.Comprobaciones de salud": 87,
+        "vusers.created": 270,
+        "http.requests": 270,
+        "vusers.created_by_name.Solicitudes de días y semanas": 156,
+        "plugins.metrics-by-endpoint./health.errors.ETIMEDOUT": 148,
+        "vusers.created_by_name.Solicitudes incorrectas (para generar errores)": 27
+      },
+      "rates": {
+        "http.request_rate": 50
+      },
+      "http.request_rate": null,
+      "firstCounterAt": 1759413160002,
+      "lastCounterAt": 1759413169954,
+      "firstMetricAt": 1759413160002,
+      "lastMetricAt": 1759413169954,
+      "period": "1759413160000",
+      "summaries": {},
+      "histograms": {}
+    },
+    {
+      "counters": {
+        "plugins.metrics-by-endpoint./health.errors.ETIMEDOUT": 87,
+        "errors.ETIMEDOUT": 271,
+        "vusers.failed": 271,
+        "plugins.metrics-by-endpoint./requests/day.errors.ETIMEDOUT": 184
+      },
+      "rates": {},
+      "firstCounterAt": 1759413170001,
+      "lastCounterAt": 1759413176130,
+      "firstMetricAt": 1759413170001,
+      "lastMetricAt": 1759413176130,
+      "period": "1759413170000",
+      "summaries": {},
+      "histograms": {}
+    }
+  ]
+}

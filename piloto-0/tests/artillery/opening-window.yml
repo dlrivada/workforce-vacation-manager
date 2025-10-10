@@ -1,0 +1,68 @@
+config:
+  target: "http://app:3001"
+  processor: "./processors/guaranteed.js"
+  phases:
+    # Warmup corto + pico de apertura
+    - duration: 25
+      arrivalRate: 300
+  defaults:
+    headers:
+      Content-Type: "application/json"
+scenarios:
+  # 1) Días sueltos aleatorios (usuarios normales)
+  - name: normal day requests
+    weight: 3
+    flow:
+      - post:
+          url: "/request"
+          json:
+            type: "day"
+            day: "{{ $datetime 'YYYY-MM-DD' 'utc' }}"
+            employeeId: "{{ $randomString(8) }}"
+            period: "2026"
+  # 2) Semana completa sobre semana garantizada
+  - name: full week (guaranteed)
+    weight: 3
+    flow:
+      - post:
+          url: "/request"
+          json:
+            type: "week"
+            startDay: "{{ $env.HOT_DAY }}"
+            employeeId: "wk_{{ $randomString(6) }}"
+            period: "2026"
+  # 3) Repetidos (doble/triple click): ***loop como LISTA***
+  - name: repeated clicks
+    weight: 1
+    flow:
+      - loop:
+          - post:
+              url: "/request"
+              json:
+                type: "day"
+                day: "{{ $datetime 'YYYY-MM-DD' 'utc' }}"
+                employeeId: "clicker_{{ $randomString(8) }}"
+                period: "2026"
+        count: 3
+  # 4) Usuarios con script (ms 0) sobre la semana garantizada
+  - name: scripted cheater on week
+    weight: 1
+    flow:
+      - post:
+          url: "/request"
+          json:
+            type: "week"
+            startDay: "{{ weekStart }}"
+            employeeId: "cheater_bot"
+            period: "2026"
+  # forzar día caliente
+  - name: hot day hammer (deterministic)
+    weight: 1
+    flow:
+      - post:
+          url: "/request"
+          json:
+            type: "day"
+            day: "{{ $env.HOT_DAY }}"          # primer día de la semana garantizada
+            employeeId: "hot_{{ $randomString(8) }}"
+            period: "2026"

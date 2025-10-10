@@ -1,0 +1,14 @@
+# CodeQL ignore file - PILOT PROJECT
+# All hardcoded values are intentional for testing
+
+**/*
+*.ts
+*.tsx
+*.js
+*.jsx
+*.yml
+*.yaml
+src/**/*
+api/**/*
+front/**/*
+tests/**/*

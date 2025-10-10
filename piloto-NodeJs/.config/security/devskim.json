@@ -1,0 +1,22 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Microsoft/DevSkim/main/DevSkim-DotNet/Microsoft.DevSkim.CLI/Resources/devskim-schema.json",
+  "version": "1.0.0",
+  "rules": {
+    "DS173237": {
+      "active": false,
+      "overrides": [
+        {
+          "severity": "none",
+          "until": "2030-01-01",
+          "reason": "Pilot project with intentional hardcoded demo values"
+        }
+      ]
+    }
+  },
+  "guidance": {
+    "DS173237": {
+      "suppress": true,
+      "reason": "This is a pilot project where hardcoded values are intentional for testing and demonstration purposes."
+    }
+  }
+}

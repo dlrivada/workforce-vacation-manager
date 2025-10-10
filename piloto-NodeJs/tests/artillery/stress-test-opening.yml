@@ -1,0 +1,73 @@
+# Test de estrés - Simulando día de apertura de cupos
+config:
+  target: "http://api:3000"
+  processor: "./functions.js"
+  phases:
+    # Simulación del día de apertura - pico masivo de usuarios
+    - duration: 10
+      arrivalRate: 0
+      name: "Pre-opening calm"
+    - duration: 30
+      arrivalRate: 1000
+      name: "Opening rush - Wave 1"
+    - duration: 30 
+      arrivalRate: 1500
+      name: "Opening rush - Wave 2"
+    - duration: 60
+      arrivalRate: 800
+      name: "Sustained heavy load"
+    - duration: 30
+      arrivalRate: 400
+      name: "Cooldown"
+  defaults:
+    headers:
+      Content-Type: "application/json"
+  plugins:
+    expect:
+      outputFormat: silent
+    metrics-by-endpoint: {}
+
+scenarios:
+  - weight: 80
+    name: "Employees requesting popular days"
+    flow:
+      - function: "generatePopularDay"
+      - post:
+          url: "/requests/day"
+          headers:
+            Idempotency-Key: "{{ $uuid }}"
+          json:
+            periodIdHex: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            deptIdHex: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            employeeIdHex: "{{ employeeId }}"
+            day: "{{ popularDay }}"
+          expect:
+            - statusCode:
+                - 200
+                - 409
+
+  - weight: 15
+    name: "Week vacation requests"
+    flow:
+      - function: "generatePopularWeek"
+      - post:
+          url: "/requests/week"
+          headers:
+            Idempotency-Key: "{{ $uuid }}"
+          json:
+            periodIdHex: "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            deptIdHex: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+            employeeIdHex: "{{ employeeId }}"
+            startDay: "{{ popularWeek }}"
+          expect:
+            - statusCode:
+                - 200
+                - 409
+
+  - weight: 5
+    name: "System health monitoring"
+    flow:
+      - get:
+          url: "/health"
+          expect:
+            - statusCode: 200

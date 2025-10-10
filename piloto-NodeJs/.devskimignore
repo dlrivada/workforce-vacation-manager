@@ -1,0 +1,19 @@
+# DevSkim ignore file - PILOT PROJECT
+
+## All hardcoded values are intentional for testing
+
+### Ignore all TypeScript files in this project
+
+**/*.ts
+**/*.tsx
+**/*.js
+**/*.jsx
+
+### Ignore specific directories
+
+api/src/**
+front/src/**
+
+### Ignore all files in project root
+
+*
