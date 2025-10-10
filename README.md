@@ -23,9 +23,8 @@
 
 <!-- DevOps / CI / Security -->
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
-[![Build](https://github.com/OWNER/REPO/actions/workflows/ci.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/OWNER/REPO/actions/workflows/codeql.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/codeql.yml)
-[![SBOM](https://github.com/OWNER/REPO/actions/workflows/sbom.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/sbom.yml)
+[![CodeQL](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml/badge.svg)](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml)
+[![SBOM](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/sbom.yml/badge.svg)](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/sbom.yml)
 [![Dependabot](https://img.shields.io/badge/Dependabot-Enabled-025E8C?logo=dependabot&logoColor=white)](https://docs.github.com/code-security/dependabot)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
@@ -39,8 +38,6 @@
 [![Code of Conduct](https://img.shields.io/badge/Code%20of%20Conduct-%E2%9C%94-2ea44f)](./CODE_OF_CONDUCT.md)
 [![Windows](https://img.shields.io/badge/Windows-Supported-0078D6?logo=windows&logoColor=white)](#)
 [![Linux](https://img.shields.io/badge/Linux-Supported-FCC624?logo=linux&logoColor=000)](#)
-
-Note: replace OWNER/REPO above after pushing this repository to GitHub.
 
 This project evaluates modern technology stacks for a high-concurrency vacation allocation system.
 
