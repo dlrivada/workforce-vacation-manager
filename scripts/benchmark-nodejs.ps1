@@ -91,141 +91,97 @@ function Reset-NodeJSData {
     }
 }
 
-function Start-LoadTest($testConfig) {
-    Write-Section $testConfig.Name
-    Write-Host ("Ejecutando: {0} usuarios por {1} segundos" -f $testConfig.Users, $testConfig.Duration) -ForegroundColor Cyan
-    
-    # Reset datos
-    Reset-NodeJSData
-    
-    Start-Sleep 2
-    $baselineStats = Get-ResourceStats
-    Show-Resources $baselineStats "Baseline"
-    
-    # Variables para estadísticas
-    $totalRequests = 0
-    $successfulRequests = 0
-    $conflictRequests = 0
-    $errorRequests = 0
-    $totalResponseTime = 0
-    
-    # Recursos máximos durante la prueba
-    $maxApiCpu = 0
-    $maxApiMem = 0
-    $maxDbCpu = 0
-    $maxDbMem = 0
-    
-    Write-Host "`nIniciando carga..." -ForegroundColor Green
-    
-    # Crear trabajos de carga
-    $jobs = @()
-    for ($i = 1; $i -le $testConfig.Users; $i++) {
-        $datePool = @(
-            "2025-10-15", "2025-10-16", "2025-10-17", "2025-10-18", "2025-10-19",
-            "2025-10-20", "2025-10-21", "2025-10-22", "2025-10-23", "2025-10-24"
-        )
-        
-        $jobs += Start-Job -ScriptBlock {
-            param($baseUrl, $period, $dept, $duration, $userId, $dates)
-            
-            $endTime = (Get-Date).AddSeconds($duration)
-            $requests = 0
-            $successes = 0
-            $conflicts = 0
-            $errors = 0
-            $responseTimeSum = 0
-            
-            while ((Get-Date) -lt $endTime) {
-                try {
-                    $employeeId = [Guid]::NewGuid().ToString("N")
-                    $dateIndex = $requests % $dates.Count
-                    $testDate = $dates[$dateIndex]
-                    
-                    $body = @{
-                        periodIdHex = $period
-                        deptIdHex = $dept
-                        employeeIdHex = $employeeId
-                        day = $testDate
-                    } | ConvertTo-Json
-                    
-                    $sw = [System.Diagnostics.Stopwatch]::StartNew()
-                    $response = Invoke-WebRequest -Uri "$baseUrl/requests/day" -Method POST `
-                                -Body $body -ContentType "application/json" -TimeoutSec 5
-                    $sw.Stop()
-                    
-                    $requests++
-                    $responseTimeSum += $sw.ElapsedMilliseconds
-                    
-                    if ($response.StatusCode -eq 200) { $successes++ }
-                    elseif ($response.StatusCode -eq 409) { $conflicts++ }
-                    else { $errors++ }
-                    
-                } catch {
-                    $requests++
-                    $errors++
-                    if ($sw) { $responseTimeSum += $sw.ElapsedMilliseconds }
-                    Write-Verbose "Request failed: $($_.Exception.Message)"
-                }
-                
-                # Pausa entre requests
-                Start-Sleep -Milliseconds (Get-Random -Minimum 20 -Maximum 100)
-            }
-            
-            return @{
-                Requests = $requests
-                Successes = $successes  
-                Conflicts = $conflicts
-                Errors = $errors
-                TotalResponseTime = $responseTimeSum
-            }
-        } -ArgumentList $NODE_URL, $PERIOD, $DEPT, $testConfig.Duration, $i, $datePool
+function New-LoadTestWorker {
+    param($baseUrl, $period, $dept, $duration, $dates)
+
+    $endTime = (Get-Date).AddSeconds($duration)
+    $requests = 0
+    $successes = 0
+    $conflicts = 0
+    $errors = 0
+    $responseTimeSum = 0
+
+    while ((Get-Date) -lt $endTime) {
+        try {
+            $employeeId = [Guid]::NewGuid().ToString("N")
+            $dateIndex = $requests % $dates.Count
+            $testDate = $dates[$dateIndex]
+
+            $body = @{
+                periodIdHex = $period
+                deptIdHex = $dept
+                employeeIdHex = $employeeId
+                day = $testDate
+            } | ConvertTo-Json
+
+            $sw = [System.Diagnostics.Stopwatch]::StartNew()
+            $response = Invoke-WebRequest -Uri "$baseUrl/requests/day" -Method POST `
+                        -Body $body -ContentType "application/json" -TimeoutSec 5
+            $sw.Stop()
+
+            $requests++
+            $responseTimeSum += $sw.ElapsedMilliseconds
+
+            if ($response.StatusCode -eq 200) { $successes++ }
+            elseif ($response.StatusCode -eq 409) { $conflicts++ }
+            else { $errors++ }
+
+        } catch {
+            $requests++
+            $errors++
+            if ($sw) { $responseTimeSum += $sw.ElapsedMilliseconds }
+            Write-Verbose "Request failed: $($_.Exception.Message)"
+        }
+
+        Start-Sleep -Milliseconds (Get-Random -Minimum 20 -Maximum 100)
     }
-    
-    # Monitorear progreso y recursos
-    $startTime = Get-Date
-    $endTime = $startTime.AddSeconds($testConfig.Duration)
-    
+
+    return @{
+        Requests = $requests
+        Successes = $successes
+        Conflicts = $conflicts
+        Errors = $errors
+        TotalResponseTime = $responseTimeSum
+    }
+}
+
+function Monitor-TestProgress {
+    param($startTime, $duration, [ref]$maxStats)
+
+    $endTime = $startTime.AddSeconds($duration)
+
     while ((Get-Date) -lt $endTime) {
         Start-Sleep 5
-        
+
         $elapsed = ((Get-Date) - $startTime).TotalSeconds
-        $progress = [math]::Min(100, [math]::Round(($elapsed / $testConfig.Duration) * 100))
+        $progress = [math]::Min(100, [math]::Round(($elapsed / $duration) * 100))
         Write-Host ("  Progreso: {0}% ({1}s)" -f $progress, [math]::Round($elapsed)) -ForegroundColor Gray
-        
-        # Obtener estadísticas de recursos
+
         $currentStats = Get-ResourceStats
-        $maxApiCpu = [math]::Max($maxApiCpu, $currentStats.ApiCpu)
-        $maxApiMem = [math]::Max($maxApiMem, $currentStats.ApiMem)
-        $maxDbCpu = [math]::Max($maxDbCpu, $currentStats.DbCpu)
-        $maxDbMem = [math]::Max($maxDbMem, $currentStats.DbMem)
-        
+        $maxStats.Value.ApiCpu = [math]::Max($maxStats.Value.ApiCpu, $currentStats.ApiCpu)
+        $maxStats.Value.ApiMem = [math]::Max($maxStats.Value.ApiMem, $currentStats.ApiMem)
+        $maxStats.Value.DbCpu = [math]::Max($maxStats.Value.DbCpu, $currentStats.DbCpu)
+        $maxStats.Value.DbMem = [math]::Max($maxStats.Value.DbMem, $currentStats.DbMem)
+
         if ($progress % 50 -eq 0) {
             Show-Resources $currentStats "Current ($progress%)"
         }
     }
-    
-    Write-Host "`nFinalizando..." -ForegroundColor Yellow
-    
-    # Recopilar resultados
-    Wait-Job $jobs | Out-Null
-    $results = $jobs | Receive-Job
-    $jobs | Remove-Job | Out-Null
-    
-    # Calcular estadísticas totales
+}
+
+function Show-TestResults {
+    param($results, $testConfig, $maxStats, $finalStats)
+
     $totalRequests = ($results | Measure-Object -Property Requests -Sum).Sum
     $successfulRequests = ($results | Measure-Object -Property Successes -Sum).Sum
     $conflictRequests = ($results | Measure-Object -Property Conflicts -Sum).Sum
     $errorRequests = ($results | Measure-Object -Property Errors -Sum).Sum
     $totalResponseTime = ($results | Measure-Object -Property TotalResponseTime -Sum).Sum
-    
+
     $rps = [math]::Round($totalRequests / $testConfig.Duration, 2)
     $successRate = if ($totalRequests -gt 0) { [math]::Round(($successfulRequests / $totalRequests) * 100, 2) } else { 0 }
     $avgResponseTime = if ($totalRequests -gt 0) { [math]::Round($totalResponseTime / $totalRequests, 2) } else { 0 }
-    
-    # Recursos finales
-    $finalStats = Get-ResourceStats
-    
-    # Mostrar resultados
+
     Write-Host "`n--- RESULTADOS ---" -ForegroundColor Yellow
     Write-Host ("Total Requests: {0}" -f $totalRequests) -ForegroundColor Green
     Write-Host ("HTTP 200 (Success): {0}" -f $successfulRequests) -ForegroundColor Green
@@ -234,18 +190,17 @@ function Start-LoadTest($testConfig) {
     Write-Host ("Success Rate: {0}%" -f $successRate) -ForegroundColor Green
     Write-Host ("Requests/Second: {0}" -f $rps) -ForegroundColor Green
     Write-Host ("Avg Response Time: {0} ms" -f $avgResponseTime) -ForegroundColor Green
-    
+
     Write-Host "`n--- PICOS DE RECURSOS ---" -ForegroundColor Yellow
-    Write-Host ("Max API CPU: {0}%" -f [math]::Round($maxApiCpu, 1)) -ForegroundColor Cyan
-    Write-Host ("Max API Memory: {0}%" -f [math]::Round($maxApiMem, 1)) -ForegroundColor Cyan
-    Write-Host ("Max DB CPU: {0}%" -f [math]::Round($maxDbCpu, 1)) -ForegroundColor Cyan
-    Write-Host ("Max DB Memory: {0}%" -f [math]::Round($maxDbMem, 1)) -ForegroundColor Cyan
-    
+    Write-Host ("Max API CPU: {0}%" -f [math]::Round($maxStats.ApiCpu, 1)) -ForegroundColor Cyan
+    Write-Host ("Max API Memory: {0}%" -f [math]::Round($maxStats.ApiMem, 1)) -ForegroundColor Cyan
+    Write-Host ("Max DB CPU: {0}%" -f [math]::Round($maxStats.DbCpu, 1)) -ForegroundColor Cyan
+    Write-Host ("Max DB Memory: {0}%" -f [math]::Round($maxStats.DbMem, 1)) -ForegroundColor Cyan
+
     Show-Resources $finalStats "Final"
-    
-    # Determinar si pasó o falló
-    $failed = ($successRate -lt 30) -or ($avgResponseTime -gt 2000) -or ($maxApiCpu -gt 85) -or ($maxDbCpu -gt 85)
-    
+
+    $failed = ($successRate -lt 30) -or ($avgResponseTime -gt 2000) -or ($maxStats.ApiCpu -gt 85) -or ($maxStats.DbCpu -gt 85)
+
     return @{
         TestName = $testConfig.Name
         Users = $testConfig.Users
@@ -257,12 +212,52 @@ function Start-LoadTest($testConfig) {
         SuccessRate = $successRate
         RPS = $rps
         AvgResponseTime = $avgResponseTime
-        MaxApiCpu = $maxApiCpu
-        MaxApiMem = $maxApiMem
-        MaxDbCpu = $maxDbCpu
-        MaxDbMem = $maxDbMem
+        MaxApiCpu = $maxStats.ApiCpu
+        MaxApiMem = $maxStats.ApiMem
+        MaxDbCpu = $maxStats.DbCpu
+        MaxDbMem = $maxStats.DbMem
         Failed = $failed
     }
+}
+
+function Start-LoadTest($testConfig) {
+    Write-Section $testConfig.Name
+    Write-Host ("Ejecutando: {0} usuarios por {1} segundos" -f $testConfig.Users, $testConfig.Duration) -ForegroundColor Cyan
+
+    Reset-NodeJSData
+    Start-Sleep 2
+    $baselineStats = Get-ResourceStats
+    Show-Resources $baselineStats "Baseline"
+
+    $maxStats = @{ ApiCpu=0; ApiMem=0; DbCpu=0; DbMem=0 }
+
+    Write-Host "`nIniciando carga..." -ForegroundColor Green
+
+    # Crear trabajos de carga
+    $jobs = @()
+    $datePool = @(
+        "2025-10-15", "2025-10-16", "2025-10-17", "2025-10-18", "2025-10-19",
+        "2025-10-20", "2025-10-21", "2025-10-22", "2025-10-23", "2025-10-24"
+    )
+
+    for ($i = 1; $i -le $testConfig.Users; $i++) {
+        $jobs += Start-Job -ScriptBlock ${function:New-LoadTestWorker} `
+            -ArgumentList $NODE_URL, $PERIOD, $DEPT, $testConfig.Duration, $datePool
+    }
+
+    # Monitorear progreso
+    $startTime = Get-Date
+    Monitor-TestProgress $startTime $testConfig.Duration ([ref]$maxStats)
+
+    Write-Host "`nFinalizando..." -ForegroundColor Yellow
+
+    # Recopilar resultados
+    Wait-Job $jobs | Out-Null
+    $results = $jobs | Receive-Job
+    $jobs | Remove-Job | Out-Null
+
+    $finalStats = Get-ResourceStats
+    return Show-TestResults $results $testConfig $maxStats $finalStats
 }
 
 function Write-Section($title) {
