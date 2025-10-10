@@ -38,8 +38,8 @@ function Get-SystemMetrics {
     
     # Métricas del sistema host
     try {
-        $cpu = (Get-WmiObject -Class Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
-        $memInfo = Get-WmiObject -Class Win32_OperatingSystem
+        $cpu = (Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
+        $memInfo = Get-CimInstance -ClassName Win32_OperatingSystem
         $memTotal = [math]::Round($memInfo.TotalVisibleMemorySize / 1KB, 0)
         $memAvailable = [math]::Round($memInfo.FreePhysicalMemory / 1KB, 0)
         $memUsed = $memTotal - $memAvailable

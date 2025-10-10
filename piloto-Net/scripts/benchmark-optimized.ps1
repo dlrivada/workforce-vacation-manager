@@ -60,7 +60,7 @@ function Get-ResourceStats {
             }
         }
     } catch {
-        # Return zeros on error
+        Write-Verbose "Could not retrieve container stats: $($_.Exception.Message)"
     }
     return @{ ApiCpu=0; ApiMem=0; DbCpu=0; DbMem=0 }
 }
