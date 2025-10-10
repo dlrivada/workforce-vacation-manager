@@ -48,26 +48,12 @@ public class VacationService
     /// <returns>Result indicating success with slot ID or FULL if no slots available</returns>
     public async Task<AllocationResult> AllocateDayAsync(DayRequest request, string? idempotencyKey = null, string? traceId = null, string? requestId = null)
     {
-        // EN: Validate date format and range before attempting database operations
-        // ES: Validar formato y rango de fecha antes de intentar operaciones de base de datos
-        if (!DateTime.TryParseExact(request.Day, "yyyy-MM-dd", null,
-            System.Globalization.DateTimeStyles.None, out var day))
+        // EN: Validate request inputs before attempting database operations
+        // ES: Validar entradas de solicitud antes de intentar operaciones de base de datos
+        var validationResult = ValidateDayRequest(request);
+        if (validationResult != null)
         {
-            return new AllocationResult(false, "INVALID_DATE");
-        }
-
-        if (day.Year < 2000 || day.Year > 2100)
-        {
-            return new AllocationResult(false, "INVALID_DATE");
-        }
-
-        // EN: Validate hex ID format (32 character hex strings)
-        // ES: Validar formato de IDs hex (strings hex de 32 caracteres)
-        if (!IsValidGuid(request.PeriodIdHex) ||
-            !IsValidGuid(request.DeptIdHex) ||
-            !IsValidGuid(request.EmployeeIdHex))
-        {
-            return new AllocationResult(false, "INVALID_ID");
+            return validationResult;
         }
 
         // EN: Create dedicated connection for this transaction to ensure isolation
@@ -78,11 +64,12 @@ public class VacationService
 
         try
         {
-            // EN: Check if this exact request was already processed (idempotency)
-            // EN: This prevents duplicate allocations if client retries due to network issues
-            // ES: Verificar si esta solicitud exacta ya fue procesada (idempotencia)
-            // ES: Esto previene asignaciones duplicadas si el cliente reintenta por problemas de red
             var effectiveIdempotencyKey = idempotencyKey ?? $"{request.EmployeeIdHex}:{request.Day}";
+            var effectiveTraceId = traceId ?? Guid.NewGuid().ToString("N");
+            var effectiveRequestId = requestId ?? Guid.NewGuid().ToString("N");
+
+            // EN: Check for existing idempotent result
+            // ES: Verificar resultado idempotente existente
             var existingResult = await GetIdempotentResultAsync(connection, transaction, "alloc-day", effectiveIdempotencyKey);
             if (existingResult != null)
             {
@@ -90,85 +77,23 @@ public class VacationService
                 return existingResult;
             }
 
-            // EN: Record attempt in audit log for traceability and debugging
-            // ES: Registrar intento en log de auditoría para trazabilidad y depuración
-            await AuditAttemptAsync(connection, transaction, traceId ?? Guid.NewGuid().ToString("N"),
-                requestId ?? Guid.NewGuid().ToString("N"), "allocation.attempt", request);
+            await AuditAttemptAsync(connection, transaction, effectiveTraceId, effectiveRequestId, "allocation.attempt", request);
 
-            // EN: Check if employee already has this day allocated (additional idempotency check)
-            // EN: Prevents same employee from getting multiple slots for same day
-            // ES: Verificar si empleado ya tiene este día asignado (verificación adicional de idempotencia)
-            // ES: Previene que el mismo empleado obtenga múltiples slots para el mismo día
+            // EN: Check if employee already has this day allocated
+            // ES: Verificar si empleado ya tiene este día asignado
             var existingSlotId = await GetEmployeeAssignedSlotAsync(connection, transaction, request.EmployeeIdHex, request.Day);
             if (existingSlotId != null)
             {
-                var employeeExistingResult = new AllocationResult(true, "SUCCESS", existingSlotId.Value);
-                await SaveIdempotencyResultAsync(connection, transaction, "alloc-day", effectiveIdempotencyKey, 200, employeeExistingResult);
-                await transaction.CommitAsync();
-                return employeeExistingResult;
+                return await HandleExistingSlotAsync(connection, transaction, effectiveIdempotencyKey, existingSlotId.Value);
             }
 
-            // EN: Find available slot using FOR UPDATE SKIP LOCKED
-            // EN: This prevents race conditions by locking the row until transaction completes
-            // ES: Buscar slot disponible usando FOR UPDATE SKIP LOCKED
-            // ES: Esto previene condiciones de carrera bloqueando la fila hasta que la transacción complete
             var slotId = await FindAvailableSlotAsync(connection, transaction, request.PeriodIdHex, request.DeptIdHex, request.Day);
-
-            // EN: No available slots found for this day
-            // ES: No se encontraron slots disponibles para este día
             if (slotId == -1)
             {
-                var fullResult = new AllocationResult(false, "FULL");
-
-                if (!string.IsNullOrEmpty(idempotencyKey))
-                {
-                    await SaveIdempotencyResultAsync(connection, transaction, "alloc-day", effectiveIdempotencyKey, 409, fullResult);
-                }
-
-                await AuditResultAsync(connection, transaction, traceId ?? Guid.NewGuid().ToString("N"),
-                    requestId ?? Guid.NewGuid().ToString("N"), "allocation.result", request, fullResult);
-
-                await transaction.CommitAsync();
-                return fullResult;
+                return await HandleNoSlotsAvailableAsync(connection, transaction, request, effectiveIdempotencyKey, effectiveTraceId, effectiveRequestId, idempotencyKey);
             }
 
-            // EN: Mark slot as ALLOCATED (final state, cannot be changed)
-            // EN: Re-check status in WHERE clause to prevent race conditions if lock was released
-            // ES: Marcar slot como ALLOCATED (estado final, no puede cambiarse)
-            // ES: Re-verificar estado en cláusula WHERE para prevenir condiciones de carrera si el bloqueo fue liberado
-            var updated = await connection.ExecuteAsync(@"
-                UPDATE day_slots
-                SET status = 'ALLOCATED',
-                    employee_id = @employeeId,
-                    held_until = NULL,
-                    updated_at = NOW()
-                WHERE id = @slotId
-                  AND (status = 'AVAILABLE' OR (status = 'HELD' AND held_until < NOW()))",
-                new { slotId, employeeId = request.EmployeeIdHex },
-                transaction);
-
-            // EN: If update affected 0 rows, another transaction grabbed this slot first
-            // ES: Si la actualización afectó 0 filas, otra transacción tomó este slot primero
-            if (updated == 0)
-            {
-                await transaction.RollbackAsync();
-                return new AllocationResult(false, "FULL");
-            }
-
-            var result = new AllocationResult(true, "SUCCESS", slotId);
-
-            // EN: Save successful result for idempotency
-            // ES: Guardar resultado exitoso para idempotencia
-            await SaveIdempotencyResultAsync(connection, transaction, "alloc-day", effectiveIdempotencyKey, 200, result);
-
-            // EN: Record successful allocation in audit log
-            // ES: Registrar asignación exitosa en log de auditoría
-            await AuditResultAsync(connection, transaction, traceId ?? Guid.NewGuid().ToString("N"),
-                requestId ?? Guid.NewGuid().ToString("N"), "allocation.result", request, result);
-
-            await transaction.CommitAsync();
-
-            return result;
+            return await AllocateSlotToDayAsync(connection, transaction, request, slotId, effectiveIdempotencyKey, effectiveTraceId, effectiveRequestId);
         }
         catch (Exception ex)
         {
@@ -193,17 +118,12 @@ public class VacationService
     /// <returns>Result with all 7 slot IDs if successful, or FULL if week not available</returns>
     public async Task<WeekAllocationResult> AllocateWeekAsync(WeekRequest request, string? traceId = null, string? requestId = null)
     {
-        if (!DateTime.TryParseExact(request.StartDay, "yyyy-MM-dd", null,
-            System.Globalization.DateTimeStyles.None, out var startDay))
+        // EN: Validate request inputs
+        // ES: Validar entradas de solicitud
+        var validationResult = ValidateWeekRequest(request, out var startDay);
+        if (validationResult != null)
         {
-            return new WeekAllocationResult(false, "INVALID_DATE");
-        }
-
-        if (!IsValidGuid(request.PeriodIdHex) ||
-            !IsValidGuid(request.DeptIdHex) ||
-            !IsValidGuid(request.EmployeeIdHex))
-        {
-            return new WeekAllocationResult(false, "INVALID_ID");
+            return validationResult;
         }
 
         // EN: Generate array of 7 consecutive dates starting from startDay
@@ -480,6 +400,136 @@ public class VacationService
               AND held_until < NOW()");
 
         return deleted;
+    }
+
+    /// <summary>
+    /// EN: Validates day allocation request
+    /// ES: Valida solicitud de asignación de día
+    /// </summary>
+    private static AllocationResult? ValidateDayRequest(DayRequest request)
+    {
+        if (!DateTime.TryParseExact(request.Day, "yyyy-MM-dd", null,
+            System.Globalization.DateTimeStyles.None, out var day))
+        {
+            return new AllocationResult(false, "INVALID_DATE");
+        }
+
+        if (day.Year < 2000 || day.Year > 2100)
+        {
+            return new AllocationResult(false, "INVALID_DATE");
+        }
+
+        if (!IsValidGuid(request.PeriodIdHex) ||
+            !IsValidGuid(request.DeptIdHex) ||
+            !IsValidGuid(request.EmployeeIdHex))
+        {
+            return new AllocationResult(false, "INVALID_ID");
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// EN: Validates week allocation request
+    /// ES: Valida solicitud de asignación de semana
+    /// </summary>
+    private static WeekAllocationResult? ValidateWeekRequest(WeekRequest request, out DateTime startDay)
+    {
+        startDay = DateTime.MinValue;
+
+        if (!DateTime.TryParseExact(request.StartDay, "yyyy-MM-dd", null,
+            System.Globalization.DateTimeStyles.None, out startDay))
+        {
+            return new WeekAllocationResult(false, "INVALID_DATE");
+        }
+
+        if (!IsValidGuid(request.PeriodIdHex) ||
+            !IsValidGuid(request.DeptIdHex) ||
+            !IsValidGuid(request.EmployeeIdHex))
+        {
+            return new WeekAllocationResult(false, "INVALID_ID");
+        }
+
+        return null;
+    }
+
+    /// <summary>
+    /// EN: Handles case where employee already has slot for this day
+    /// ES: Maneja el caso donde el empleado ya tiene slot para este día
+    /// </summary>
+    private static async Task<AllocationResult> HandleExistingSlotAsync(
+        NpgsqlConnection connection,
+        IDbTransaction transaction,
+        string idempotencyKey,
+        long slotId)
+    {
+        var result = new AllocationResult(true, "SUCCESS", slotId);
+        await SaveIdempotencyResultAsync(connection, transaction, "alloc-day", idempotencyKey, 200, result);
+        await transaction.CommitAsync();
+        return result;
+    }
+
+    /// <summary>
+    /// EN: Handles case where no slots are available for the requested day
+    /// ES: Maneja el caso donde no hay slots disponibles para el día solicitado
+    /// </summary>
+    private static async Task<AllocationResult> HandleNoSlotsAvailableAsync(
+        NpgsqlConnection connection,
+        IDbTransaction transaction,
+        DayRequest request,
+        string effectiveIdempotencyKey,
+        string traceId,
+        string requestId,
+        string? originalIdempotencyKey)
+    {
+        var fullResult = new AllocationResult(false, "FULL");
+
+        if (!string.IsNullOrEmpty(originalIdempotencyKey))
+        {
+            await SaveIdempotencyResultAsync(connection, transaction, "alloc-day", effectiveIdempotencyKey, 409, fullResult);
+        }
+
+        await AuditResultAsync(connection, transaction, traceId, requestId, "allocation.result", request, fullResult);
+        await transaction.CommitAsync();
+        return fullResult;
+    }
+
+    /// <summary>
+    /// EN: Allocates a specific slot to a day with atomic update
+    /// ES: Asigna un slot específico a un día con actualización atómica
+    /// </summary>
+    private static async Task<AllocationResult> AllocateSlotToDayAsync(
+        NpgsqlConnection connection,
+        IDbTransaction transaction,
+        DayRequest request,
+        long slotId,
+        string idempotencyKey,
+        string traceId,
+        string requestId)
+    {
+        var updated = await connection.ExecuteAsync(@"
+            UPDATE day_slots
+            SET status = 'ALLOCATED',
+                employee_id = @employeeId,
+                held_until = NULL,
+                updated_at = NOW()
+            WHERE id = @slotId
+              AND (status = 'AVAILABLE' OR (status = 'HELD' AND held_until < NOW()))",
+            new { slotId, employeeId = request.EmployeeIdHex },
+            transaction);
+
+        if (updated == 0)
+        {
+            await transaction.RollbackAsync();
+            return new AllocationResult(false, "FULL");
+        }
+
+        var result = new AllocationResult(true, "SUCCESS", slotId);
+        await SaveIdempotencyResultAsync(connection, transaction, "alloc-day", idempotencyKey, 200, result);
+        await AuditResultAsync(connection, transaction, traceId, requestId, "allocation.result", request, result);
+        await transaction.CommitAsync();
+
+        return result;
     }
 
     /// <summary>
