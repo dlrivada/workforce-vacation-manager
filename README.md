@@ -29,6 +29,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 <!-- Quality / Governance -->
+[![CodeFactor](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager/badge?s=7b3f2edd456103115de6f84d3071f878479c9953)](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager)
 [![xUnit](https://img.shields.io/badge/Tests-xUnit-5D2C88)](https://xunit.net/)
 [![Artillery](https://img.shields.io/badge/Perf-Artillery-EF3B2D)](https://www.artillery.io/)
 [![ESLint](https://img.shields.io/badge/Lint-ESLint-4B32C3?logo=eslint&logoColor=white)](https://eslint.org/)
