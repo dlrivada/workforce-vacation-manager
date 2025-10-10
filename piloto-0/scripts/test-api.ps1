@@ -20,19 +20,54 @@ function Invoke-Mongo([string]$script) {
 }
 
 # --- helpers ---
-$global:RESULTS = @()
-function Add-Result($name, $ok, $detail="", $expected=$true) {
-  # $expected=false significa que esperamos que falle (problema conocido)
-  $actuallyOK = if ($expected) { $ok } else { -not $ok }
-  $global:RESULTS += [PSCustomObject]@{ Test=$name; OK=[bool]$actuallyOK; Detail=$detail; Expected=$expected }
+class TestRunner {
+  [System.Collections.Generic.List[PSCustomObject]]$Results = @()
 
-  $status = if ($actuallyOK) { "PASS" } else { "FAIL" }
-  $color = if ($actuallyOK) { "Green" } else { "Red" }
-  $suffix = if (-not $expected) { " (problema conocido)" } else { "" }
+  [void] AddResult([string]$name, [bool]$ok, [string]$detail, [bool]$expected) {
+    # $expected=false significa que esperamos que falle (problema conocido)
+    $actuallyOK = if ($expected) { $ok } else { -not $ok }
+    $this.Results.Add([PSCustomObject]@{
+      Test=$name
+      OK=[bool]$actuallyOK
+      Detail=$detail
+      Expected=$expected
+    })
 
-  Write-Host "[$status] $name$suffix" -ForegroundColor $color
-  if ($detail) { Write-Host "      $detail" -ForegroundColor DarkGray }
+    $status = if ($actuallyOK) { "PASS" } else { "FAIL" }
+    $color = if ($actuallyOK) { "Green" } else { "Red" }
+    $suffix = if (-not $expected) { " (problema conocido)" } else { "" }
+
+    Write-Host "[$status] $name$suffix" -ForegroundColor $color
+    if ($detail) { Write-Host "      $detail" -ForegroundColor DarkGray }
+  }
+
+  [void] PrintSummary() {
+    Write-Host "`n============ RESUMEN ============" -ForegroundColor Yellow
+    foreach ($r in $this.Results) {
+      $statusText = if ($r.OK) { "OK" } else { "FAIL" }
+      $color = if ($r.OK) { "Green" } else { "Red" }
+      $suffix = if (-not $r.Expected) { " (problema conocido)" } else { ""  }
+      Write-Host ("{0,-50} {1}{2}" -f $r.Test, $statusText, $suffix) -ForegroundColor $color
+      if ($r.Detail) { Write-Host ("{0,52}" -f $r.Detail) -ForegroundColor DarkGray }
+    }
+    $passed = ($this.Results | Where-Object {$_.OK}).Count
+    $total  = $this.Results.Count
+    Write-Host ("----------------------------------`nPassed {0}/{1}" -f $passed,$total) -ForegroundColor Yellow
+
+    $knownIssues = ($this.Results | Where-Object {-not $_.Expected}).Count
+    if ($knownIssues -gt 0) {
+      Write-Host "ℹ️  $knownIssues tests documentan problemas conocidos de piloto-0" -ForegroundColor Cyan
+    }
+
+    if ($passed -eq $total) {
+      Write-Host "✅ OK" -ForegroundColor Green
+    } else {
+      Write-Host "⚠️  Algunos tests fallan (ver problemas conocidos arriba)" -ForegroundColor Yellow
+    }
+  }
 }
+
+$runner = [TestRunner]::new()
 
 function Invoke-Post($url, $bodyObj, $headers=@{}) {
   try {
@@ -41,8 +76,8 @@ function Invoke-Post($url, $bodyObj, $headers=@{}) {
     [PSCustomObject]@{ StatusCode=$resp.StatusCode; BodyRaw=$resp.Content; Body=($resp.Content | ConvertFrom-Json) }
   } catch {
     $err=$_.Exception; $resp=$err.Response; $code=if($resp){[int]$resp.StatusCode}else{0}
-    $raw=""; try { if($resp){ $raw=(New-Object IO.StreamReader($resp.GetResponseStream())).ReadToEnd() } } catch {}
-    $parsed=$null; try { if($raw){ $parsed=$raw | ConvertFrom-Json } } catch {}
+    $raw=""; try { if($resp){ $raw=(New-Object IO.StreamReader($resp.GetResponseStream())).ReadToEnd() } } catch { Write-Verbose "Could not read response stream" }
+    $parsed=$null; try { if($raw){ $parsed=$raw | ConvertFrom-Json } } catch { Write-Verbose "Could not parse JSON response" }
     [PSCustomObject]@{ StatusCode=$code; BodyRaw=$raw; Body=$parsed }
   }
 }
@@ -69,12 +104,12 @@ try {
   Write-Host "⚠️ Error preparando datos: $_" -ForegroundColor Yellow
 }
 
-Add-Result "health endpoint" (Check-Health)
+$runner.AddResult("health endpoint", (Check-Health), "", $true)
 
 # --- 1) /request (day) ---
 $EMP = New-EmployeeId
 $r1 = Invoke-Post "$BASE/request" @{ type="day"; employeeId=$EMP; day=$DAY1 }
-Add-Result "day request success ($DAY1)" ($r1.StatusCode -eq 200) ("HTTP " + $r1.StatusCode)
+$runner.AddResult("day request success ($DAY1)", ($r1.StatusCode -eq 200), ("HTTP " + $r1.StatusCode), $true)
 
 # --- 2) Idempotencia (PROBLEMA CONOCIDO: piloto-0 NO tiene idempotencia) ---
 $EMP2 = New-EmployeeId
@@ -82,7 +117,7 @@ $r2a = Invoke-Post "$BASE/request" @{ type="day"; employeeId=$EMP2; day=$DAY2 }
 $r2b = Invoke-Post "$BASE/request" @{ type="day"; employeeId=$EMP2; day=$DAY2 }
 $hasIdempotency = ($r2a.StatusCode -eq 200 -and $r2b.StatusCode -eq 200 -and $r2a.Body.ok -and $r2b.Body.ok)
 # Esperamos que FALLE (expected=false) porque piloto-0 no tiene idempotencia
-Add-Result "idempotency protection" $hasIdempotency ("HTTPs {0}/{1}" -f $r2a.StatusCode,$r2b.StatusCode) -expected $false
+$runner.AddResult("idempotency protection", $hasIdempotency, ("HTTPs {0}/{1}" -f $r2a.StatusCode,$r2b.StatusCode), $false)
 
 # --- 3) Overbooking (PROBLEMA CONOCIDO: piloto-0 NO limita capacidad por día) ---
 # Intentamos 4 peticiones para el mismo día
@@ -93,16 +128,16 @@ $r3c = Invoke-Post "$BASE/request" @{ type="day"; employeeId=$EMP5; day=$DAY3 }
 $r3d = Invoke-Post "$BASE/request" @{ type="day"; employeeId=$EMP6; day=$DAY3 }
 $hasOverbookProtection = ($r3a.StatusCode -eq 200 -and $r3b.StatusCode -eq 200 -and $r3c.StatusCode -eq 200 -and $r3d.StatusCode -eq 409)
 # Esperamos que FALLE (expected=false) porque piloto-0 no limita overbooking
-Add-Result "overbooking protection (<=3 per day)" $hasOverbookProtection ("HTTPs: {0}/{1}/{2}/{3}" -f $r3a.StatusCode,$r3b.StatusCode,$r3c.StatusCode,$r3d.StatusCode) -expected $false
+$runner.AddResult("overbooking protection (<=3 per day)", $hasOverbookProtection, ("HTTPs: {0}/{1}/{2}/{3}" -f $r3a.StatusCode,$r3b.StatusCode,$r3c.StatusCode,$r3d.StatusCode), $false)
 
 # --- 4) Week ---
 $r4 = Invoke-Post "$BASE/request" @{ type="week"; employeeId=(New-EmployeeId); startDay=$WEEK }
-Add-Result "week request success ($WEEK)" ($r4.StatusCode -eq 200) ("HTTP " + $r4.StatusCode)
+$runner.AddResult("week request success ($WEEK)", ($r4.StatusCode -eq 200), ("HTTP " + $r4.StatusCode), $true)
 
 # --- 5) Input validation ---
 $r5a = Invoke-Post "$BASE/request" @{ type="day"; employeeId=$EMP; day="invalid-date" }
 $r5b = Invoke-Post "$BASE/request" @{ type="day"; employeeId=$EMP; day="01-10-2025" }
-Add-Result "input validation (dates invalid)" (($r5a.StatusCode -ge 400) -and ($r5b.StatusCode -ge 400)) ("HTTPs {0}/{1}" -f $r5a.StatusCode,$r5b.StatusCode)
+$runner.AddResult("input validation (dates invalid)", (($r5a.StatusCode -ge 400) -and ($r5b.StatusCode -ge 400)), ("HTTPs {0}/{1}" -f $r5a.StatusCode,$r5b.StatusCode), $true)
 
 # --- 6) DB checks ---
 Write-Host "`n--- Verificaciones de base de datos ---" -ForegroundColor Cyan
@@ -119,25 +154,4 @@ Write-Host "Vacaciones por empleado:" -ForegroundColor Cyan
 Invoke-Mongo $mongoScript
 
 # --- 7) Resumen ---
-Write-Host "`n============ RESUMEN ============" -ForegroundColor Yellow
-foreach ($r in $global:RESULTS) {
-  $statusText = if ($r.OK) { "OK" } else { "FAIL" }
-  $color = if ($r.OK) { "Green" } else { "Red" }
-  $suffix = if (-not $r.Expected) { " (problema conocido)" } else { ""  }
-  Write-Host ("{0,-50} {1}{2}" -f $r.Test, $statusText, $suffix) -ForegroundColor $color
-  if ($r.Detail) { Write-Host ("{0,52}" -f $r.Detail) -ForegroundColor DarkGray }
-}
-$passed = ($global:RESULTS | Where-Object {$_.OK}).Count
-$total  = $global:RESULTS.Count
-Write-Host ("----------------------------------`nPassed {0}/{1}" -f $passed,$total) -ForegroundColor Yellow
-
-$knownIssues = ($global:RESULTS | Where-Object {-not $_.Expected}).Count
-if ($knownIssues -gt 0) {
-  Write-Host "ℹ️  $knownIssues tests documentan problemas conocidos de piloto-0" -ForegroundColor Cyan
-}
-
-if ($passed -eq $total) {
-  Write-Host "✅ OK" -ForegroundColor Green
-} else {
-  Write-Host "⚠️  Algunos tests fallan (ver problemas conocidos arriba)" -ForegroundColor Yellow
-}
+$runner.PrintSummary()
