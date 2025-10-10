@@ -163,6 +163,7 @@ function Start-LoadTest($testConfig) {
                     $requests++
                     $errors++
                     if ($sw) { $responseTimeSum += $sw.ElapsedMilliseconds }
+                    Write-Verbose "Request failed: $($_.Exception.Message)"
                 }
                 
                 # Pausa entre requests

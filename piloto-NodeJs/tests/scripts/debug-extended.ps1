@@ -22,7 +22,7 @@ function Invoke-Post($url, $bodyObj, $headers=@{}) {
     [PSCustomObject]@{ StatusCode=$resp.StatusCode; BodyRaw=$resp.Content; Body=($resp.Content | ConvertFrom-Json) }
   } catch {
     $err=$_.Exception; $resp=$err.Response; $code=if($resp){[int]$resp.StatusCode}else{0}
-    $raw=""; try { if($resp){ $raw=(New-Object IO.StreamReader($resp.GetResponseStream())).ReadToEnd() } } catch {}
+    $raw=""; try { if($resp){ $raw=(New-Object IO.StreamReader($resp.GetResponseStream())).ReadToEnd() } } catch { Write-Verbose "Could not read response stream" }
     [PSCustomObject]@{ StatusCode=$code; BodyRaw=$raw; Body=$null }
   }
 }

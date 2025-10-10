@@ -77,6 +77,7 @@ $workerScript = {
             
         } catch {
             $results.Errors++
+            Write-Verbose "Request failed: $($_.Exception.Message)"
         }
         
         # Pequeña pausa para evitar saturar completamente el sistema

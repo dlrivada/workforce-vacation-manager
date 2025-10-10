@@ -60,6 +60,7 @@ $workerFunction = {
             $localCompleted++
         } catch {
             $localErrors++
+            Write-Verbose "Request failed: $($_.Exception.Message)"
         }
     }
     

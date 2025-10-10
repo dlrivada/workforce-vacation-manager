@@ -133,7 +133,9 @@ for ($i = 1; $i -le $WORKERS_PER_PILOT; $i++) {
                 $resp = Invoke-WebRequest -Uri "$url/requests/day" -Method POST -Body $body -ContentType "application/json" -TimeoutSec 1 -SkipCertificateCheck -ErrorAction Stop
                 if ($resp.StatusCode -eq 200) { $success++ }
                 $count++
-            } catch {}
+            } catch {
+                # Silencioso - errores esperados bajo carga extrema
+            }
 
             # Sin delay - máxima velocidad
         }
