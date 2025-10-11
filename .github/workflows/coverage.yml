@@ -153,3 +153,12 @@ jobs:
           add: 'badges/*.svg'
           message: 'ci(coverage): update coverage badges'
           default_author: github_actions
+          push: true
+
+      - name: Upload badges as artifact (diagnostic)
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-badges
+          path: badges/*.svg
+          if-no-files-found: warn
+          retention-days: 7
