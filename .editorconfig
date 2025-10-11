@@ -23,6 +23,11 @@ dotnet_naming_symbols.async_methods.required_modifiers = async
 dotnet_naming_style.end_in_async.required_suffix = Async
 dotnet_naming_style.end_in_async.capitalization = pascal_case
 
+# StyleCop rules - Disable SA1402 (File may only contain a single type)
+# Modern C# practice groups related records/DTOs in a single file for better maintainability
+dotnet_diagnostic.SA1402.severity = none
+dotnet_diagnostic.SA1649.severity = none
+
 # TypeScript / JavaScript (Node & Frontend)
 [*.{ts,tsx,js,jsx}]
 indent_size = 2
