@@ -67,7 +67,8 @@ jobs:
         run: |
           cd piloto-NodeJs/api
           if [ -f package-lock.json ]; then
-            npm ci
+            # Intentar instalación reproducible; si el lockfile está desincronizado, caer a npm install
+            npm ci || (echo "npm ci falló (lockfile desincronizado). Haciendo fallback a npm install" && npm install --no-audit --no-fund)
           else
             echo "No package-lock.json found, using npm install"
             npm install --no-audit --no-fund

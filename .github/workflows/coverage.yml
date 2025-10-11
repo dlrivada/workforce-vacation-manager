@@ -85,20 +85,21 @@ jobs:
           dotnet test vacations-pilot.sln --collect:"XPlat Code Coverage" || exit 0
 
       - name: Install ReportGenerator
-        run: dotnet tool install --global dotnet-reportgenerator-globaltool
+        run: |
+          dotnet tool install --global dotnet-reportgenerator-globaltool
+          echo "~/.dotnet/tools" >> $GITHUB_PATH
 
       - name: Generate .NET coverage badge (if coverage exists)
         id: dotnet_badge
-        env:
-          PATH: $PATH:~/.dotnet/tools
         run: |
           set -e
-          files=$(ls -1 piloto-Net/**/TestResults/*/coverage.cobertura.xml 2>/dev/null | wc -l)
-          if [ "$files" -gt 0 ]; then \
-            reportgenerator -reports:piloto-Net/**/TestResults/*/coverage.cobertura.xml -targetdir:coveragereport -reporttypes:Badge; \
-            cp coveragereport/badge_line.svg badges/dotnet-coverage.svg; \
-          else \
-            echo "No coverage file found, will generate N/A badge"; \
+          shopt -s globstar nullglob
+          files=(piloto-Net/**/TestResults/*/coverage.cobertura.xml)
+          if [ ${#files[@]} -gt 0 ]; then
+            reportgenerator -reports:"${files[@]}" -targetdir:coveragereport -reporttypes:Badge
+            cp coveragereport/badge_line.svg badges/dotnet-coverage.svg
+          else
+            echo "No coverage file found, will generate N/A badge"
           fi
 
       - name: Generate .NET N/A badge (fallback)
