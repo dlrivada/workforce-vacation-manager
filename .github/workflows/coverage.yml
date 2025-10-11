@@ -66,7 +66,7 @@ jobs:
         with:
           label: Node Coverage
           status: ${{ steps.node_cov.outputs.pct == 'na' && 'N/A' || format('{0}%', steps.node_cov.outputs.pct) }}
-          color: ${{ steps.node_cov.outputs.pct == 'na' && 'lightgrey' || (steps.node_cov.outputs.pct >= 80 && 'brightgreen' || (steps.node_cov.outputs.pct >= 60 && 'yellow' || 'orange')) }}
+          color: ${{ steps.node_cov.outputs.pct == 'na' && 'lightgrey' || (fromJSON(steps.node_cov.outputs.pct) >= 80 && 'brightgreen' || (fromJSON(steps.node_cov.outputs.pct) >= 60 && 'yellow' || 'orange')) }}
           path: badges/node-coverage.svg
 
       # .NET coverage (best effort)
@@ -104,7 +104,7 @@ jobs:
           fi
 
       - name: Generate .NET N/A badge (fallback)
-        if: ${{ !exists('badges/dotnet-coverage.svg') }}
+        if: ${{ hashFiles('badges/dotnet-coverage.svg') == '' }}
         uses: emibcn/badge-action@v2
         with:
           label: .NET Coverage
