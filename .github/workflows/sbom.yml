@@ -22,7 +22,13 @@ jobs:
 
       - name: Install Node.js dependencies
         working-directory: ./piloto-NodeJs/api
-        run: npm ci
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            echo "No package-lock.json found, using npm install"
+            npm install --no-audit --no-fund
+          fi
 
       - name: Generate SBOM (Node - API)
         working-directory: ./piloto-NodeJs/api
@@ -30,11 +36,31 @@ jobs:
 
       - name: Install Node.js frontend dependencies
         working-directory: ./piloto-NodeJs/front
-        run: npm ci || echo "No package-lock.json, using npm install"
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            echo "No package-lock.json found, using npm install"
+            npm install --no-audit --no-fund
+          fi
 
       - name: Generate SBOM (Node - Frontend)
         working-directory: ./piloto-NodeJs/front
         run: cyclonedx-npm --json --output-file ../sbom-node-front.json || echo "Frontend SBOM optional"
+
+      - name: Install .NET React frontend dependencies
+        working-directory: ./piloto-Net/front
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            echo "No package-lock.json found, using npm install"
+            npm install --no-audit --no-fund
+          fi
+
+      - name: Generate SBOM (.NET React Frontend)
+        working-directory: ./piloto-Net/front
+        run: cyclonedx-npm --json --output-file ../sbom-dotnet-front.json || echo ".NET frontend SBOM optional"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
@@ -50,7 +76,15 @@ jobs:
 
       - name: Generate SBOM (dotnet)
         working-directory: ./piloto-Net/src/Api
-        run: dotnet-CycloneDX . -o ../../sbom-dotnet -j
+        run: |
+          mkdir -p ../../sbom-dotnet
+          dotnet CycloneDX . -o ../../sbom-dotnet -j
+
+      - name: Generate SBOM (dotnet - Blazor Frontend)
+        working-directory: ./piloto-Net/blazor-front
+        run: |
+          mkdir -p ../sbom-dotnet-blazor
+          dotnet CycloneDX . -o ../sbom-dotnet-blazor -j
 
       - name: Upload SBOM artifacts
         uses: actions/upload-artifact@v4
@@ -59,4 +93,6 @@ jobs:
           path: |
             piloto-NodeJs/sbom-*.json
             piloto-Net/sbom-dotnet/*.json
+            piloto-Net/sbom-dotnet-front.json
+            piloto-Net/sbom-dotnet-blazor/*.json
           if-no-files-found: warn

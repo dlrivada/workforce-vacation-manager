@@ -40,8 +40,8 @@
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196)](https://www.conventionalcommits.org/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
 [![Code of Conduct](https://img.shields.io/badge/Code%20of%20Conduct-%E2%9C%94-2ea44f)](./CODE_OF_CONDUCT.md)
-[![Windows](https://img.shields.io/badge/Windows-Supported-0078D6?logo=windows&logoColor=white)](#)
-[![Linux](https://img.shields.io/badge/Linux-Supported-FCC624?logo=linux&logoColor=000)](#)
+[![Windows](https://img.shields.io/badge/Windows-Supported-0078D6?logo=windows&logoColor=white)](#getting-help)
+[![Linux](https://img.shields.io/badge/Linux-Supported-FCC624?logo=linux&logoColor=000)](#getting-help)
 
 This project evaluates modern technology stacks for a high-concurrency vacation allocation system.
 
@@ -56,6 +56,7 @@ This project evaluates modern technology stacks for a high-concurrency vacation 
 ## Quick Start
 
 ### Node.js Pilot
+
 ```bash
 cd piloto-NodeJs
 docker-compose up -d
@@ -65,15 +66,17 @@ docker-compose up -d
 ```
 
 ### .NET Pilot ⭐ **Recommended**
+
 ```bash
 cd piloto-Net
 docker-compose up -d
 # API available at https://localhost:5000 (HTTP/3, HTTP/2, HTTP/1.1)
-# Frontend (coming soon)
+# Frontend: Blazor (5173) or React (5174)
 # Swagger UI at https://localhost:5000/swagger
 ```
 
 ### Legacy Pilot
+
 ```bash
 cd piloto-0
 docker-compose up -d
@@ -83,11 +86,12 @@ docker-compose up -d
 ```
 
 ### API Documentation
+
 - **OpenAPI 3.0 Specification**: [`api-specification.json`](./api-specification.json)
 - **Interactive API Docs (Swagger UI)**:
-  - Node.js Pilot: http://localhost:3000/api-docs
-  - .NET Pilot: http://localhost:5000/swagger
-  - Legacy Pilot: http://localhost:3001/api-docs
+  - Node.js Pilot: [http://localhost:3000/api-docs](http://localhost:3000/api-docs)
+  - .NET Pilot: [http://localhost:5000/swagger](http://localhost:5000/swagger)
+  - Legacy Pilot: [http://localhost:3001/api-docs](http://localhost:3001/api-docs)
 - **HTTP Request Files** (VS Code, Visual Studio, Rider, Postman):
   - [piloto-Net/api-requests.http](./piloto-Net/api-requests.http)
   - [piloto-NodeJs/api-requests.http](./piloto-NodeJs/api-requests.http)
@@ -461,7 +465,7 @@ docker-compose up -d
 cd piloto-Net
 docker-compose up -d
 # API disponible en https://localhost:5000 (HTTP/3, HTTP/2, HTTP/1.1)
-# Frontend (próximamente)
+# Frontend: Blazor (5173) o React (5174)
 # Swagger UI en https://localhost:5000/swagger
 ```
 

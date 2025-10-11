@@ -7,6 +7,7 @@ on:
     branches: [ "main", "master" ]
   schedule:
     - cron: '0 3 * * 1'
+  workflow_dispatch:
 
 jobs:
   analyze:
@@ -41,6 +42,8 @@ jobs:
         uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
+          # Opt out of code scanning upload in forks where token lacks permission
+          # The analyze step will handle upload; this just initializes database
 
       - name: Build .NET project
         if: contains(matrix.language, 'csharp')
@@ -52,10 +55,18 @@ jobs:
         if: contains(matrix.language, 'javascript-typescript')
         run: |
           cd piloto-NodeJs/api
-          npm ci
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            echo "No package-lock.json found, using npm install"
+            npm install --no-audit --no-fund
+          fi
           npm run build || echo "No build script, skipping"
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3
         with:
           category: "/language:${{ matrix.language }}"
+        env:
+          # If running on a PR from a fork, avoid failing due to missing permissions
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

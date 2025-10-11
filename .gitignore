@@ -61,6 +61,8 @@ obj/
 *.cache
 .vs/
 
-# Dependencies
-package-lock.json
-yarn.lock
+# Dependencies (lock files should be committed for reproducible builds)
+# Allow package managers' lockfiles to be tracked
+# (Keeping node_modules/ ignored above)
+!package-lock.json
+!yarn.lock
