@@ -4,10 +4,18 @@ on:
   workflow_dispatch:
   push:
     branches: [ "main", "master" ]
+    paths:
+      - 'piloto-NodeJs/**'
+      - 'piloto-Net/**'
+      - 'piloto-0/**'
+      - '.github/workflows/sbom.yml'
 
 jobs:
   sbom-node-dotnet:
     runs-on: ubuntu-latest
+    concurrency:
+      group: sbom-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -16,6 +24,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: |
+            piloto-NodeJs/package-lock.json
+            piloto-NodeJs/api/package-lock.json
+            piloto-NodeJs/front/package-lock.json
+            piloto-Net/front/package-lock.json
+            piloto-0/package-lock.json
 
       - name: Install CycloneDX for npm
         run: npm i -g @cyclonedx/cyclonedx-npm
@@ -66,6 +81,7 @@ jobs:
         uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '9.0.x'
+          cache: true
 
       - name: Install CycloneDX .NET tool
         run: dotnet tool install --global CycloneDX
@@ -96,3 +112,4 @@ jobs:
             piloto-Net/sbom-dotnet-front.json
             piloto-Net/sbom-dotnet-blazor/*.json
           if-no-files-found: warn
+          retention-days: 7

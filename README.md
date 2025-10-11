@@ -37,6 +37,8 @@
 [![Artillery](https://img.shields.io/badge/Perf-Artillery-EF3B2D)](https://www.artillery.io/)
 [![ESLint](https://img.shields.io/badge/Lint-ESLint-4B32C3?logo=eslint&logoColor=white)](https://eslint.org/)
 [![Prettier](https://img.shields.io/badge/Format-Prettier-F7B93E?logo=prettier&logoColor=000)](https://prettier.io/)
+[![Node Coverage](https://raw.githubusercontent.com/dlrivada/workforce-vacation-manager/main/badges/node-coverage.svg)](./badges/node-coverage.svg)
+[![.NET Coverage](https://raw.githubusercontent.com/dlrivada/workforce-vacation-manager/main/badges/dotnet-coverage.svg)](./badges/dotnet-coverage.svg)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196)](https://www.conventionalcommits.org/)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
 [![Code of Conduct](https://img.shields.io/badge/Code%20of%20Conduct-%E2%9C%94-2ea44f)](./CODE_OF_CONDUCT.md)
@@ -97,6 +99,29 @@ docker-compose up -d
   - [piloto-NodeJs/api-requests.http](./piloto-NodeJs/api-requests.http)
   - [piloto-0/api-requests.http](./piloto-0/api-requests.http)
   - [📖 HTTP Requests Guide](./docs/en/http/HTTP_REQUESTS_GUIDE.md)
+
+---
+
+## Security results and SBOMs (no Advanced Security)
+
+This repository does not use GitHub Advanced Security (Code Scanning UI is disabled). We still run CodeQL and generate SBOMs on every push. You can download the artifacts from Actions:
+
+- CodeQL SARIF artifacts
+  - Actions → CodeQL → latest run → Artifacts
+  - Files: `codeql-sarif-csharp/*.sarif`, `codeql-sarif-javascript-typescript/*.sarif`
+- SBOMs (CycloneDX)
+  - Actions → Generate SBOMs → latest run → Artifacts
+  - Files:
+    - `piloto-NodeJs/sbom-node.json` (Node API)
+    - `piloto-NodeJs/sbom-node-front.json` (Node Front)
+    - `piloto-Net/sbom-dotnet/*.json` (.NET API)
+    - `piloto-Net/sbom-dotnet-front.json` (.NET React Front)
+    - `piloto-Net/sbom-dotnet-blazor/*.json` (.NET Blazor Front)
+
+Notes:
+
+- CodeQL uploads are disabled (no UI alerts). SARIF files are stored as build artifacts.
+- SBOMs are generated with CycloneDX for both Node and .NET projects.
 
 ---
 

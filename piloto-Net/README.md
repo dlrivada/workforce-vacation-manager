@@ -15,6 +15,7 @@
 [![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-Minimal_API-5C2D91?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis)
 [![xUnit](https://img.shields.io/badge/xUnit-Testing-5C2D91?logo=.net&logoColor=white)](https://xunit.net/)
 [![Tests](https://img.shields.io/badge/Tests-30%20passing-success?logo=dotnet)](./README.md#testing-and-validation)
+[![Coverage](https://raw.githubusercontent.com/dlrivada/workforce-vacation-manager/main/badges/dotnet-coverage.svg)](../badges/dotnet-coverage.svg)
 
 <!-- Observability / CI / Security -->
 [![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-Enabled-000000?logo=opentelemetry&logoColor=white)](https://opentelemetry.io/)
