@@ -49,7 +49,7 @@ This project evaluates modern technology stacks for a high-concurrency vacation 
 
 [👔 Executive Summary](./docs/en/EXECUTIVE_SUMMARY.md) | [👔 Resumen Ejecutivo](./docs/es/RESUMEN_EJECUTIVO.md)
 
-[ℹ️ About This Project](./docs/en/ABOUT_THIS_PROJECT.md) | [ℹ️ Acerca de Este Proyecto](./docs/es/ACERCA_DE_ESTE_PROYECTO.md)
+[ℹ️ About This Project](./docs/en/about/ABOUT_THIS_PROJECT.md) | [ℹ️ Acerca de Este Proyecto](./docs/es/about/ACERCA_DE_ESTE_PROYECTO.md)
 
 ---
 
@@ -92,7 +92,7 @@ docker-compose up -d
   - [piloto-Net/api-requests.http](./piloto-Net/api-requests.http)
   - [piloto-NodeJs/api-requests.http](./piloto-NodeJs/api-requests.http)
   - [piloto-0/api-requests.http](./piloto-0/api-requests.http)
-  - [📖 HTTP Requests Guide](./docs/en/HTTP_REQUESTS_GUIDE.md)
+  - [📖 HTTP Requests Guide](./docs/en/http/HTTP_REQUESTS_GUIDE.md)
 
 ---
 
@@ -107,12 +107,15 @@ vacations-pilot/
     ├── en/            # English documentation
     │   ├── README.md
     │   ├── EXECUTIVE_SUMMARY.md
-    │   ├── CODE_DOCUMENTATION_STANDARDS.md
-    │   └── architecture/
-    │       └── OVERVIEW.md
+    │   ├── about/ABOUT_THIS_PROJECT.md
+    │   ├── http/HTTP_REQUESTS_GUIDE.md
+    │   ├── standards/CODE_DOCUMENTATION_STANDARDS.md
+    │   ├── architecture/OVERVIEW.md
+    │   └── benchmarks/PERFORMANCE_RESULTS.md
     └── es/            # Spanish documentation
         ├── README.md
-        └── RESUMEN_EJECUTIVO.md
+        ├── RESUMEN_EJECUTIVO.md
+        └── about/ACERCA_DE_ESTE_PROYECTO.md
 ```
 
 ---
@@ -353,7 +356,7 @@ Both implementations are functionally correct. However, stress testing reveals .
 
 ### For Technical Teams
 - [Architecture Overview](./docs/en/architecture/OVERVIEW.md) - System design and patterns
-- [Code Documentation Standards](./docs/en/CODE_DOCUMENTATION_STANDARDS.md) - How to document code
+- [Code Documentation Standards](./docs/en/standards/CODE_DOCUMENTATION_STANDARDS.md) - How to document code
 - [Pilot-0 Problems Analysis](./docs/en/architecture/PILOT0_PROBLEMS.md) - What went wrong and how it was fixed
 
 ### For Decision Makers
@@ -481,7 +484,7 @@ docker-compose up -d
   - [piloto-Net/api-requests.http](./piloto-Net/api-requests.http)
   - [piloto-NodeJs/api-requests.http](./piloto-NodeJs/api-requests.http)
   - [piloto-0/api-requests.http](./piloto-0/api-requests.http)
-  - [📖 Guía de Peticiones HTTP](./docs/es/GUIA_PETICIONES_HTTP.md)
+  - [📖 Guía de Peticiones HTTP](./docs/es/http/GUIA_PETICIONES_HTTP.md)
 
 ---
 
@@ -496,12 +499,16 @@ vacations-pilot/
     ├── en/            # Documentación en inglés
     │   ├── README.md
     │   ├── EXECUTIVE_SUMMARY.md
-    │   ├── CODE_DOCUMENTATION_STANDARDS.md
-    │   └── architecture/
-    │       └── OVERVIEW.md
+    │   ├── about/ABOUT_THIS_PROJECT.md
+    │   ├── http/HTTP_REQUESTS_GUIDE.md
+    │   ├── standards/CODE_DOCUMENTATION_STANDARDS.md
+    │   ├── architecture/OVERVIEW.md
+    │   └── benchmarks/PERFORMANCE_RESULTS.md
     └── es/            # Documentación en español
         ├── README.md
-        └── RESUMEN_EJECUTIVO.md
+        ├── RESUMEN_EJECUTIVO.md
+        ├── about/ACERCA_DE_ESTE_PROYECTO.md
+        └── http/GUIA_PETICIONES_HTTP.md
 ```
 
 ---
@@ -712,7 +719,7 @@ Ambas implementaciones son funcionalmente correctas. Sin embargo, las pruebas de
 
 ### Para Equipos Técnicos
 - [Resumen de Arquitectura](./docs/en/architecture/OVERVIEW.md) - Diseño del sistema y patrones
-- [Estándares de Documentación de Código](./docs/en/CODE_DOCUMENTATION_STANDARDS.md) - Cómo documentar código
+- [Estándares de Documentación de Código](./docs/en/standards/CODE_DOCUMENTATION_STANDARDS.md) - Cómo documentar código
 - [Análisis de Problemas del Piloto-0](./docs/en/architecture/PILOT0_PROBLEMS.md) - Qué salió mal y cómo se arregló
 
 ### Para Tomadores de Decisiones
