@@ -263,10 +263,10 @@ public class VacationServiceTests : IDisposable
     {
         // Arrange
         var request = new WeekRequest(
-            periodIdHex: "invalid",
-            deptIdHex: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-            employeeIdHex: "cccccccccccccccccccccccccccccccc",
-            startDay: "2025-01-21"
+            PeriodIdHex: "invalid",
+            DeptIdHex: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            EmployeeIdHex: "cccccccccccccccccccccccccccccccc",
+            StartDay: "2025-01-21"
         );
 
         // Act

@@ -6,22 +6,19 @@
         <Configuration>
           <Format>cobertura</Format>
           <Include>
-            <!-- Focus coverage on business logic only -->
-            [*]VacationApi.Services.*
+            <!-- Include all VacationApi namespaces -->
+            [*]VacationApi.*
           </Include>
           <Exclude>
-            <!-- Exclude Program and boilerplate infrastructure for any assembly (wildcard) -->
+            <!-- Exclude Program and generated code -->
             [*]*Program*
             [*]*Startup*
-            <!-- Exclude namespaces considered infrastructure in the Api project -->
+            <!-- Exclude infrastructure/configuration boilerplate -->
             [*]VacationApi.Configuration.*
-            [*]VacationApi.Observability.*
-            [*]VacationApi.Telemetry.*
-            [*]VacationApi.Middleware.*
-            [*]VacationApi.Endpoints.*
-            [*]VacationApi.Data.*
-            [*]VacationApi.Models.*
-            <!-- Keep VacationApi.Services.* included to measure business logic -->
+            [*]VacationApi.Data.DatabaseInitializer
+            <!-- Exclude DTOs and entities (data classes with no logic) -->
+            [*]VacationApi.Models.DTOs
+            [*]VacationApi.Models.Entities
           </Exclude>
           <ExcludeByAttribute>
             Obsolete
