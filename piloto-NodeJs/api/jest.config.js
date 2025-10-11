@@ -25,6 +25,9 @@ export default {
     '!src/controllers/**',
     '!src/middleware/**',
     '!src/utils/bootstrap.util.ts',
+    // Excluir archivo legacy no utilizado y servicio de métricas infra
+    '!src/services/allocate-day.ts',
+    '!src/services/metrics.service.ts',
   ],
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'lcov', 'html'],
