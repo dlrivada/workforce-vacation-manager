@@ -50,7 +50,7 @@ jobs:
 
       - name: Generate SBOM (dotnet)
         working-directory: ./piloto-Net/src/Api
-        run: dotnet CycloneDX . --json --out ../../sbom-dotnet
+        run: dotnet-CycloneDX . -o ../../sbom-dotnet -j
 
       - name: Upload SBOM artifacts
         uses: actions/upload-artifact@v4
