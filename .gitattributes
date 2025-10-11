@@ -1,0 +1,76 @@
+# .gitattributes - Linguist configuration for accurate language statistics
+
+# ============================================================================
+# Generated/Vendored Files - Exclude from language statistics
+# ============================================================================
+
+# JavaScript build artifacts and type definitions
+*.js.map linguist-generated=true
+*.d.ts linguist-generated=true
+*.min.js linguist-generated=true
+
+# Build output directories
+dist/** linguist-generated=true
+build/** linguist-generated=true
+coverage/** linguist-generated=true
+TestResults/** linguist-generated=true
+
+# Node.js dependencies (should be gitignored, but just in case)
+node_modules/** linguist-vendored=true
+
+# .NET build artifacts
+bin/** linguist-generated=true
+obj/** linguist-generated=true
+
+# ============================================================================
+# Language Classification - Force correct language detection
+# ============================================================================
+
+# PowerShell scripts
+*.ps1 linguist-language=PowerShell
+
+# TypeScript files
+*.ts linguist-language=TypeScript
+*.tsx linguist-language=TypeScript
+
+# C# files
+*.cs linguist-language=C#
+*.csproj linguist-language=XML
+
+# JavaScript - Separate from TypeScript
+piloto-0/*.js linguist-language=JavaScript
+piloto-0/**/*.js linguist-language=JavaScript
+
+# Configuration files - Mark as non-primary code
+*.config.js linguist-language=JavaScript
+jest.config.js linguist-language=JavaScript
+vite.config.ts linguist-language=TypeScript
+
+# Templates
+*.pug linguist-language=Pug
+*.ejs linguist-language=EJS
+
+# ============================================================================
+# Documentation - Exclude from statistics
+# ============================================================================
+
+# Markdown documentation
+*.md linguist-documentation=true
+docs/** linguist-documentation=true
+
+# API specifications
+*.json linguist-detectable=false
+api-specification.json linguist-detectable=true
+
+# ============================================================================
+# Special Files
+# ============================================================================
+
+# Lock files - Vendored
+package-lock.json linguist-vendored=true
+yarn.lock linguist-vendored=true
+*.lock linguist-vendored=true
+
+# Git attributes
+.gitattributes linguist-language=Text
+.gitignore linguist-language=Text
