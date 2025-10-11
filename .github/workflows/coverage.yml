@@ -63,12 +63,12 @@ jobs:
         run: |
           if [ -f package-lock.json ]; then npm ci; else npm install --no-audit --no-fund; fi
 
-      - name: Run Node API tests with coverage (soft)
+      - name: Run Node API unit tests with coverage (soft)
         id: node_tests
         working-directory: ./piloto-NodeJs/api
         continue-on-error: true
         run: |
-          npm test -- --coverage --coverageReporters=json-summary --coverageReporters=lcov || exit 0
+          npm run test:unit -- --coverage --coverageReporters=json-summary --coverageReporters=lcov || exit 0
 
       - name: Compute Node coverage percent
         id: node_cov
@@ -114,7 +114,7 @@ jobs:
         id: dotnet_tests
         continue-on-error: true
         run: |
-          dotnet test vacations-pilot.sln --collect:"XPlat Code Coverage" || exit 0
+          dotnet test vacations-pilot.sln --collect:"XPlat Code Coverage" --settings coverlet.runsettings || exit 0
         env:
           ConnectionStrings__PostgreSQL: Host=postgres;Port=5432;Database=vacations;Username=app;Password=app;Maximum Pool Size=50;Minimum Pool Size=5
           ConnectionStrings__Redis: redis:6379

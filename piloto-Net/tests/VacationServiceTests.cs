@@ -259,6 +259,25 @@ public class VacationServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task AllocateWeekAsync_WithInvalidIds_ReturnsInvalidId()
+    {
+        // Arrange
+        var request = new WeekRequest(
+            periodIdHex: "invalid",
+            deptIdHex: "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            employeeIdHex: "cccccccccccccccccccccccccccccccc",
+            startDay: "2025-01-21"
+        );
+
+        // Act
+        var result = await _service.AllocateWeekAsync(request);
+
+        // Assert
+        Assert.False(result.Success);
+        Assert.Equal("INVALID_ID", result.Status);
+    }
+
+    [Fact]
     public async Task CleanupExpiredAsync_RemovesExpiredHeldSlots()
     {
         // Arrange

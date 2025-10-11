@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura</Format>
+          <Exclude>
+            <!-- Exclude Program and boilerplate infrastructure -->
+            [VacationApi]*.Program*
+            [VacationApi]*.Startup*
+            [VacationApi]VacationApi.Configuration.*
+            [VacationApi]VacationApi.Observability.*
+            [VacationApi]VacationApi.Telemetry.*
+            [VacationApi]VacationApi.Middleware.*
+            [VacationApi]VacationApi.Controllers.*
+          </Exclude>
+          <ExcludeByAttribute>
+            Obsolete
+            GeneratedCodeAttribute
+            CompilerGeneratedAttribute
+            ExcludeFromCodeCoverage
+          </ExcludeByAttribute>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>
