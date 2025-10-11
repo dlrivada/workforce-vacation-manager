@@ -9,11 +9,12 @@
 *.d.ts linguist-generated=true
 *.min.js linguist-generated=true
 
-# Build output directories
-dist/** linguist-generated=true
-build/** linguist-generated=true
-coverage/** linguist-generated=true
-TestResults/** linguist-generated=true
+# Build output directories - Exclude completely
+**/dist/** linguist-generated=true
+**/build/** linguist-generated=true
+**/coverage/** linguist-generated=true
+**/TestResults/** linguist-generated=true
+**/test-report/** linguist-generated=true
 
 # Node.js dependencies (should be gitignored, but just in case)
 node_modules/** linguist-vendored=true
@@ -37,14 +38,16 @@ obj/** linguist-generated=true
 *.cs linguist-language=C#
 *.csproj linguist-language=XML
 
-# JavaScript - Separate from TypeScript
-piloto-0/*.js linguist-language=JavaScript
-piloto-0/**/*.js linguist-language=JavaScript
+# JavaScript - Separate from TypeScript (piloto-0 legacy)
+piloto-0/*.js linguist-language=JavaScript linguist-detectable=true
+piloto-0/**/*.js linguist-language=JavaScript linguist-detectable=true
 
-# Configuration files - Mark as non-primary code
-*.config.js linguist-language=JavaScript
-jest.config.js linguist-language=JavaScript
-vite.config.ts linguist-language=TypeScript
+# Configuration files - Vendored (not primary code)
+*.config.js linguist-vendored=true
+**/eslint.config.js linguist-vendored=true
+jest.config.js linguist-vendored=true
+vite.config.js linguist-vendored=true
+vite.config.ts linguist-vendored=true
 
 # Templates
 *.pug linguist-language=Pug
