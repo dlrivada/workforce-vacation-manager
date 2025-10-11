@@ -625,7 +625,7 @@ ORDER BY day;
 ---
 
 **Related Documentation:**
-- [Functional Requirements](../../Functional%20Requirements/REQUIREMENTS.md)
+- [Functional Requirements](../../requirements/REQUIREMENTS.md)
 - [Worker Use Cases](../worker/WORKER_USE_CASES.md)
 - [Technical Operations Use Cases](../Tech/TECH_USE_CASES.md)
 - [Architecture Overview](../../architecture/OVERVIEW.md)

@@ -57,4 +57,4 @@ stateDiagram-v2
 
 - [Architecture Overview](../architecture/OVERVIEW.md)
 - [Pilot-0 Problems Analysis](../architecture/PILOT0_PROBLEMS.md)
-- [Functional Requirements](../Functional%20Requirements/REQUIREMENTS.md)
+- [Functional Requirements](../requirements/REQUIREMENTS.md)

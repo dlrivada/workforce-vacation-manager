@@ -42,7 +42,6 @@ mindmap
 |----------|-------------|----------|
 | [README.md](../README.md) | Project overview and introduction | Everyone |
 | [EXECUTIVE_SUMMARY.md](../executive/EXECUTIVE_SUMMARY.md) | High-level summary for decision makers | Executives, Managers |
-| [PENDING_TASKS.md](../../PENDING_TASKS.md) | Development status and task tracking | Developers |
 
 ---
 

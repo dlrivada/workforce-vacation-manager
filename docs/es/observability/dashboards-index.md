@@ -358,7 +358,7 @@ Después de capturar, verificar:
 
 - [Descripción General de Observabilidad](./overview.md) - Arquitectura de alto nivel
 - [Guía de Pruebas de Rendimiento](../guides/performance-testing.md) - Cómo ejecutar pruebas
-- [Resultados de Rendimiento](../benchmarks/PERFORMANCE_RESULTS.md) - Datos de benchmark
+- [Resultados de Rendimiento](../benchmarks/RESULTADOS_RENDIMIENTO.md) - Datos de benchmark
 - [Descripción General de Arquitectura](../architecture/OVERVIEW.md) - Diseño del sistema
 
 ### Scripts

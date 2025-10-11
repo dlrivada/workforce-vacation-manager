@@ -601,7 +601,7 @@ ORDER BY day;
 ---
 
 **Documentación Relacionada:**
-- [Requisitos Funcionales](../../Functional%20Requirements/REQUIREMENTS.md)
+- [Requisitos Funcionales](../../requirements/REQUISITOS.md)
 - [Casos de Uso de Trabajador](../worker/WORKER_USE_CASES.md)
 - [Casos de Uso de Operaciones Técnicas](../Tech/CASOS_USO_TECH.md)
 - [Resumen de Arquitectura](../../architecture/OVERVIEW.md)

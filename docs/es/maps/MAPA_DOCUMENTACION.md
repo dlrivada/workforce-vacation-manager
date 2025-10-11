@@ -44,7 +44,6 @@ mindmap
 |----------|-------------|----------|
 | [README.md](../README.md) | Visión general e introducción al proyecto | Todos |
 | [RESUMEN_EJECUTIVO.md](../executive/RESUMEN_EJECUTIVO.md) | Resumen de alto nivel para tomadores de decisiones | Ejecutivos, Gerentes |
-| [TAREAS_PENDIENTES.md](../TAREAS_PENDIENTES.md) | Estado del desarrollo y seguimiento de tareas | Desarrolladores |
 
 ---
 
@@ -99,7 +98,7 @@ mindmap
 **Ubicación:** `/docs/es/benchmarks/`
 
 ### Resultados de Rendimiento
-**Archivo:** [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
+**Archivo:** [../benchmarks/RESULTADOS_RENDIMIENTO.md](../benchmarks/RESULTADOS_RENDIMIENTO.md)
 
 ---
 
@@ -146,7 +145,7 @@ mindmap
 ### Control de Concurrencia
 - Primario: [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md)
 - Profundización: [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md)
-- Validación: [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
+- Validación: [../benchmarks/RESULTADOS_RENDIMIENTO.md](../benchmarks/RESULTADOS_RENDIMIENTO.md)
 
 ### Paralelismo vs Concurrencia
 
@@ -156,17 +155,17 @@ mindmap
 ### Idempotencia
 - Primario: [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md)
 - Profundización: [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md)
-- Validación: [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
+- Validación: [../benchmarks/RESULTADOS_RENDIMIENTO.md](../benchmarks/RESULTADOS_RENDIMIENTO.md)
 
 ### Asignaciones de Semanas
 - Primario: [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md)
 - Profundización: [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md)
-- Validación: [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
+- Validación: [../benchmarks/RESULTADOS_RENDIMIENTO.md](../benchmarks/RESULTADOS_RENDIMIENTO.md)
 
 ### Optimización de Rendimiento
 - Primario: [../guides/performance-testing.md](../guides/performance-testing.md)
 - HTTP/3: [../guides/HTTP3_IMPLEMENTATION.md](../guides/HTTP3_IMPLEMENTATION.md)
-- Resultados: [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
+- Resultados: [../benchmarks/RESULTADOS_RENDIMIENTO.md](../benchmarks/RESULTADOS_RENDIMIENTO.md)
 
 ---
 

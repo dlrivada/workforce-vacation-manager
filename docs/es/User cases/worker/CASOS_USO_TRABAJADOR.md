@@ -686,6 +686,6 @@ sequenceDiagram
 ---
 
 **Documentación Relacionada:**
-- [Requisitos Funcionales](../../Functional%20Requirements/REQUIREMENTS.md)
+- [Requisitos Funcionales](../../requirements/REQUISITOS.md)
 - [Casos de Uso de RRHH](../HR/HR_USE_CASES.md)
 - [Casos de Uso de Operaciones Técnicas](../Tech/TECH_USE_CASES.md)

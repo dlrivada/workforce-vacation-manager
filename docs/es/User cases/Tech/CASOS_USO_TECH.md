@@ -823,4 +823,4 @@ docker logs dotnet-api | grep "Hosted Service"
 - [Resumen de Observabilidad](../../observability/overview.md)
 - [Guía de Pruebas de Rendimiento](../../guides/performance-testing.md)
 - [Guía de Despliegue](../../DEPLOYMENT.md)
-- [Requisitos Funcionales](../../Functional%20Requirements/REQUIREMENTS.md)
+- [Requisitos Funcionales](../../requirements/REQUISITOS.md)

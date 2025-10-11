@@ -497,6 +497,6 @@ Use this checklist to validate any vacation allocation implementation:
 
 The functional requirements defined in this document represent the minimum acceptable functionality for a vacation allocation system. **Both Pilots 1 and 2 meet all requirements**, while Pilot-0 fails critical requirements.
 
-**For test execution details, see:** [TESTING.md](../TESTING.md)
-**For performance validation, see:** [benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
-**For problem analysis, see:** [architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md)
+**For test execution details, see:** [TESTING.md](../guides/TESTING.md)
+**For performance validation, see:** [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
+**For problem analysis, see:** [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md)

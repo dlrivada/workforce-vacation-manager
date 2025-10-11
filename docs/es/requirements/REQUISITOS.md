@@ -497,6 +497,6 @@ Use esta lista para validar cualquier implementación de asignación de vacacion
 
 Los requisitos funcionales definidos en este documento representan la funcionalidad mínima aceptable para un sistema de asignación de vacaciones. **Ambos Pilotos 1 y 2 cumplen todos los requisitos**, mientras que el Piloto-0 falla en requisitos críticos.
 
-**Para detalles de ejecución de pruebas, ver:** [TESTING.md](../TESTING.md)
-**Para validación de rendimiento, ver:** [benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
-**Para análisis de problemas, ver:** [architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md)
+**Para detalles de ejecución de pruebas, ver:** [TESTING.md](../guides/TESTING.md)
+**Para validación de rendimiento, ver:** [../benchmarks/RESULTADOS_RENDIMIENTO.md](../benchmarks/RESULTADOS_RENDIMIENTO.md)
+**Para análisis de problemas, ver:** [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md)

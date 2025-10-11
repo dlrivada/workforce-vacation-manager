@@ -49,7 +49,7 @@ This project evaluates modern technology stacks for a high-concurrency vacation 
 
 [📘 Full Documentation (English)](./docs/en/README.md) | [📘 Documentación Completa (Español)](./docs/es/README.md)
 
-[👔 Executive Summary](./docs/en/EXECUTIVE_SUMMARY.md) | [👔 Resumen Ejecutivo](./docs/es/RESUMEN_EJECUTIVO.md)
+[👔 Executive Summary](./docs/en/executive/EXECUTIVE_SUMMARY.md) | [👔 Resumen Ejecutivo](./docs/es/executive/RESUMEN_EJECUTIVO.md)
 
 [ℹ️ About This Project](./docs/en/about/ABOUT_THIS_PROJECT.md) | [ℹ️ Acerca de Este Proyecto](./docs/es/about/ACERCA_DE_ESTE_PROYECTO.md)
 
@@ -89,7 +89,9 @@ docker-compose up -d
 
 ### API Documentation
 
-- **OpenAPI 3.0 Specification**: [`api-specification.json`](./api-specification.json)
+- **OpenAPI 3.0 Specification**:
+  - Node.js: [`piloto-NodeJs/api-specification.json`](./piloto-NodeJs/api-specification.json)
+  - .NET: [`piloto-Net/api-specification.json`](./piloto-Net/api-specification.json)
 - **Interactive API Docs (Swagger UI)**:
   - Node.js Pilot: [http://localhost:3000/api-docs](http://localhost:3000/api-docs)
   - .NET Pilot: [http://localhost:5000/swagger](http://localhost:5000/swagger)
@@ -377,7 +379,7 @@ pwsh scripts/EXTREME-load-test.ps1
 
 ✅ **.NET is recommended for production deployment**
 
-Both implementations are functionally correct. However, stress testing reveals .NET provides 5-10X better latency stability under realistic concurrent load conditions, making it the superior choice for this vacation management system where multiple users compete for limited slots. See [Executive Summary](./docs/en/EXECUTIVE_SUMMARY.md) for complete analysis.
+Both implementations are functionally correct. However, stress testing reveals .NET provides 5-10X better latency stability under realistic concurrent load conditions, making it the superior choice for this vacation management system where multiple users compete for limited slots. See [Executive Summary](./docs/en/executive/EXECUTIVE_SUMMARY.md) for complete analysis.
 
 ---
 
@@ -389,8 +391,8 @@ Both implementations are functionally correct. However, stress testing reveals .
 - [Pilot-0 Problems Analysis](./docs/en/architecture/PILOT0_PROBLEMS.md) - What went wrong and how it was fixed
 
 ### For Decision Makers
-- [Executive Summary (EN)](./docs/en/EXECUTIVE_SUMMARY.md) - Business context and recommendations
-- [Resumen Ejecutivo (ES)](./docs/es/RESUMEN_EJECUTIVO.md) - Contexto de negocio y recomendaciones
+- [Executive Summary (EN)](./docs/en/executive/EXECUTIVE_SUMMARY.md) - Business context and recommendations
+- [Resumen Ejecutivo (ES)](./docs/es/executive/RESUMEN_EJECUTIVO.md) - Contexto de negocio y recomendaciones
 
 ### For Developers
 - [Legacy Pilot README](./piloto-0/README.md) - Understanding the problems
@@ -415,7 +417,7 @@ Both implementations are functionally correct. However, stress testing reveals .
 | **Scalability** | Degrades under stress | Stable under stress ✅ |
 | **Deployment** | Docker | Docker |
 
-Both are functionally production-ready. ✅ **.NET is recommended** due to superior latency stability and scalability under realistic concurrent load conditions (5-10X better performance under stress). See [Executive Summary](./docs/en/EXECUTIVE_SUMMARY.md) for detailed analysis.
+Both are functionally production-ready. ✅ **.NET is recommended** due to superior latency stability and scalability under realistic concurrent load conditions (5-10X better performance under stress). See [Executive Summary](./docs/en/executive/EXECUTIVE_SUMMARY.md) for detailed analysis.
 
 ---
 
@@ -427,7 +429,7 @@ Both are functionally production-ready. ✅ **.NET is recommended** due to super
 - Review test files for usage examples
 
 **Business Questions:**
-- See `/docs/en/EXECUTIVE_SUMMARY.md` for decision framework
+- See `/docs/en/executive/EXECUTIVE_SUMMARY.md` for decision framework
 - Review performance metrics in documentation
 
 ---
@@ -440,7 +442,7 @@ MIT License — see [LICENSE](./LICENSE).
 
 ## Next Steps
 
-1. **Review** [Executive Summary](./docs/en/EXECUTIVE_SUMMARY.md) for comprehensive decision analysis
+1. **Review** [Executive Summary](./docs/en/executive/EXECUTIVE_SUMMARY.md) for comprehensive decision analysis
 2. **Run stress test** `pwsh scripts/EXTREME-load-test.ps1` to validate .NET advantages
 3. **Monitor in Grafana** http://localhost:3002 - "Node.js vs .NET Comparative Analysis" dashboard
 4. **Review** [Performance Results](./docs/en/benchmarks/PERFORMANCE_RESULTS.md) for detailed metrics
@@ -468,9 +470,9 @@ Este proyecto evalúa stacks tecnológicos modernos para un sistema de asignaci�
 
 [📘 Documentación Completa (Español)](./docs/es/README.md) | [📘 Full Documentation (English)](./docs/en/README.md)
 
-[👔 Resumen Ejecutivo](./docs/es/RESUMEN_EJECUTIVO.md) | [👔 Executive Summary](./docs/en/EXECUTIVE_SUMMARY.md)
+[👔 Resumen Ejecutivo](./docs/es/executive/RESUMEN_EJECUTIVO.md) | [👔 Executive Summary](./docs/en/executive/EXECUTIVE_SUMMARY.md)
 
-[ℹ️ Acerca de Este Proyecto](./docs/es/ACERCA_DE_ESTE_PROYECTO.md) | [ℹ️ About This Project](./docs/en/ABOUT_THIS_PROJECT.md)
+[ℹ️ Acerca de Este Proyecto](./docs/es/about/ACERCA_DE_ESTE_PROYECTO.md) | [ℹ️ About This Project](./docs/en/about/ABOUT_THIS_PROJECT.md)
 
 ---
 
@@ -504,7 +506,9 @@ docker-compose up -d
 ```
 
 ### Documentación de la API
-- **Especificación OpenAPI 3.0**: [`api-specification.json`](./api-specification.json)
+- **Especificación OpenAPI 3.0**:
+  - Node.js: [`piloto-NodeJs/api-specification.json`](./piloto-NodeJs/api-specification.json)
+  - .NET: [`piloto-Net/api-specification.json`](./piloto-Net/api-specification.json)
 - **Documentación Interactiva de la API (Swagger UI)**:
   - Piloto Node.js: http://localhost:3000/api-docs
   - Piloto .NET: http://localhost:5000/swagger
@@ -740,7 +744,7 @@ pwsh scripts/EXTREME-load-test.ps1
 
 ✅ **Se recomienda .NET para despliegue en producción**
 
-Ambas implementaciones son funcionalmente correctas. Sin embargo, las pruebas de estrés revelan que .NET proporciona estabilidad de latencia 5-10X mejor bajo condiciones de carga concurrente realistas, haciéndolo la elección superior para este sistema de gestión de vacaciones donde múltiples usuarios compiten por slots limitados. Ver [Resumen Ejecutivo](./docs/es/RESUMEN_EJECUTIVO.md) para análisis completo.
+Ambas implementaciones son funcionalmente correctas. Sin embargo, las pruebas de estrés revelan que .NET proporciona estabilidad de latencia 5-10X mejor bajo condiciones de carga concurrente realistas, haciéndolo la elección superior para este sistema de gestión de vacaciones donde múltiples usuarios compiten por slots limitados. Ver [Resumen Ejecutivo](./docs/es/executive/RESUMEN_EJECUTIVO.md) para análisis completo.
 
 ---
 
@@ -752,8 +756,8 @@ Ambas implementaciones son funcionalmente correctas. Sin embargo, las pruebas de
 - [Análisis de Problemas del Piloto-0](./docs/en/architecture/PILOT0_PROBLEMS.md) - Qué salió mal y cómo se arregló
 
 ### Para Tomadores de Decisiones
-- [Resumen Ejecutivo (ES)](./docs/es/RESUMEN_EJECUTIVO.md) - Contexto de negocio y recomendaciones
-- [Executive Summary (EN)](./docs/en/EXECUTIVE_SUMMARY.md) - Business context and recommendations
+- [Resumen Ejecutivo (ES)](./docs/es/executive/RESUMEN_EJECUTIVO.md) - Contexto de negocio y recomendaciones
+- [Executive Summary (EN)](./docs/en/executive/EXECUTIVE_SUMMARY.md) - Business context and recommendations
 
 ### Para Desarrolladores
 - [README del Piloto Legacy](./piloto-0/README.md) - Entendiendo los problemas
@@ -778,7 +782,7 @@ Ambas implementaciones son funcionalmente correctas. Sin embargo, las pruebas de
 | **Escalabilidad** | Se degrada bajo estrés | Estable bajo estrés ✅ |
 | **Despliegue** | Docker | Docker |
 
-Ambos están funcionalmente listos para producción. ✅ **Se recomienda .NET** debido a estabilidad de latencia y escalabilidad superiores bajo condiciones de carga concurrente realistas (rendimiento 5-10X mejor bajo estrés). Ver [Resumen Ejecutivo](./docs/es/RESUMEN_EJECUTIVO.md) para análisis detallado.
+Ambos están funcionalmente listos para producción. ✅ **Se recomienda .NET** debido a estabilidad de latencia y escalabilidad superiores bajo condiciones de carga concurrente realistas (rendimiento 5-10X mejor bajo estrés). Ver [Resumen Ejecutivo](./docs/es/executive/RESUMEN_EJECUTIVO.md) para análisis detallado.
 
 ---
 
@@ -790,7 +794,7 @@ Ambos están funcionalmente listos para producción. ✅ **Se recomienda .NET** 
 - Revisar archivos de prueba para ejemplos de uso
 
 **Preguntas de Negocio:**
-- Ver `/docs/en/EXECUTIVE_SUMMARY.md` para marco de decisión
+- Ver `/docs/en/executive/EXECUTIVE_SUMMARY.md` para marco de decisión
 - Revisar métricas de rendimiento en documentación
 
 ---
@@ -803,7 +807,7 @@ Licencia MIT — ver [LICENSE](./LICENSE).
 
 ## Próximos Pasos
 
-1. **Revisar** [Resumen Ejecutivo](./docs/es/RESUMEN_EJECUTIVO.md) para análisis de decisión comprehensivo
+1. **Revisar** [Resumen Ejecutivo](./docs/es/executive/RESUMEN_EJECUTIVO.md) para análisis de decisión comprehensivo
 2. **Ejecutar prueba de estrés** `pwsh scripts/EXTREME-load-test.ps1` para validar ventajas de .NET
 3. **Monitorear en Grafana** http://localhost:3002 - dashboard "Node.js vs .NET Comparative Analysis"
 4. **Revisar** [Resultados de Rendimiento](./docs/en/benchmarks/PERFORMANCE_RESULTS.md) para métricas detalladas

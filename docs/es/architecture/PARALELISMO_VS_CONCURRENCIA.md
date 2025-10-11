@@ -70,4 +70,4 @@ sequenceDiagram
 - Visión General de Arquitectura: [OVERVIEW.md](./OVERVIEW.md)
 - Problemas del Pilot-0: [PILOT0_PROBLEMS.md](./PILOT0_PROBLEMS.md)
 - Observabilidad: [../observability/overview.md](../observability/overview.md)
-- Benchmarks: [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md)
+- Benchmarks: [../benchmarks/RESULTADOS_RENDIMIENTO.md](../benchmarks/RESULTADOS_RENDIMIENTO.md)
