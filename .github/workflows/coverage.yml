@@ -121,8 +121,8 @@ jobs:
         run: |
           dotnet test vacations-pilot.sln --collect:"XPlat Code Coverage" --settings coverlet.runsettings || exit 0
         env:
-          ConnectionStrings__PostgreSQL: Host=postgres;Port=5432;Database=vacations;Username=app;Password=app;Maximum Pool Size=50;Minimum Pool Size=5
-          ConnectionStrings__Redis: redis:6379
+          ConnectionStrings__PostgreSQL: Host=127.0.0.1;Port=5432;Database=vacations;Username=app;Password=app;Maximum Pool Size=50;Minimum Pool Size=5
+          ConnectionStrings__Redis: 127.0.0.1:6379
 
       - name: Install ReportGenerator
         run: |
