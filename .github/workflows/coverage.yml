@@ -138,7 +138,7 @@ jobs:
           if [ ${#files[@]} -gt 0 ]; then
             IFS=';'; reports_arg="${files[*]}"; IFS=' \t\n'
             # Include all VacationApi code except Configuration, DatabaseInitializer, DTOs and Entities
-            reportgenerator -reports:"$reports_arg" -targetdir:coveragereport -reporttypes:Badges -assemblyfilters:+Api -classfilters:+VacationApi.*;-VacationApi.Configuration.*;-VacationApi.Data.DatabaseInitializer;-VacationApi.Models.DTOs;-VacationApi.Models.Entities
+            reportgenerator -reports:"$reports_arg" -targetdir:coveragereport -reporttypes:Badges -assemblyfilters:+Api "-classfilters:+VacationApi.*;-VacationApi.Configuration.*;-VacationApi.Data.DatabaseInitializer;-VacationApi.Models.DTOs;-VacationApi.Models.Entities"
             cp coveragereport/badge_linecoverage.svg badges/dotnet-coverage.svg
           else
             echo "No coverage file found, will generate N/A badge"
