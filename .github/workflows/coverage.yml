@@ -87,7 +87,7 @@ jobs:
       - name: Install ReportGenerator
         run: |
           dotnet tool install --global dotnet-reportgenerator-globaltool
-          echo "~/.dotnet/tools" >> $GITHUB_PATH
+          echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 
       - name: Generate .NET coverage badge (if coverage exists)
         id: dotnet_badge
@@ -96,7 +96,8 @@ jobs:
           shopt -s globstar nullglob
           files=(piloto-Net/**/TestResults/*/coverage.cobertura.xml)
           if [ ${#files[@]} -gt 0 ]; then
-            reportgenerator -reports:"${files[@]}" -targetdir:coveragereport -reporttypes:Badge
+            IFS=';'; reports_arg="${files[*]}"; IFS=' \t\n'
+            reportgenerator -reports:"$reports_arg" -targetdir:coveragereport -reporttypes:Badges
             cp coveragereport/badge_line.svg badges/dotnet-coverage.svg
           else
             echo "No coverage file found, will generate N/A badge"
