@@ -5,15 +5,23 @@
       <DataCollector friendlyName="XPlat Code Coverage">
         <Configuration>
           <Format>cobertura</Format>
+          <Include>
+            <!-- Focus coverage on business logic only -->
+            [*]VacationApi.Services.*
+          </Include>
           <Exclude>
-            <!-- Exclude Program and boilerplate infrastructure -->
-            [VacationApi]*.Program*
-            [VacationApi]*.Startup*
-            [VacationApi]VacationApi.Configuration.*
-            [VacationApi]VacationApi.Observability.*
-            [VacationApi]VacationApi.Telemetry.*
-            [VacationApi]VacationApi.Middleware.*
-            [VacationApi]VacationApi.Controllers.*
+            <!-- Exclude Program and boilerplate infrastructure for any assembly (wildcard) -->
+            [*]*Program*
+            [*]*Startup*
+            <!-- Exclude namespaces considered infrastructure in the Api project -->
+            [*]VacationApi.Configuration.*
+            [*]VacationApi.Observability.*
+            [*]VacationApi.Telemetry.*
+            [*]VacationApi.Middleware.*
+            [*]VacationApi.Endpoints.*
+            [*]VacationApi.Data.*
+            [*]VacationApi.Models.*
+            <!-- Keep VacationApi.Services.* included to measure business logic -->
           </Exclude>
           <ExcludeByAttribute>
             Obsolete

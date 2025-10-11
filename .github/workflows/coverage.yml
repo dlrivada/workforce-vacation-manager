@@ -6,6 +6,7 @@ on:
     paths:
       - 'piloto-NodeJs/**'
       - 'piloto-Net/**'
+      - 'coverlet.runsettings'
       - '.github/workflows/coverage.yml'
   workflow_dispatch:
 
