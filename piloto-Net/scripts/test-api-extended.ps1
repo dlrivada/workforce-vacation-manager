@@ -44,7 +44,7 @@ function Invoke-Post($url, $bodyObj, $headers=@{}) {
     [PSCustomObject]@{ StatusCode=$resp.StatusCode; BodyRaw=$resp.Content; Body=($resp.Content | ConvertFrom-Json) }
   } catch {
     $err=$_.Exception; $resp=$err.Response; $code=if($resp){[int]$resp.StatusCode}else{0}
-    $raw=""; try { if($resp){ $raw=(New-Object IO.StreamReader($resp.GetResponseStream())).ReadToEnd() } } catch {}
+    $raw=""; try { if($resp){ $raw=(New-Object IO.StreamReader($resp.GetResponseStream())).ReadToEnd() } } catch { Write-Debug "Could not read response stream: $_" }
     [PSCustomObject]@{ StatusCode=$code; BodyRaw=$raw; Body=$null }
   }
 }
@@ -128,7 +128,7 @@ foreach ($d in $days) {
         [PSCustomObject]@{ StatusCode = $resp.StatusCode; Body = $resp.Content }
       } catch {
         $err=$_.Exception; $r=$err.Response; $code=if($r){[int]$r.StatusCode}else{0}
-        $raw=""; try { if($r){ $raw=(New-Object IO.StreamReader($r.GetResponseStream())).ReadToEnd() } } catch {}
+        $raw=""; try { if($r){ $raw=(New-Object IO.StreamReader($r.GetResponseStream())).ReadToEnd() } } catch { Write-Debug "Could not read response stream: $_" }
         [PSCustomObject]@{ StatusCode = $code; Body = $raw }
       }
     } -ArgumentList $BASE,$json
