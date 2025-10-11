@@ -45,12 +45,12 @@ jobs:
         run: dotnet tool install --global CycloneDX
 
       - name: Restore .NET dependencies
-        working-directory: ./piloto-Net/src
+        working-directory: ./piloto-Net/src/Api
         run: dotnet restore
 
       - name: Generate SBOM (dotnet)
-        working-directory: ./piloto-Net/src
-        run: dotnet CycloneDX . --json --out ../sbom-dotnet
+        working-directory: ./piloto-Net/src/Api
+        run: dotnet CycloneDX . --json --out ../../sbom-dotnet
 
       - name: Upload SBOM artifacts
         uses: actions/upload-artifact@v4

@@ -14,6 +14,7 @@
 [![Blazor](https://img.shields.io/badge/Blazor-WebAssembly-512BD4?logo=blazor&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor)
 [![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-Minimal_API-5C2D91?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis)
 [![xUnit](https://img.shields.io/badge/xUnit-Testing-5C2D91?logo=.net&logoColor=white)](https://xunit.net/)
+[![Tests](https://img.shields.io/badge/Tests-30%20passing-success?logo=dotnet)](./README.md#testing-and-validation)
 
 <!-- Observability / CI / Security -->
 [![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-Enabled-000000?logo=opentelemetry&logoColor=white)](https://opentelemetry.io/)
@@ -646,6 +647,7 @@ This is an **internal pilot project** for technical evaluation.
 [![Blazor](https://img.shields.io/badge/Blazor-WebAssembly-512BD4?logo=blazor&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor)
 [![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-Minimal_API-5C2D91?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis)
 [![xUnit](https://img.shields.io/badge/xUnit-Testing-5C2D91?logo=.net&logoColor=white)](https://xunit.net/)
+[![Tests](https://img.shields.io/badge/Tests-30%20passing-success?logo=dotnet)](./README.md#testing-y-validaci%C3%B3n)
 
 <!-- Observabilidad / CI / Seguridad -->
 [![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-Habilitado-000000?logo=opentelemetry&logoColor=white)](https://opentelemetry.io/)

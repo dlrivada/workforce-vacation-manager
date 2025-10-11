@@ -73,7 +73,7 @@ public class VacationService
             var existingResult = await GetIdempotentResultAsync(connection, transaction, "alloc-day", effectiveIdempotencyKey);
             if (existingResult != null)
             {
-                await transaction.CommitAsync();
+                await ((NpgsqlTransaction)transaction).CommitAsync();
                 return existingResult;
             }
 
@@ -98,7 +98,7 @@ public class VacationService
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing day allocation request");
-            await transaction.RollbackAsync();
+            await ((NpgsqlTransaction)transaction).RollbackAsync();
             throw;
         }
     }
@@ -172,7 +172,7 @@ public class VacationService
                 // ES: Si cualquier día individual no está disponible, revertir semana completa
                 if (slotId == -1)
                 {
-                    await transaction.RollbackAsync();
+                    await ((NpgsqlTransaction)transaction).RollbackAsync();
                     return new WeekAllocationResult(false, "FULL", request.StartDay);
                 }
 
@@ -191,7 +191,7 @@ public class VacationService
 
                 if (updated == 0)
                 {
-                    await transaction.RollbackAsync();
+                    await ((NpgsqlTransaction)transaction).RollbackAsync();
                     return new WeekAllocationResult(false, "FULL", request.StartDay);
                 }
 
@@ -217,7 +217,7 @@ public class VacationService
             // ES: Verificar que los 7 slots fueron convertidos exitosamente
             if (allocatedCount != heldIds.Count)
             {
-                await transaction.RollbackAsync();
+                await ((NpgsqlTransaction)transaction).RollbackAsync();
                 return new WeekAllocationResult(false, "FULL", request.StartDay);
             }
 
@@ -241,14 +241,14 @@ public class VacationService
                 },
                 transaction);
 
-            await transaction.CommitAsync();
+            await ((NpgsqlTransaction)transaction).CommitAsync();
 
             return result;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error processing week allocation request");
-            await transaction.RollbackAsync();
+            await ((NpgsqlTransaction)transaction).RollbackAsync();
             throw;
         }
     }
@@ -465,7 +465,7 @@ public class VacationService
     {
         var result = new AllocationResult(true, "SUCCESS", slotId);
         await SaveIdempotencyResultAsync(connection, transaction, "alloc-day", idempotencyKey, 200, result);
-        await transaction.CommitAsync();
+        await ((NpgsqlTransaction)transaction).CommitAsync();
         return result;
     }
 
@@ -490,7 +490,7 @@ public class VacationService
         }
 
         await AuditResultAsync(connection, transaction, traceId, requestId, "allocation.result", request, fullResult);
-        await transaction.CommitAsync();
+        await ((NpgsqlTransaction)transaction).CommitAsync();
         return fullResult;
     }
 
@@ -520,14 +520,14 @@ public class VacationService
 
         if (updated == 0)
         {
-            await transaction.RollbackAsync();
+            await ((NpgsqlTransaction)transaction).RollbackAsync();
             return new AllocationResult(false, "FULL");
         }
 
         var result = new AllocationResult(true, "SUCCESS", slotId);
         await SaveIdempotencyResultAsync(connection, transaction, "alloc-day", idempotencyKey, 200, result);
         await AuditResultAsync(connection, transaction, traceId, requestId, "allocation.result", request, result);
-        await transaction.CommitAsync();
+        await ((NpgsqlTransaction)transaction).CommitAsync();
 
         return result;
     }

@@ -45,7 +45,7 @@ jobs:
       - name: Build .NET project
         if: contains(matrix.language, 'csharp')
         run: |
-          cd piloto-Net/src
+          cd piloto-Net/src/Api
           dotnet build --configuration Release
 
       - name: Build Node.js project
