@@ -19,7 +19,7 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![Jest](https://img.shields.io/badge/Jest-Testing-C21325?logo=jest&logoColor=white)](https://jestjs.io/)
 [![Tests](https://img.shields.io/badge/Tests-32%20passing-success?logo=node.js)](./README.md#testing-and-validation)
-[![Coverage](https://raw.githubusercontent.com/dlrivada/workforce-vacation-manager/main/badges/node-coverage.svg)](../badges/node-coverage.svg)
+[![Coverage](../badges/node-coverage.svg)](../badges/node-coverage.svg)
 [![CodeQL](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml/badge.svg)](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml)
 [![Dependabot](https://img.shields.io/badge/Dependabot-Enabled-025E8C?logo=dependabot&logoColor=white)](https://docs.github.com/code-security/dependabot)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
