@@ -81,21 +81,20 @@ cd api && npm test  # Run 32 integration tests
 
 ## Documentation
 
-| Document | Purpose | Audience |
-|----------|---------|----------|
-| [**🚀 Demo Guide**](docs/DEMO_GUIDE.md) | How to demonstrate the pilot | Product Owners, Stakeholders |
-| [**📖 Complete Guide**](docs/COMPLETE_GUIDE.md) | Complete technical documentation | Developers, DevOps |
-| [**👨‍💻 Junior Guide**](docs/JUNIOR_GUIDE.md) | Step-by-step educational guide | Junior Developers |
-| [**🛠️ Troubleshooting**](docs/TROUBLESHOOTING.md) | Development problem resolution | Developers |
-| [**📋 Pilot README**](docs/README.md) | Context and objectives | Entire team |
+### For Developers
+- [API Documentation](../docs/en/adr/009-api-contract-design.md) - Endpoint specifications and API design
+- [Database Schema](../docs/en/adr/005-database-selection.md) - Schema design and database choices
+- [Architecture Decisions](../docs/en/adr/README.md) - All architectural decision records
+- [Testing Guide](../docs/en/guides/TESTING.md) - Testing strategies and practices
 
-### Development Notes
+### For Decision Makers
+- [Executive Summary](../docs/en/executive/EXECUTIVE_SUMMARY.md) - Business case and recommendations
+- [Performance Analysis](../docs/en/benchmarks/PERFORMANCE_RESULTS.md) - Detailed metrics
 
-> AI conversations for solving specific environment issues
-
-- [DevSkim Fix](docs/dev-notes/devskim-fix.md) - Security warnings solution
-- [DevSkim Solution](docs/dev-notes/devskim-solution.md) - DevSkim configuration
-- [TypeScript Exports](docs/dev-notes/typescript-exports.md) - Exports standard
+### For Operations
+- [Deployment Guide](../docs/en/guides/DEPLOYMENT.md) - Production setup
+- [Monitoring Guide](../docs/en/observability/overview.md) - Observability setup
+- [Performance Testing](../docs/en/guides/performance-testing.md) - Load testing with Artillery
 
 ---
 
@@ -366,21 +365,20 @@ cd api && npm test  # Ejecutar 32 tests de integración
 
 ## Documentación
 
-| Documento | Propósito | Audiencia |
-|-----------|-----------|-----------|
-| [**🚀 Demo Guide**](docs/DEMO_GUIDE.md) | Cómo demostrar el piloto | Product Owners, Stakeholders |
-| [**📖 Complete Guide**](docs/COMPLETE_GUIDE.md) | Documentación técnica completa | Desarrolladores, DevOps |
-| [**👨‍💻 Junior Guide**](docs/JUNIOR_GUIDE.md) | Guía educativa paso a paso | Desarrolladores Junior |
-| [**🛠️ Troubleshooting**](docs/TROUBLESHOOTING.md) | Resolución de problemas de desarrollo | Desarrolladores |
-| [**📋 README Piloto**](docs/README.md) | Contexto y objetivos | Todo el equipo |
+### Para Desarrolladores
+- [Documentación de API](../docs/es/adr/009-api-contract-design.md) - Especificaciones de endpoints y diseño de API
+- [Esquema de Base de Datos](../docs/es/adr/005-database-selection.md) - Diseño de esquema y elección de base de datos
+- [Decisiones de Arquitectura](../docs/es/adr/README.md) - Todos los registros de decisiones arquitectónicas
+- [Guía de Testing](../docs/es/guides/TESTING.md) - Estrategias y prácticas de testing
 
-### Notas de Desarrollo
+### Para Tomadores de Decisiones
+- [Resumen Ejecutivo](../docs/es/executive/RESUMEN_EJECUTIVO.md) - Caso de negocio y recomendaciones
+- [Análisis de Rendimiento](../docs/es/benchmarks/RESULTADOS_RENDIMIENTO.md) - Métricas detalladas
 
-> Conversaciones con IA para resolver problemas específicos del entorno
-
-- [DevSkim Fix](docs/dev-notes/devskim-fix.md) - Solución warnings seguridad
-- [DevSkim Solution](docs/dev-notes/devskim-solution.md) - Configuración DevSkim
-- [TypeScript Exports](docs/dev-notes/typescript-exports.md) - Estándar exports
+### Para Operaciones
+- [Guía de Despliegue](../docs/es/guides/DEPLOYMENT.md) - Configuración de producción
+- [Guía de Monitoreo](../docs/es/observability/overview.md) - Configuración de observabilidad
+- [Testing de Rendimiento](../docs/es/guides/performance-testing.md) - Pruebas de carga con Artillery
 
 ---
 

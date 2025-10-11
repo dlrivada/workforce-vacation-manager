@@ -599,17 +599,19 @@ Choose Node.js for:
 ## Documentation
 
 ### For Developers
-- [API Documentation](./docs/API.md) - Endpoint specifications
-- [Database Schema](./docs/DATABASE.md) - Schema design and migrations
-- [Architecture Decisions](./docs/ARCHITECTURE.md) - Key design choices
+- [API Documentation](../docs/en/adr/009-api-contract-design.md) - Endpoint specifications and API design
+- [Database Schema](../docs/en/adr/005-database-selection.md) - Schema design and database choices
+- [Architecture Decisions](../docs/en/adr/README.md) - All architectural decision records
+- [Testing Guide](../docs/en/guides/TESTING.md) - Testing strategies and practices
 
 ### For Decision Makers
-- [Executive Summary](../docs/en/EXECUTIVE_SUMMARY.md) - Business case and recommendations
+- [Executive Summary](../docs/en/executive/EXECUTIVE_SUMMARY.md) - Business case and recommendations
 - [Performance Analysis](../docs/en/benchmarks/PERFORMANCE_RESULTS.md) - Detailed metrics
 
 ### For Operations
-- [Deployment Guide](./docs/DEPLOYMENT.md) - Production setup
-- [Monitoring Guide](./docs/MONITORING.md) - Observability setup
+- [Deployment Guide](../docs/en/guides/DEPLOYMENT.md) - Production setup
+- [Monitoring Guide](../docs/en/observability/overview.md) - Observability setup
+- [HTTP/3 Implementation](../docs/en/guides/HTTP3_IMPLEMENTATION.md) - HTTP/3 with QUIC
 
 ---
 
@@ -1228,17 +1230,19 @@ Elija Node.js para:
 ## Documentación
 
 ### Para Desarrolladores
-- [Documentación de API](./docs/API.md) - Especificaciones de endpoints
-- [Esquema de Base de Datos](./docs/DATABASE.md) - Diseño de esquema y migraciones
-- [Decisiones de Arquitectura](./docs/ARCHITECTURE.md) - Elecciones de diseño clave
+- [Documentación de API](../docs/es/adr/009-api-contract-design.md) - Especificaciones de endpoints y diseño de API
+- [Esquema de Base de Datos](../docs/es/adr/005-database-selection.md) - Diseño de esquema y elección de base de datos
+- [Decisiones de Arquitectura](../docs/es/adr/README.md) - Todos los registros de decisiones arquitectónicas
+- [Guía de Testing](../docs/es/guides/TESTING.md) - Estrategias y prácticas de testing
 
 ### Para Tomadores de Decisiones
-- [Resumen Ejecutivo](../docs/en/EXECUTIVE_SUMMARY.md) - Caso de negocio y recomendaciones
-- [Análisis de Rendimiento](../docs/en/benchmarks/PERFORMANCE_RESULTS.md) - Métricas detalladas
+- [Resumen Ejecutivo](../docs/es/executive/RESUMEN_EJECUTIVO.md) - Caso de negocio y recomendaciones
+- [Análisis de Rendimiento](../docs/es/benchmarks/RESULTADOS_RENDIMIENTO.md) - Métricas detalladas
 
 ### Para Operaciones
-- [Guía de Despliegue](./docs/DEPLOYMENT.md) - Configuración de producción
-- [Guía de Monitoreo](./docs/MONITORING.md) - Configuración de observabilidad
+- [Guía de Despliegue](../docs/es/guides/DEPLOYMENT.md) - Configuración de producción
+- [Guía de Monitoreo](../docs/es/observability/overview.md) - Configuración de observabilidad
+- [Implementación HTTP/3](../docs/es/guides/HTTP3_IMPLEMENTATION.md) - HTTP/3 con QUIC
 
 ---
 
