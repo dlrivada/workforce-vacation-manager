@@ -11,28 +11,38 @@
 Este documento define los requisitos funcionales que cualquier sistema de asignación de vacaciones debe cumplir para ser considerado una solución válida a los problemas identificados en el Piloto-0.
 
 ```mermaid
-mindmap
-  root((Requisitos Funcionales))
-    Concurrencia
-      Prevenir condiciones de carrera
-      Manejar solicitudes simultáneas
-      Sin pérdida de datos
-      Respuestas de error claras
-    Integridad de Datos
-      Sin asignaciones duplicadas
-      Operaciones atómicas
-      Aplicación de restricciones
-      Rollback en caso de fallo
-    Confiabilidad
-      Solicitudes idempotentes
-      Reintentos seguros
-      Tolerancia a fallos de red
-      Estado consistente
-    Observabilidad
-      Registro de auditoría completo
-      Rastreo de solicitudes
-      Métricas de rendimiento
-      Monitoreo de salud
+graph TB
+    root[Requisitos Funcionales]
+
+    root --> concurrencia[Concurrencia]
+    concurrencia --> concurrencia1[Prevenir condiciones de carrera]
+    concurrencia --> concurrencia2[Manejar solicitudes simultáneas]
+    concurrencia --> concurrencia3[Sin pérdida de datos]
+    concurrencia --> concurrencia4[Respuestas de error claras]
+
+    root --> integridad[Integridad de Datos]
+    integridad --> integridad1[Sin asignaciones duplicadas]
+    integridad --> integridad2[Operaciones atómicas]
+    integridad --> integridad3[Aplicación de restricciones]
+    integridad --> integridad4[Rollback en caso de fallo]
+
+    root --> confiabilidad[Confiabilidad]
+    confiabilidad --> confiabilidad1[Solicitudes idempotentes]
+    confiabilidad --> confiabilidad2[Reintentos seguros]
+    confiabilidad --> confiabilidad3[Tolerancia a fallos de red]
+    confiabilidad --> confiabilidad4[Estado consistente]
+
+    root --> observabilidad[Observabilidad]
+    observabilidad --> observabilidad1[Registro de auditoría completo]
+    observabilidad --> observabilidad2[Rastreo de solicitudes]
+    observabilidad --> observabilidad3[Métricas de rendimiento]
+    observabilidad --> observabilidad4[Monitoreo de salud]
+
+    style root fill:#f96,stroke:#333,stroke-width:3px
+    style concurrencia fill:#ff9,stroke:#333,stroke-width:2px
+    style integridad fill:#9f9,stroke:#333,stroke-width:2px
+    style confiabilidad fill:#9cf,stroke:#333,stroke-width:2px
+    style observabilidad fill:#f9f,stroke:#333,stroke-width:2px
 ```
 
 ---

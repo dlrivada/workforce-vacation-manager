@@ -610,25 +610,31 @@ CREATE INDEX idx_audit_created ON audit_events(created_at);
 ## Summary: Problems vs Solutions
 
 ```mermaid
-mindmap
-  root((Pilot-0 Problems))
-    Race Conditions
-      Silent data loss
-      Concurrent access
-      No locking
-      SOLUTION: FOR UPDATE SKIP LOCKED
-    No Idempotency
-      Duplicate processing
-      Network retries unsafe
-      SOLUTION: Idempotency keys
-    Non-Atomic Weeks
-      Partial allocations
-      Wasted slots
-      SOLUTION: Two-phase commit
-    No Audit Trail
-      Cannot debug
-      No compliance
-      SOLUTION: audit_events table
+graph TB
+    root[Pilot-0 Problems]
+    root --> raceConditions[Race Conditions]
+    root --> noIdempotency[No Idempotency]
+    root --> nonAtomicWeeks[Non-Atomic Weeks]
+    root --> noAuditTrail[No Audit Trail]
+
+    raceConditions --> rc1[Silent data loss]
+    raceConditions --> rc2[Concurrent access]
+    raceConditions --> rc3[No locking]
+    raceConditions --> rc4[SOLUTION: FOR UPDATE SKIP LOCKED]
+
+    noIdempotency --> ni1[Duplicate processing]
+    noIdempotency --> ni2[Network retries unsafe]
+    noIdempotency --> ni3[SOLUTION: Idempotency keys]
+
+    nonAtomicWeeks --> na1[Partial allocations]
+    nonAtomicWeeks --> na2[Wasted slots]
+    nonAtomicWeeks --> na3[SOLUTION: Two-phase commit]
+
+    noAuditTrail --> nat1[Cannot debug]
+    noAuditTrail --> nat2[No compliance]
+    noAuditTrail --> nat3[SOLUTION: audit_events table]
+
+    style root fill:#f96,stroke:#333,stroke-width:3px
 ```
 
 ### Before (Pilot-0)

@@ -11,24 +11,34 @@ Múltiples empleados intentando reservar el mismo slot de vacaciones simultánea
 ### Desafíos Técnicos
 
 ```mermaid
-mindmap
-  root((Desafíos de Concurrencia))
-    Condiciones de Carrera
-      Dos solicitudes simultáneas
-      Leer el mismo slot disponible
-      Ambos intentan reservar
-    Integridad de Datos
-      Sin duplicados en DB
-      Constraints forzados
-      Transacciones atómicas
-    Idempotencia
-      Reintentos de red
-      Misma clave = mismo resultado
-      Sin procesamiento duplicado
-    Atomicidad de Semana
-      7 días juntos o ninguno
-      Estado temporal HELD
-      Rollback automático
+graph TB
+    root[Desafíos de Concurrencia]
+
+    root --> carrera[Condiciones de Carrera]
+    carrera --> carrera1[Dos solicitudes simultáneas]
+    carrera --> carrera2[Leer el mismo slot disponible]
+    carrera --> carrera3[Ambos intentan reservar]
+
+    root --> integridad[Integridad de Datos]
+    integridad --> integridad1[Sin duplicados en DB]
+    integridad --> integridad2[Constraints forzados]
+    integridad --> integridad3[Transacciones atómicas]
+
+    root --> idem[Idempotencia]
+    idem --> idem1[Reintentos de red]
+    idem --> idem2[Misma clave = mismo resultado]
+    idem --> idem3[Sin procesamiento duplicado]
+
+    root --> atom[Atomicidad de Semana]
+    atom --> atom1[7 días juntos o ninguno]
+    atom --> atom2[Estado temporal HELD]
+    atom --> atom3[Rollback automático]
+
+    style root fill:#f96,stroke:#333,stroke-width:3px
+    style carrera fill:#ff9,stroke:#333,stroke-width:2px
+    style integridad fill:#ff9,stroke:#333,stroke-width:2px
+    style idem fill:#ff9,stroke:#333,stroke-width:2px
+    style atom fill:#ff9,stroke:#333,stroke-width:2px
 ```
 
 ---
@@ -616,24 +626,34 @@ sequenceDiagram
 ## Resumen
 
 ```mermaid
-mindmap
-  root((Ambas Arquitecturas))
-    Solución Correcta
-      Bloqueo FOR UPDATE SKIP LOCKED
-      Transacciones atómicas
-      Idempotencia garantizada
-    Producción Lista
-      Métricas completas
-      Health checks
-      Logging estructurado
-    Mismas Garantías
-      Sin condiciones de carrera
-      Sin duplicados
-      100% tasa de éxito
-    Implementación Diferente
-      Node.js: Asíncrono + MySQL
-      .NET: Multi-hilo + PostgreSQL
-      Misma API REST
+graph TB
+    root[Ambas Arquitecturas]
+
+    root --> solucion[Solución Correcta]
+    solucion --> solucion1[Bloqueo FOR UPDATE SKIP LOCKED]
+    solucion --> solucion2[Transacciones atómicas]
+    solucion --> solucion3[Idempotencia garantizada]
+
+    root --> produccion[Producción Lista]
+    produccion --> produccion1[Métricas completas]
+    produccion --> produccion2[Health checks]
+    produccion --> produccion3[Logging estructurado]
+
+    root --> garantias[Mismas Garantías]
+    garantias --> garantias1[Sin condiciones de carrera]
+    garantias --> garantias2[Sin duplicados]
+    garantias --> garantias3[100% tasa de éxito]
+
+    root --> implementacion[Implementación Diferente]
+    implementacion --> implementacion1[Node.js: Asíncrono + MySQL]
+    implementacion --> implementacion2[.NET: Multi-hilo + PostgreSQL]
+    implementacion --> implementacion3[Misma API REST]
+
+    style root fill:#f96,stroke:#333,stroke-width:3px
+    style solucion fill:#9f9,stroke:#333,stroke-width:2px
+    style produccion fill:#9f9,stroke:#333,stroke-width:2px
+    style garantias fill:#9f9,stroke:#333,stroke-width:2px
+    style implementacion fill:#9cf,stroke:#333,stroke-width:2px
 ```
 
 **Ambas arquitecturas resuelven el problema de concurrencia correctamente usando patrones estándar de la industria. Sin embargo, las pruebas de estrés revelan diferencias significativas de rendimiento bajo carga de producción realista.**

@@ -11,24 +11,30 @@ Multiple employees attempting to book the same vacation slot simultaneously must
 ### Technical Challenges
 
 ```mermaid
-mindmap
-  root((Concurrency Challenges))
-    Race Conditions
-      Two simultaneous requests
-      Read same available slot
-      Both attempt to reserve
-    Data Integrity
-      No duplicates in DB
-      Constraints enforced
-      Atomic transactions
-    Idempotency
-      Network retries
-      Same key = same result
-      No duplicate processing
-    Week Atomicity
-      7 days together or none
-      Temporary HELD state
-      Automatic rollback
+graph TB
+    root[Concurrency Challenges]
+    root --> raceConditions[Race Conditions]
+    root --> dataIntegrity[Data Integrity]
+    root --> idempotency[Idempotency]
+    root --> weekAtomicity[Week Atomicity]
+
+    raceConditions --> rc1[Two simultaneous requests]
+    raceConditions --> rc2[Read same available slot]
+    raceConditions --> rc3[Both attempt to reserve]
+
+    dataIntegrity --> di1[No duplicates in DB]
+    dataIntegrity --> di2[Constraints enforced]
+    dataIntegrity --> di3[Atomic transactions]
+
+    idempotency --> id1[Network retries]
+    idempotency --> id2[Same key = same result]
+    idempotency --> id3[No duplicate processing]
+
+    weekAtomicity --> wa1[7 days together or none]
+    weekAtomicity --> wa2[Temporary HELD state]
+    weekAtomicity --> wa3[Automatic rollback]
+
+    style root fill:#f96,stroke:#333,stroke-width:3px
 ```
 
 ---
@@ -616,24 +622,30 @@ sequenceDiagram
 ## Summary
 
 ```mermaid
-mindmap
-  root((Both Architectures))
-    Correct Solution
-      FOR UPDATE SKIP LOCKED locking
-      Atomic transactions
-      Idempotency guaranteed
-    Production Ready
-      Complete metrics
-      Health checks
-      Structured logging
-    Same Guarantees
-      No race conditions
-      No duplicates
-      100% success rate
-    Different Implementation
-      Node.js: Async + MySQL
-      .NET: Multi-thread + PostgreSQL
-      Same REST API
+graph TB
+    root[Both Architectures]
+    root --> correctSolution[Correct Solution]
+    root --> productionReady[Production Ready]
+    root --> sameGuarantees[Same Guarantees]
+    root --> differentImpl[Different Implementation]
+
+    correctSolution --> cs1[FOR UPDATE SKIP LOCKED locking]
+    correctSolution --> cs2[Atomic transactions]
+    correctSolution --> cs3[Idempotency guaranteed]
+
+    productionReady --> pr1[Complete metrics]
+    productionReady --> pr2[Health checks]
+    productionReady --> pr3[Structured logging]
+
+    sameGuarantees --> sg1[No race conditions]
+    sameGuarantees --> sg2[No duplicates]
+    sameGuarantees --> sg3[100% success rate]
+
+    differentImpl --> di1[Node.js: Async + MySQL]
+    differentImpl --> di2[.NET: Multi-thread + PostgreSQL]
+    differentImpl --> di3[Same REST API]
+
+    style root fill:#f96,stroke:#333,stroke-width:3px
 ```
 
 **Both architectures solve the core concurrency problem correctly using industry-standard patterns. However, stress testing reveals significant performance differences under realistic production load.**

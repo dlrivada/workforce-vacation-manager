@@ -629,25 +629,39 @@ CREATE INDEX idx_audit_created ON audit_events(created_at);
 ## Resumen: Problemas vs Soluciones
 
 ```mermaid
-mindmap
-  root((Problemas Pilot-0))
-    Condiciones de Carrera
-      Pérdida silenciosa de datos
-      Acceso concurrente
-      Sin bloqueo
-      SOLUCIÓN: FOR UPDATE SKIP LOCKED
-    Sin Idempotencia
-      Procesamiento duplicado
-      Reintentos de red no seguros
-      SOLUCIÓN: Claves de idempotencia
-    Semanas No Atómicas
-      Asignaciones parciales
-      Espacios desperdiciados
-      SOLUCIÓN: Confirmación en dos fases
-    Sin Rastro de Auditoría
-      No se puede depurar
-      Sin cumplimiento
-      SOLUCIÓN: tabla audit_events
+graph TB
+    root[Problemas Pilot-0]
+
+    root --> carrera[Condiciones de Carrera]
+    carrera --> carrera1[Pérdida silenciosa de datos]
+    carrera --> carrera2[Acceso concurrente]
+    carrera --> carrera3[Sin bloqueo]
+    carrera --> carrera4[SOLUCIÓN: FOR UPDATE SKIP LOCKED]
+
+    root --> idem[Sin Idempotencia]
+    idem --> idem1[Procesamiento duplicado]
+    idem --> idem2[Reintentos de red no seguros]
+    idem --> idem3[SOLUCIÓN: Claves de idempotencia]
+
+    root --> atom[Semanas No Atómicas]
+    atom --> atom1[Asignaciones parciales]
+    atom --> atom2[Espacios desperdiciados]
+    atom --> atom3[SOLUCIÓN: Confirmación en dos fases]
+
+    root --> audit[Sin Rastro de Auditoría]
+    audit --> audit1[No se puede depurar]
+    audit --> audit2[Sin cumplimiento]
+    audit --> audit3[SOLUCIÓN: tabla audit_events]
+
+    style root fill:#f96,stroke:#333,stroke-width:3px
+    style carrera fill:#f99,stroke:#333,stroke-width:2px
+    style idem fill:#f99,stroke:#333,stroke-width:2px
+    style atom fill:#f99,stroke:#333,stroke-width:2px
+    style audit fill:#f99,stroke:#333,stroke-width:2px
+    style carrera4 fill:#9f9,stroke:#333,stroke-width:2px
+    style idem3 fill:#9f9,stroke:#333,stroke-width:2px
+    style atom3 fill:#9f9,stroke:#333,stroke-width:2px
+    style audit3 fill:#9f9,stroke:#333,stroke-width:2px
 ```
 
 ### Antes (Pilot-0)

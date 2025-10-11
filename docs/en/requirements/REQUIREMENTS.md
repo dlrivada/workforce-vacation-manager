@@ -11,28 +11,34 @@
 This document defines the functional requirements that any vacation allocation system must meet to be considered a valid solution to the problems identified in Pilot-0.
 
 ```mermaid
-mindmap
-  root((Functional Requirements))
-    Concurrency
-      Prevent race conditions
-      Handle simultaneous requests
-      No data loss
-      Clear error responses
-    Data Integrity
-      No duplicate allocations
-      Atomic operations
-      Constraint enforcement
-      Rollback on failure
-    Reliability
-      Idempotent requests
-      Safe retries
-      Network fault tolerance
-      Consistent state
-    Observability
-      Complete audit trail
-      Request tracing
-      Performance metrics
-      Health monitoring
+graph TB
+    root[Functional Requirements]
+    root --> concurrency[Concurrency]
+    root --> dataIntegrity[Data Integrity]
+    root --> reliability[Reliability]
+    root --> observability[Observability]
+
+    concurrency --> c1[Prevent race conditions]
+    concurrency --> c2[Handle simultaneous requests]
+    concurrency --> c3[No data loss]
+    concurrency --> c4[Clear error responses]
+
+    dataIntegrity --> di1[No duplicate allocations]
+    dataIntegrity --> di2[Atomic operations]
+    dataIntegrity --> di3[Constraint enforcement]
+    dataIntegrity --> di4[Rollback on failure]
+
+    reliability --> r1[Idempotent requests]
+    reliability --> r2[Safe retries]
+    reliability --> r3[Network fault tolerance]
+    reliability --> r4[Consistent state]
+
+    observability --> o1[Complete audit trail]
+    observability --> o2[Request tracing]
+    observability --> o3[Performance metrics]
+    observability --> o4[Health monitoring]
+
+    style root fill:#f96,stroke:#333,stroke-width:3px
 ```
 
 ---

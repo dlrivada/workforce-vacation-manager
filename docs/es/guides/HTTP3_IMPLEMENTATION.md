@@ -28,24 +28,34 @@ graph LR
 ### Beneficios
 
 ```mermaid
-mindmap
-  root((Beneficios HTTP/3))
-    Rendimiento
-      Conexión 0-RTT
-      Handshake más rápido
-      ~30% reducción latencia
-    Confiabilidad
-      Sin bloqueo head-of-line
-      Streams independientes
-      Mejor manejo pérdida paquetes
-    Movilidad
-      Migración de conexión
-      Resiliencia cambios red
-      Mejor experiencia móvil
-    Moderno
-      QUIC basado en UDP
-      Encriptación integrada
-      A prueba de futuro
+graph TB
+    root[Beneficios HTTP/3]
+
+    root --> rendimiento[Rendimiento]
+    rendimiento --> rendimiento1[Conexión 0-RTT]
+    rendimiento --> rendimiento2[Handshake más rápido]
+    rendimiento --> rendimiento3[~30% reducción latencia]
+
+    root --> confiabilidad[Confiabilidad]
+    confiabilidad --> confiabilidad1[Sin bloqueo head-of-line]
+    confiabilidad --> confiabilidad2[Streams independientes]
+    confiabilidad --> confiabilidad3[Mejor manejo pérdida paquetes]
+
+    root --> movilidad[Movilidad]
+    movilidad --> movilidad1[Migración de conexión]
+    movilidad --> movilidad2[Resiliencia cambios red]
+    movilidad --> movilidad3[Mejor experiencia móvil]
+
+    root --> moderno[Moderno]
+    moderno --> moderno1[QUIC basado en UDP]
+    moderno --> moderno2[Encriptación integrada]
+    moderno --> moderno3[A prueba de futuro]
+
+    style root fill:#f96,stroke:#333,stroke-width:3px
+    style rendimiento fill:#9f9,stroke:#333,stroke-width:2px
+    style confiabilidad fill:#9cf,stroke:#333,stroke-width:2px
+    style movilidad fill:#ff9,stroke:#333,stroke-width:2px
+    style moderno fill:#f9f,stroke:#333,stroke-width:2px
 ```
 
 **Ventajas Clave:**
