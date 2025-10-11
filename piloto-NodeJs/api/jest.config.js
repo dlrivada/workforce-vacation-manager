@@ -15,7 +15,17 @@ export default {
     ],
   },
   testMatch: ['**/tests/**/*.test.ts', '**/__tests__/**/*.ts'],
-  collectCoverageFrom: ['src/**/*.ts', '!src/**/*.d.ts', '!src/index.ts'],
+  collectCoverageFrom: [
+    'src/**/*.ts',
+    '!src/**/*.d.ts',
+    '!src/index.ts',
+    // Excluir bootstrap/infra y controladores del cálculo para enfocarnos en core
+    '!src/app.ts',
+    '!src/routes/**',
+    '!src/controllers/**',
+    '!src/middleware/**',
+    '!src/utils/bootstrap.util.ts',
+  ],
   coverageDirectory: 'coverage',
   coverageReporters: ['text', 'lcov', 'html'],
 };

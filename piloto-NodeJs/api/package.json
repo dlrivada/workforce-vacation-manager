@@ -11,6 +11,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "cross-env NODE_ENV=test jest --detectOpenHandles --forceExit",
+    "test:unit": "cross-env NODE_ENV=test jest --detectOpenHandles --forceExit --testPathIgnorePatterns=tests/integration",
+    "test:integration": "cross-env NODE_ENV=test jest --detectOpenHandles --forceExit --testPathPattern=tests/integration",
     "test:watch": "cross-env NODE_ENV=test jest --watch",
     "test:coverage": "cross-env NODE_ENV=test jest --coverage",
     "typeorm:migration:run": "node ./node_modules/typeorm/cli.js -d dist/src/data-source.js migration:run",
