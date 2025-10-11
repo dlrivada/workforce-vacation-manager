@@ -43,6 +43,7 @@ function Invoke-Bootstrap {
         Write-Host "   ♻️  Cupos renovados" -ForegroundColor Green
     } catch {
         # Silencioso - los errores de bootstrap son normales bajo carga extrema
+        Write-Debug "Bootstrap error: $_"
     }
 }
 
@@ -99,6 +100,7 @@ for ($i = 1; $i -le $WORKERS_PER_PILOT; $i++) {
                 $count++
             } catch {
                 # Silencioso - los errores de bootstrap son normales bajo carga extrema
+                Write-Debug "Request error: $_"
             }
 
             # Sin delay - máxima velocidad
@@ -135,6 +137,7 @@ for ($i = 1; $i -le $WORKERS_PER_PILOT; $i++) {
                 $count++
             } catch {
                 # Silencioso - errores esperados bajo carga extrema
+                Write-Debug "Request error: $_"
             }
 
             # Sin delay - máxima velocidad

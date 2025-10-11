@@ -77,13 +77,13 @@ $quickTest | Out-File -FilePath $testFile
 # Métricas pre-test
 Write-Host "📊 Métricas iniciales:" -ForegroundColor Green
 try {
-    $preCpu = (Get-WmiObject -Class Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
-    $memInfo = Get-WmiObject -Class Win32_OperatingSystem
+    $preCpu = (Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
+    $memInfo = Get-CimInstance -ClassName Win32_OperatingSystem
     $memTotal = [math]::Round($memInfo.TotalVisibleMemorySize / 1KB, 0)
     $memFree = [math]::Round($memInfo.FreePhysicalMemory / 1KB, 0)
     $preMemUsed = $memTotal - $memFree
     $preMemPercent = [math]::Round(($preMemUsed / $memTotal * 100), 1)
-    
+
     Write-Host "  CPU: $([math]::Round($preCpu, 1))%" -ForegroundColor Gray
     Write-Host "  RAM: $preMemPercent% ($preMemUsed MB)" -ForegroundColor Gray
 } catch {
@@ -104,8 +104,8 @@ $duration = ($endTime - $startTime).TotalSeconds
 
 # Métricas post-test
 try {
-    $postCpu = (Get-WmiObject -Class Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
-    $memInfo = Get-WmiObject -Class Win32_OperatingSystem
+    $postCpu = (Get-CimInstance -ClassName Win32_Processor | Measure-Object -Property LoadPercentage -Average).Average
+    $memInfo = Get-CimInstance -ClassName Win32_OperatingSystem
     $memFree = [math]::Round($memInfo.FreePhysicalMemory / 1KB, 0)
     $postMemUsed = $memTotal - $memFree
 } catch {

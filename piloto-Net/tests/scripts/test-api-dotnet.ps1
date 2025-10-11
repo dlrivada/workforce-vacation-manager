@@ -12,9 +12,9 @@ $DAY3   = "2025-11-10"   # test overbooking
 $WEEK   = @("2025-11-03", "2025-11-04", "2025-11-05", "2025-11-06", "2025-11-07")  # semana completa
 
 # --- helpers ---
-$global:RESULTS = @()
+$script:RESULTS = @()
 function Add-Result($name, $ok, $detail="") {
-  $global:RESULTS += [PSCustomObject]@{ Test=$name; OK=[bool]$ok; Detail=$detail }
+  $script:RESULTS += [PSCustomObject]@{ Test=$name; OK=[bool]$ok; Detail=$detail }
   if ($ok) { Write-Host "[PASS] $name" -ForegroundColor Green } else { Write-Host "[FAIL] $name" -ForegroundColor Red }
   if ($detail) { Write-Host "      $detail" -ForegroundColor DarkGray }
 }
@@ -103,10 +103,10 @@ Add-Result "input validation (invalid IDs)" ($r6.StatusCode -eq 400 -and $r6.Bod
 # --- Resumen ---
 Write-Host ""
 Write-Host "============ RESUMEN ============" -ForegroundColor Yellow
-$passed = ($global:RESULTS | Where-Object { $_.OK }).Count
-$total = $global:RESULTS.Count
+$passed = ($script:RESULTS | Where-Object { $_.OK }).Count
+$total = $script:RESULTS.Count
 
-foreach ($result in $global:RESULTS) {
+foreach ($result in $script:RESULTS) {
     $status = if ($result.OK) { "OK" } else { "FAIL" }
     $color = if ($result.OK) { "Green" } else { "Red" }
     Write-Host ("{0,-50} {1}" -f $result.Test, $status) -ForegroundColor $color

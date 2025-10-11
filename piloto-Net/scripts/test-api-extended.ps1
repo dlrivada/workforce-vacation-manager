@@ -27,9 +27,9 @@ function Invoke-PostgreSQL([string]$sql) {
 }
 
 # ========== Utilidades ==========
-$global:RESULTS = @()
+$script:RESULTS = @()
 function Add-Result($name, $ok, $detail="") {
-  $global:RESULTS += [PSCustomObject]@{ Test=$name; OK=[bool]$ok; Detail=$detail }
+  $script:RESULTS += [PSCustomObject]@{ Test=$name; OK=[bool]$ok; Detail=$detail }
   if ($ok) { Write-Host "[PASS] $name" -ForegroundColor Green } else { Write-Host "[FAIL] $name" -ForegroundColor Red }
   if ($detail) { Write-Host "      $detail" -ForegroundColor DarkGray }
 }
@@ -179,15 +179,15 @@ Add-Result "DB [$from..$to]: no duplicate (day,slot_no) in ALLOCATED" ([string]:
 
 # ========== 4) Resumen ==========
 Write-Host "`n============ RESUMEN ============" -ForegroundColor Yellow
-foreach ($r in $global:RESULTS) {
+foreach ($r in $script:RESULTS) {
   $statusText = if ($r.OK) { "OK" } else { "FAIL" }
   $color = if ($r.OK) { "Green" } else { "Red" }
   $testName = $r.Test -replace '\s+', ' '  # Normalize spaces
   Write-Host ("{0,-65} {1}" -f $testName, $statusText) -ForegroundColor $color
   if ($r.Detail) { Write-Host ("{0,67}" -f $r.Detail) -ForegroundColor DarkGray }
 }
-$passed = ($global:RESULTS | Where-Object {$_.OK}).Count
-$total  = $global:RESULTS.Count
+$passed = ($script:RESULTS | Where-Object {$_.OK}).Count
+$total  = $script:RESULTS.Count
 Write-Host ("----------------------------------`nPassed {0}/{1}" -f $passed,$total) -ForegroundColor Yellow
 if ($passed -eq $total) {
   Write-Host "✅ OK: límite de 3 reservas por día y manejo correcto de conflictos." -ForegroundColor Green

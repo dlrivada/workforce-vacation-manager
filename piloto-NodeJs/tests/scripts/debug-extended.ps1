@@ -6,9 +6,9 @@ $BASE        = "http://localhost:3000"
 $PERIOD      = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 $DEPT        = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
 
-$global:RESULTS = @()
+$script:RESULTS = @()
 function Add-Result($name, $ok, $detail="") {
-  $global:RESULTS += [PSCustomObject]@{ Test=$name; OK=[bool]$ok; Detail=$detail }
+  $script:RESULTS += [PSCustomObject]@{ Test=$name; OK=[bool]$ok; Detail=$detail }
   if ($ok) { Write-Host "[PASS] $name" -ForegroundColor Green } else { Write-Host "[FAIL] $name" -ForegroundColor Red }
   if ($detail) { Write-Host "      $detail" -ForegroundColor DarkGray }
 }
@@ -35,13 +35,13 @@ $r1 = Invoke-Post "$BASE/requests/day" @{ periodIdHex=$PERIOD; deptIdHex=$DEPT; 
 Add-Result "day request success ($DAY EMP1)" ($r1.StatusCode -eq 200 -and $r1.Body.status -eq "SUCCESS") ("HTTP " + $r1.StatusCode)
 
 Write-Host "`n=== DEBUG RESULTS ===" -ForegroundColor Magenta
-$global:RESULTS | ForEach-Object { 
+$script:RESULTS | ForEach-Object {
     Write-Host "Test: [$($_.Test)] OK: [$($_.OK)] Detail: [$($_.Detail)]" -ForegroundColor Cyan
 }
 
 # Test del resumen
 Write-Host "`n=== RESUMEN DEBUG ===" -ForegroundColor Yellow
-foreach ($r in $global:RESULTS) {
+foreach ($r in $script:RESULTS) {
   $statusText = if ($r.OK) { "OK" } else { "FAIL" }
   $color = if ($r.OK) { "Green" } else { "Red" }
   $testName = $r.Test

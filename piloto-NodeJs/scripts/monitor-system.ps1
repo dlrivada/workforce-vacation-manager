@@ -42,6 +42,7 @@ try {
             }
         } catch {
             # Ignorar errores de Docker stats
+            Write-Debug "Docker stats error: $_"
         }
         
         # Base de datos - conexiones activas
@@ -53,6 +54,7 @@ try {
             }
         } catch {
             # Ignorar errores de DB
+            Write-Debug "Database query error: $_"
         }
         
         # Crear sample
