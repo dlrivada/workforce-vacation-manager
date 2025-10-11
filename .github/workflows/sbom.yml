@@ -32,7 +32,7 @@ jobs:
 
       - name: Generate SBOM (Node - API)
         working-directory: ./piloto-NodeJs/api
-        run: cyclonedx-npm --json --output-file ../sbom-node.json
+        run: cyclonedx-npm --output-format json --output-file ../sbom-node.json
 
       - name: Install Node.js frontend dependencies
         working-directory: ./piloto-NodeJs/front
@@ -46,7 +46,7 @@ jobs:
 
       - name: Generate SBOM (Node - Frontend)
         working-directory: ./piloto-NodeJs/front
-        run: cyclonedx-npm --json --output-file ../sbom-node-front.json || echo "Frontend SBOM optional"
+        run: cyclonedx-npm --output-format json --output-file ../sbom-node-front.json || echo "Frontend SBOM optional"
 
       - name: Install .NET React frontend dependencies
         working-directory: ./piloto-Net/front
@@ -60,7 +60,7 @@ jobs:
 
       - name: Generate SBOM (.NET React Frontend)
         working-directory: ./piloto-Net/front
-        run: cyclonedx-npm --json --output-file ../sbom-dotnet-front.json || echo ".NET frontend SBOM optional"
+        run: cyclonedx-npm --output-format json --output-file ../sbom-dotnet-front.json || echo ".NET frontend SBOM optional"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
