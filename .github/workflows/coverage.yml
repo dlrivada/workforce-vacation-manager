@@ -90,7 +90,7 @@ jobs:
         with:
           label: Node Coverage
           status: ${{ steps.node_cov.outputs.pct == 'na' && 'N/A' || format('{0}%', steps.node_cov.outputs.pct) }}
-          color: ${{ steps.node_cov.outputs.pct == 'na' && 'lightgrey' || (fromJSON(steps.node_cov.outputs.pct) >= 80 && 'brightgreen' || (fromJSON(steps.node_cov.outputs.pct) >= 60 && 'yellow' || 'orange')) }}
+          color: ${{ steps.node_cov.outputs.pct == 'na' && 'lightgrey' || (fromJSON(steps.node_cov.outputs.pct) >= 80 && 'green' || (fromJSON(steps.node_cov.outputs.pct) >= 60 && 'yellow' || 'orange')) }}
           path: badges/node-coverage.svg
 
       # .NET coverage (best effort)
@@ -129,28 +129,28 @@ jobs:
           dotnet tool install --global dotnet-reportgenerator-globaltool
           echo "$HOME/.dotnet/tools" >> $GITHUB_PATH
 
-      - name: Generate .NET coverage badge (if coverage exists)
-        id: dotnet_badge
+      - name: Compute .NET coverage percent
+        id: dotnet_cov
         run: |
-          set -e
           shopt -s globstar nullglob
           files=(piloto-Net/**/TestResults/*/coverage.cobertura.xml)
           if [ ${#files[@]} -gt 0 ]; then
-            IFS=';'; reports_arg="${files[*]}"; IFS=' \t\n'
-            # Include all VacationApi code except Configuration, DatabaseInitializer, DTOs and Entities
-            reportgenerator -reports:"$reports_arg" -targetdir:coveragereport -reporttypes:Badges -assemblyfilters:+Api "-classfilters:+VacationApi.*;-VacationApi.Configuration.*;-VacationApi.Data.DatabaseInitializer;-VacationApi.Models.DTOs;-VacationApi.Models.Entities"
-            cp coveragereport/badge_linecoverage.svg badges/dotnet-coverage.svg
+            # Extract line-rate from coverage XML (first file if multiple)
+            coverage_file="${files[0]}"
+            line_rate=$(grep -oP 'line-rate="\K[0-9.]+' "$coverage_file" | head -1)
+            # Convert to percentage (multiply by 100)
+            pct=$(awk "BEGIN {printf \"%.2f\", $line_rate * 100}")
+            printf "pct=%s\n" "$pct" >> $GITHUB_OUTPUT
           else
-            echo "No coverage file found, will generate N/A badge"
+            printf "pct=na\n" >> $GITHUB_OUTPUT
           fi
 
-      - name: Generate .NET N/A badge (fallback)
-        if: ${{ hashFiles('badges/dotnet-coverage.svg') == '' }}
+      - name: Generate .NET coverage badge
         uses: emibcn/badge-action@v2
         with:
           label: .NET Coverage
-          status: N/A
-          color: lightgrey
+          status: ${{ steps.dotnet_cov.outputs.pct == 'na' && 'N/A' || format('{0}%', steps.dotnet_cov.outputs.pct) }}
+          color: ${{ steps.dotnet_cov.outputs.pct == 'na' && 'lightgrey' || (fromJSON(steps.dotnet_cov.outputs.pct) >= 80 && 'green' || (fromJSON(steps.dotnet_cov.outputs.pct) >= 60 && 'yellow' || 'orange')) }}
           path: badges/dotnet-coverage.svg
 
       - name: Commit badges
