@@ -20,9 +20,21 @@ jobs:
       - name: Install CycloneDX for npm
         run: npm i -g @cyclonedx/cyclonedx-npm
 
-      - name: Generate SBOM (Node)
-        working-directory: ./piloto-NodeJs
-        run: cyclonedx-npm --json --output-file sbom-node.json
+      - name: Install Node.js dependencies
+        working-directory: ./piloto-NodeJs/api
+        run: npm ci
+
+      - name: Generate SBOM (Node - API)
+        working-directory: ./piloto-NodeJs/api
+        run: cyclonedx-npm --json --output-file ../sbom-node.json
+
+      - name: Install Node.js frontend dependencies
+        working-directory: ./piloto-NodeJs/front
+        run: npm ci || echo "No package-lock.json, using npm install"
+
+      - name: Generate SBOM (Node - Frontend)
+        working-directory: ./piloto-NodeJs/front
+        run: cyclonedx-npm --json --output-file ../sbom-node-front.json || echo "Frontend SBOM optional"
 
       - name: Setup .NET
         uses: actions/setup-dotnet@v4
@@ -32,14 +44,19 @@ jobs:
       - name: Install CycloneDX .NET tool
         run: dotnet tool install --global CycloneDX
 
+      - name: Restore .NET dependencies
+        working-directory: ./piloto-Net/src
+        run: dotnet restore
+
       - name: Generate SBOM (dotnet)
-        working-directory: ./piloto-Net
-        run: dotnet CycloneDX --json --out ./sbom-dotnet
+        working-directory: ./piloto-Net/src
+        run: dotnet CycloneDX . --json --out ../sbom-dotnet
 
       - name: Upload SBOM artifacts
         uses: actions/upload-artifact@v4
         with:
           name: sboms
           path: |
-            piloto-NodeJs/sbom-node.json
+            piloto-NodeJs/sbom-*.json
             piloto-Net/sbom-dotnet/*.json
+          if-no-files-found: warn

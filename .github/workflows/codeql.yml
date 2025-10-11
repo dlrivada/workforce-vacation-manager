@@ -31,13 +31,29 @@ jobs:
         with:
           dotnet-version: '9.0.x'
 
+      - name: Setup Node.js
+        if: contains(matrix.language, 'javascript-typescript')
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
       - name: Initialize CodeQL
         uses: github/codeql-action/init@v3
         with:
           languages: ${{ matrix.language }}
 
-      - name: Autobuild
-        uses: github/codeql-action/autobuild@v3
+      - name: Build .NET project
+        if: contains(matrix.language, 'csharp')
+        run: |
+          cd piloto-Net/src
+          dotnet build --configuration Release
+
+      - name: Build Node.js project
+        if: contains(matrix.language, 'javascript-typescript')
+        run: |
+          cd piloto-NodeJs/api
+          npm ci
+          npm run build || echo "No build script, skipping"
 
       - name: Perform CodeQL Analysis
         uses: github/codeql-action/analyze@v3

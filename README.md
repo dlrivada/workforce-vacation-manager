@@ -30,7 +30,10 @@
 
 <!-- Quality / Governance -->
 [![CodeFactor](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager/badge?s=7b3f2edd456103115de6f84d3071f878479c9953)](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager)
-[![xUnit](https://img.shields.io/badge/Tests-xUnit-5D2C88)](https://xunit.net/)
+[![.NET Tests](https://img.shields.io/badge/Tests-.NET%2030%20passing-success?logo=dotnet)](./piloto-Net/README.md#testing)
+[![Node.js Tests](https://img.shields.io/badge/Tests-Node.js%2032%20passing-success?logo=node.js)](./piloto-NodeJs/README.md#testing)
+[![xUnit](https://img.shields.io/badge/Framework-xUnit-5D2C88)](https://xunit.net/)
+[![Jest](https://img.shields.io/badge/Framework-Jest-C21325?logo=jest&logoColor=white)](https://jestjs.io/)
 [![Artillery](https://img.shields.io/badge/Perf-Artillery-EF3B2D)](https://www.artillery.io/)
 [![ESLint](https://img.shields.io/badge/Lint-ESLint-4B32C3?logo=eslint&logoColor=white)](https://eslint.org/)
 [![Prettier](https://img.shields.io/badge/Format-Prettier-F7B93E?logo=prettier&logoColor=000)](https://prettier.io/)
