@@ -87,31 +87,6 @@ async function allocateWeekLegacy(employeeId: string, startDay: string) {
 }
 ```
 
-**Problem Scenario:**
-
-```typescript
-// Pilot-0 (ANTI-PATTERN): non-atomic check-then-write in Mongo
-// 1) Read snapshot (can be a false positive under concurrency)
-// 2) Write 7 days one by one (no transaction, no rollback)
-async function allocateWeekLegacy(employeeId: string, startDay: string) {
-  const days = range7(startDay);
-  const caps = await db.caps.find({ day: { $in: days } }).toArray();
-  const counts = await aggregateCounts(days);
-  if (someDayFull(caps, counts)) {
-    throw new Conflict('capacity snapshot not available for all 7 days');
-  }
-  const claimed: string[] = [];
-  for (const day of days) {
-    await db.employees.updateOne(
-      { employeeId },
-      { $push: { vacations: { day, period: '2026', dept: 'engineering' } } },
-      { upsert: true }
-    );
-    claimed.push(day);
-  }
-  return { status: 'SUCCESS_WEEK_LEGACY_CHECK_THEN_WRITE', claimed };
-}
-```
 
 **Business Impact:**
 
@@ -140,7 +115,7 @@ We will use a **two-phase commit pattern with HELD → ALLOCATED state transitio
 
 ### Implementation
 
-**Phase 1: Reserve (HELD)**
+#### Phase 1: Reserve (HELD)
 
 ```typescript
 // Lock all 7 slots atomically, mark as HELD
@@ -173,7 +148,7 @@ for (const day of days) {
 }
 ```
 
-**Phase 2: Commit (ALLOCATED)**
+#### Phase 2: Commit (ALLOCATED)
 
 ```typescript
 // All 7 slots successfully held, now commit
