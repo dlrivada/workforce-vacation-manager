@@ -24,18 +24,21 @@ COMMIT;
 ```
 
 **Problema:** Cuando 100 empleados solicitaron el último espacio simultáneamente:
+
 - Las 100 consultas SELECT devolvieron el mismo espacio (id=42)
 - Las 100 consultas UPDATE se ejecutaron
 - La última escritura gana - 99 empleados perdieron silenciosamente sus asignaciones
 - La base de datos mostraba solo 1 asignación, pero 100 empleados recibieron respuestas de éxito
 
 **Impacto en el Negocio:**
+
 - Pérdida silenciosa de datos
 - Quejas y disputas de empleados
 - RH incapaz de determinar quién realmente obtuvo el espacio
 - Sin pista de auditoría de lo que salió mal
 
 **Fuerzas en Juego:**
+
 - **Alta concurrencia:** 1000+ empleados solicitan simultáneamente durante la ventana de apertura
 - **Integridad de datos:** DEBE prevenir asignaciones duplicadas
 - **Rendimiento:** Debe manejar 200+ req/s con latencia aceptable
@@ -50,6 +53,7 @@ Usaremos **bloqueo pesimista con `FOR UPDATE SKIP LOCKED`** para todas las opera
 ### Implementación
 
 **Node.js (TypeORM + MySQL):**
+
 ```typescript
 const slot = await queryRunner.manager
   .createQueryBuilder(DaySlot, 'slot')
@@ -70,6 +74,7 @@ await queryRunner.manager.save(slot);
 ```
 
 **.NET (Dapper + PostgreSQL):**
+
 ```csharp
 var slotId = await connection.QueryFirstOrDefaultAsync<int?>(
     @"SELECT id FROM day_slots
@@ -157,6 +162,7 @@ sequenceDiagram
 ### Alternativa 1: Bloqueo Optimista (Números de Versión)
 
 **Enfoque:**
+
 ```sql
 UPDATE day_slots
 SET status = 'ALLOCATED', employee_id = 'EMP001', version = version + 1
@@ -165,11 +171,13 @@ WHERE id = 42 AND version = 5;
 ```
 
 **Pros:**
+
 - Menor contención de bloqueo
 - Mejor para escenarios de bajo conflicto
 - Funciona con cualquier base de datos
 
 **Contras:**
+
 - Requiere lógica de reintento en aplicación
 - Bajo alta contención, muchos reintentos = bajo rendimiento
 - Manejo de errores complejo (¿cuándo rendirse?)
@@ -182,6 +190,7 @@ WHERE id = 42 AND version = 5;
 ### Alternativa 2: Nivel de Aislamiento de Transacción Serializable
 
 **Enfoque:**
+
 ```sql
 SET TRANSACTION ISOLATION LEVEL SERIALIZABLE;
 BEGIN;
@@ -191,10 +200,12 @@ COMMIT;
 ```
 
 **Pros:**
+
 - Garantiza ejecución serializable
 - Sin bloqueo explícito en consultas
 
 **Contras:**
+
 - Nivel de aislamiento más alto = más restrictivo
 - Impacto de rendimiento significativo
 - Se necesitan más abortos/reintentos de transacción
@@ -207,6 +218,7 @@ COMMIT;
 ### Alternativa 3: Semáforo a Nivel de Aplicación
 
 **Enfoque:**
+
 ```typescript
 const semaphore = new Semaphore(1); // Uno a la vez
 await semaphore.acquire();
@@ -218,10 +230,12 @@ try {
 ```
 
 **Pros:**
+
 - Funciona con cualquier base de datos
 - Controlado por aplicación
 
 **Contras:**
+
 - Solo funciona para instancia única de aplicación (no escalable)
 - No funciona con múltiples instancias de API
 - Bloqueos perdidos si la aplicación falla
@@ -234,6 +248,7 @@ try {
 ### Alternativa 4: Bloqueo Distribuido (Redis)
 
 **Enfoque:**
+
 ```typescript
 const lock = await redis.lock('slot-allocation', 1000);
 try {
@@ -244,10 +259,12 @@ try {
 ```
 
 **Pros:**
+
 - Funciona a través de múltiples instancias de aplicación
 - Control fino
 
 **Contras:**
+
 - Dependencia de infraestructura adicional (Redis)
 - Modos de fallo más complejos (servicio de bloqueo caído)
 - Más lento que bloqueo a nivel de base de datos
@@ -293,6 +310,7 @@ try {
 ### Prueba: 100 Solicitudes Concurrentes para el Último Espacio
 
 **Configuración:**
+
 ```bash
 seq 1 100 | xargs -P 100 -I {} curl -X POST http://localhost:3000/requests/day \
   -H "Idempotency-Key: test-{}" \
@@ -300,6 +318,7 @@ seq 1 100 | xargs -P 100 -I {} curl -X POST http://localhost:3000/requests/day \
 ```
 
 **Resultados:**
+
 - ✅ HTTP 200: 1 solicitud (exactamente un ganador)
 - ✅ HTTP 409: 99 solicitudes (fallos claros)
 - ✅ HTTP 500: 0 solicitudes (sin errores)
@@ -307,6 +326,7 @@ seq 1 100 | xargs -P 100 -I {} curl -X POST http://localhost:3000/requests/day \
 - ✅ Pista de auditoría: 100 eventos (1 ÉXITO, 99 CONFLICTO)
 
 **Piloto-0 (para comparación):**
+
 - ❌ HTTP 200: 100 solicitudes (todos pensaron que tuvieron éxito)
 - ❌ Base de datos: 1 asignación (99 perdidos)
 - ❌ Pista de auditoría: Ninguna
