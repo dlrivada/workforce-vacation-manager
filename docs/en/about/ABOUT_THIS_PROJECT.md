@@ -1,4 +1,3 @@
-```markdown
 # About This Project
 
 ## Purpose and Context
@@ -72,7 +71,7 @@ This project leverages AI assistance (Claude Code) intentionally and transparent
 
 ## Clean-room and provenance
 
-To learn about the independent development protocol, public sources used, and originality evidence, see `docs/es/PROCEDENCIA.md`.
+To learn about the independent development protocol, public sources used, and originality evidence, see [PROCEDENCIA](../../es/provenance/PROCEDENCIA.md).
 - 🐛 **Extensive debugging and refinement was required** - AI helps but isn't perfect; professional experience was essential for quality
 - ✅ **I could have written all this code manually** - But using AI ensured zero contamination from previous work
 
@@ -138,11 +137,10 @@ The vacation allocation problem may be fictional, but the architectural patterns
 
 ## Contact & Professional Profile
 
-- **GitHub**: [Your GitHub Profile]
-- **LinkedIn**: [Your LinkedIn Profile]
-- **Email**: [Your Professional Email]
+- **GitHub**: [\[GitHub\]](https://github.com/dlrivada)
+- **LinkedIn**: [\[LinkedIn\]](https://www.linkedin.com/in/dlrivada/)
+- **Email**: <dlrivada@hotmail.com>
 
 ---
 
 *This project showcases real-world software architecture and tech leadership skills in a safe, legal, and transparent manner. All code is original, all decisions are documented, and all lessons are transferable to production environments.*
-```
