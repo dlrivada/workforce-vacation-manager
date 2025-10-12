@@ -43,9 +43,9 @@ timeline
 | **ORM/Acceso a datos** | Mongoose | TypeORM | Dapper (micro-ORM) |
 | **Caché** | Ninguno | Ninguno | Redis 7 |
 | **Protocolo HTTP** | HTTP/1.1 | HTTP/1.1, HTTP/2 | HTTP/1.1, HTTP/2, HTTP/3 (QUIC) |
-| **Frontend** | Ninguno (solo API) | React 18 + Vite | Blazor WebAssembly + React (alternativo) |
-| **Puerto API** | 3001 | 3000 | 5000 (HTTPS) |
-| **Puerto Frontend** | N/A | 5173 | 5174 (Blazor) |
+| **Frontend** | Pug Templates (SSR) | React 18 + Vite | Blazor WebAssembly (preferido) + React (alternativo) |
+| **Puerto API** | 3001 (HTTP) | 3000 (HTTP) | 5000 (HTTPS) |
+| **Puerto Frontend** | 3001 (mismo puerto) | 5173 | 5174 (Blazor), 5175 (React) |
 | **Puerto Base de datos** | 27017 | 3306 | 5432 |
 | **Tests Unitarios** | Mocha + Chai | Jest | xUnit |
 | **Tests de Carga** | Artillery | Artillery | Artillery |
@@ -58,22 +58,25 @@ timeline
 ```mermaid
 graph TB
     subgraph "piloto-0 Stack Legacy"
-        A[API Express.js] --> B[Mongoose ODM]
-        B --> C[(MongoDB 5.0)]
-        A --> D[Sin Frontend]
+        A[Frontend Pug SSR] --> B[API Express.js]
+        B --> C[Mongoose ODM]
+        C --> D[(MongoDB 5.0)]
     end
 
-    style A fill:#f99,stroke:#333,stroke-width:2px
-    style C fill:#9cf,stroke:#333,stroke-width:2px
+    style B fill:#f99,stroke:#333,stroke-width:2px
+    style D fill:#9cf,stroke:#333,stroke-width:2px
 ```
 
 **Tecnologías:**
 - **Node.js + Express.js**: Arquitectura de event loop de un solo hilo
+- **Pug Templates**: Frontend SSR (Server-Side Rendering) con 3 pestañas (Worker, HR, Admin)
 - **MongoDB**: Base de datos NoSQL de documentos sin imposición de esquema
 - **Mongoose**: Object Document Mapper con validación de esquema
+- **Puerto 3001**: API y frontend en el mismo puerto (SSR)
 
 **Características:**
 - Implementación simple y minimalista
+- Frontend básico con Bootstrap 5
 - Sin asignación basada en slots (enfoque legacy)
 - Observabilidad limitada
 - **Problemas críticos**: Condiciones de carrera, sin idempotencia, operaciones no atómicas
@@ -112,7 +115,8 @@ graph TB
 ```mermaid
 graph TB
     subgraph "piloto-Net Stack de Alto Rendimiento"
-        A[Blazor WebAssembly] --> B[ASP.NET Core + C# 13]
+        A1[Blazor WebAssembly :5174] --> B[ASP.NET Core + C# 13]
+        A2[React Alternativo :5175] --> B
         B --> C[Dapper Micro-ORM]
         C --> D[(PostgreSQL 16)]
         B --> E[(Redis 7 Cache)]
@@ -131,7 +135,8 @@ graph TB
 - **Dapper**: Micro-ORM ligero con control de SQL crudo
 - **PostgreSQL 16**: Base de datos relacional avanzada con soporte robusto de bloqueos
 - **Redis**: Caché en memoria para claves de idempotencia
-- **Blazor WebAssembly**: Frontend basado en C# ejecutándose en navegador
+- **Blazor WebAssembly (preferido)**: Frontend basado en C# ejecutándose en navegador (puerto 5174)
+- **React (alternativo)**: Frontend JavaScript alternativo para comparación (puerto 5175)
 
 **Características:**
 - Código compilado con optimización JIT/AOT

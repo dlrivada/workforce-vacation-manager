@@ -43,9 +43,9 @@ timeline
 | **ORM/Data Access** | Mongoose | TypeORM | Dapper (micro-ORM) |
 | **Caching** | None | None | Redis 7 |
 | **HTTP Protocol** | HTTP/1.1 | HTTP/1.1, HTTP/2 | HTTP/1.1, HTTP/2, HTTP/3 (QUIC) |
-| **Frontend** | None (API only) | React 18 + Vite | Blazor WebAssembly + React (alternative) |
-| **API Port** | 3001 | 3000 | 5000 (HTTPS) |
-| **Frontend Port** | N/A | 5173 | 5174 (Blazor) |
+| **Frontend** | Pug Templates (SSR) | React 18 + Vite | Blazor WebAssembly (preferred) + React (alternative) |
+| **API Port** | 3001 (HTTP) | 3000 (HTTP) | 5000 (HTTPS) |
+| **Frontend Port** | 3001 (same port) | 5173 | 5174 (Blazor), 5175 (React) |
 | **Database Port** | 27017 | 3306 | 5432 |
 | **Unit Tests** | Mocha + Chai | Jest | xUnit |
 | **Load Tests** | Artillery | Artillery | Artillery |
@@ -58,22 +58,25 @@ timeline
 ```mermaid
 graph TB
     subgraph "piloto-0 Legacy Stack"
-        A[Express.js API] --> B[Mongoose ODM]
-        B --> C[(MongoDB 5.0)]
-        A --> D[No Frontend]
+        A[Pug Templates SSR] --> B[Express.js API]
+        B --> C[Mongoose ODM]
+        C --> D[(MongoDB 5.0)]
     end
 
-    style A fill:#f99,stroke:#333,stroke-width:2px
-    style C fill:#9cf,stroke:#333,stroke-width:2px
+    style B fill:#f99,stroke:#333,stroke-width:2px
+    style D fill:#9cf,stroke:#333,stroke-width:2px
 ```
 
 **Technologies:**
 - **Node.js + Express.js**: Single-threaded event loop architecture
+- **Pug Templates**: SSR (Server-Side Rendering) frontend with 3 tabs (Worker, HR, Admin)
 - **MongoDB**: NoSQL document database without schema enforcement
 - **Mongoose**: Object Document Mapper with schema validation
+- **Port 3001**: API and frontend on same port (SSR)
 
 **Characteristics:**
 - Simple, minimal implementation
+- Basic frontend with Bootstrap 5
 - No slot-based allocation (legacy approach)
 - Limited observability
 - **Critical Issues**: Race conditions, no idempotency, non-atomic operations
@@ -112,7 +115,8 @@ graph TB
 ```mermaid
 graph TB
     subgraph "piloto-Net High-Performance Stack"
-        A[Blazor WebAssembly] --> B[ASP.NET Core + C# 13]
+        A1[Blazor WebAssembly :5174] --> B[ASP.NET Core + C# 13]
+        A2[React Alternative :5175] --> B
         B --> C[Dapper Micro-ORM]
         C --> D[(PostgreSQL 16)]
         B --> E[(Redis 7 Cache)]
@@ -131,7 +135,8 @@ graph TB
 - **Dapper**: Lightweight micro-ORM with raw SQL control
 - **PostgreSQL 16**: Advanced relational database with robust locking support
 - **Redis**: In-memory cache for idempotency keys
-- **Blazor WebAssembly**: C#-based frontend running in browser
+- **Blazor WebAssembly (preferred)**: C#-based frontend running in browser (port 5174)
+- **React (alternative)**: JavaScript frontend alternative for comparison (port 5175)
 
 **Characteristics:**
 - Compiled code with JIT/AOT optimization
