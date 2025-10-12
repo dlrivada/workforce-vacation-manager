@@ -35,15 +35,15 @@ async function allocateWeek(employeeId: string, days: string[]) {
 
 ```mermaid
 flowchart TD
-  E[Empleado] -->|POST /requests/week| API[Servidor API]
-  API -->|Asignar Lun 23 Dic| DB[(Base de Datos)]
-  DB -->|Exito (slot 1)| API
-  API -->|Asignar Mar 24 Dic| DB
-  DB -->|Exito (slot 2)| API
-  API -->|Asignar Mie 25 Dic| DB
-  DB -->|Sin espacios| API
-  API -->|Mantener Lun/Mar asignados| DB
-  API -->|200 OK {allocated:[Lun,Mar]}| E
+  E[Empleado] -->|POST week| API[API]
+  API -->|asignar lunes| DB[(DB)]
+  DB -->|OK slot1| API
+  API -->|asignar martes| DB
+  DB -->|OK slot2| API
+  API -->|asignar miercoles| DB
+  DB -->|no slots| API
+  API -->|mantener dias asignados| DB
+  API -->|200 OK allocated| E
 ```
 
 **Impacto en el Negocio:**
@@ -217,23 +217,23 @@ public async Task<IActionResult> RequestWeek(
 
 ```mermaid
 flowchart TD
-  AVAILABLE[AVAILABLE] -->|Fase 1: Reservar| HELD[HELD]
-  HELD -->|Fase 2: Confirmar (exito)| ALLOCATED[ALLOCATED]
-  HELD -->|Rollback o Timeout (1 min)| AVAILABLE
+  AVAILABLE[AVAILABLE] -->|hold| HELD[HELD]
+  HELD -->|confirm success| ALLOCATED[ALLOCATED]
+  HELD -->|rollback or timeout 1min| AVAILABLE
 ```
 
 ### Mecanismo Clave
 
 ```mermaid
 flowchart TD
-  E[Empleado] -->|POST /requests/week| API[Servidor API]
-  API -->|BEGIN| DB[(Base de Datos)]
-  API -->|Por cada dia: SELECT ... SKIP LOCKED| DB
-  DB -->|Disponible -> slot N| API
-  API -->|UPDATE status = 'HELD'| DB
-  API -->|Si falta algun dia: ROLLBACK + 409| E
-  API -->|Si 5 HELD: UPDATE -> ALLOCATED| DB
-  API -->|COMMIT + 200 OK {slotIds:[1..5]}| E
+  E[Empleado] -->|POST week| API[API]
+  API -->|BEGIN| DB[(DB)]
+  API -->|for each day SELECT SKIP LOCKED| DB
+  DB -->|available| API
+  API -->|update to HELD| DB
+  API -->|if missing day ROLLBACK 409| E
+  API -->|if 5 held update to ALLOCATED| DB
+  API -->|COMMIT 200 OK| E
 ```
 
 ---
