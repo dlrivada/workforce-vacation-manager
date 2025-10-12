@@ -281,24 +281,146 @@ services:
 
 ---
 
-### Alternativa 5: NoSQL (MongoDB, DynamoDB)
+### Alternativa 5: MongoDB (Experiencia del Piloto-0)
 
 **Enfoque:**
-- Usar base de datos de documentos para flexibilidad
-- Diseño sin esquema
+- Usar MongoDB como se demostró en Piloto-0
+- Almacenamiento basado en documentos con colecciones para empleados, departamentos, espacios
 
 **Pros:**
-- Flexibilidad de esquema
-- Escalado horizontal
-- Amigable para desarrolladores
+- Flexibilidad de esquema (documentos dinámicos)
+- Escalado horizontal con sharding
+- Amigable para desarrolladores (documentos tipo JSON)
+- No se necesitan migraciones (sin esquema)
+- Bueno para prototipado rápido
 
 **Contras:**
-- Sin transacciones ACID entre documentos (MongoDB 4.0+ tiene transacciones multi-documento, pero limitadas)
-- Sin equivalente de `FOR UPDATE SKIP LOCKED`
-- Condiciones de carrera difíciles de prevenir
-- No adecuado para esta carga de trabajo (datos relacionales, consistencia fuerte requerida)
+- **Piloto-0 demostró problemas críticos:**
+  - Sin equivalente de `FOR UPDATE SKIP LOCKED` a nivel de fila
+  - Transacciones multi-documento (4.0+) tienen limitaciones:
+    - Requieren replica sets (complejidad añadida)
+    - Degradación del rendimiento bajo contención
+    - Mayor latencia que transacciones RDBMS
+    - Límites prácticos en tamaño y duración de transacción
+  - **Condiciones de carrera observadas en producción:**
+    - Patrón verificar-luego-escribir propenso a carreras (ver ADR-003)
+    - Aislamiento de snapshot insuficiente para alta contención
+    - Sin semánticas SKIP LOCKED = posible inanición de hilos
+  - **Sobreventa ocurrió** durante solicitudes concurrentes
+  - **Asignaciones parciales de semana** sin atomicidad
+  - Difícil implementar patrón de bloqueo pesimista
 
-**Por qué se rechazó:** La asignación de vacaciones requiere transacciones ACID y bloqueo pesimista. NoSQL no es adecuado.
+**Por qué se rechazó:**
+La implementación del Piloto-0 con MongoDB expuso problemas fundamentales para esta carga de trabajo:
+1. Falta de bloqueo atómico a nivel de fila causó condiciones de carrera
+2. Transacciones multi-documento insuficientes para asignación de espacios de alta concurrencia
+3. Anti-patrón verificar-luego-escribir llevó a sobreventa y asignaciones parciales
+4. Modelo de datos relacional (espacios, empleados, departamentos) encaja mejor con RDBMS
+
+**Referencia:** Ver [Análisis de Problemas del Piloto-0](../architecture/PILOT0_PROBLEMS.md) para modos de fallo detallados.
+
+---
+
+### Alternativa 6: SQLite
+
+**Enfoque:**
+- Usar SQLite para simplicidad de base de datos embebida
+- Base de datos de archivo único, sin proceso servidor
+
+**Pros:**
+- Configuración cero (sin configuración de servidor)
+- Base de datos de archivo único (fácil backup/restauración)
+- Soporte SQL completo con transacciones
+- Bueno para desarrollo/pruebas
+
+**Contras:**
+- **Sin `FOR UPDATE SKIP LOCKED`** (requisito crítico faltante)
+- Concurrencia limitada (bloqueo a nivel de base de datos)
+- No adecuado para cargas de trabajo de alta escritura (>100 escritores concurrentes)
+- Sin acceso de red (requiere proxying a nivel de aplicación)
+- Sin replicación o alta disponibilidad
+- Rendimiento se degrada con múltiples escritores concurrentes
+
+**Por qué se rechazó:**
+- Falta característica crítica `FOR UPDATE SKIP LOCKED`
+- Diseñado para uso embebido, no cargas de trabajo de servidor multi-usuario concurrente
+- Requeriría bloqueo a nivel de aplicación (complejo, propenso a errores)
+
+---
+
+### Alternativa 7: Bases de Datos Específicas de Nube (Aurora Serverless, Cosmos DB, Cloud Spanner)
+
+**Enfoque:**
+- Usar servicios de base de datos administrados específicos de proveedor de nube
+- Aprovechar características optimizadas por proveedor
+
+**Opciones Evaluadas:**
+
+#### Amazon Aurora Serverless (Compatible con MySQL)
+**Pros:**
+- Cómputo de escalado automático (escala a cero)
+- Compatible con MySQL 8.0 (tiene `FOR UPDATE SKIP LOCKED`)
+- Servicio administrado (backups, parcheo automático)
+
+**Contras:**
+- Vendor lock-in (específico de AWS)
+- Latencia de arranque en frío (hasta 30s cuando escala desde cero)
+- Más caro que RDS MySQL estándar
+- Excesivo para piloto (serverless no necesario)
+
+#### Azure Cosmos DB
+**Pros:**
+- Distribución global integrada
+- Multi-modelo (documento, grafo, clave-valor)
+- Latencia baja garantizada (<10ms)
+
+**Contras:**
+- **Sin soporte `FOR UPDATE SKIP LOCKED`**
+- Limitaciones NoSQL (igual que MongoDB)
+- Costoso ($24/mes mínimo + uso)
+- Vendor lock-in (específico de Azure)
+- Solo concurrencia optimista (sin bloqueo pesimista)
+
+#### Google Cloud Spanner
+**Pros:**
+- Consistencia global + escalado horizontal
+- Interfaz SQL con transacciones ACID
+- Sharding y replicación automáticos
+
+**Contras:**
+- **Sin `FOR UPDATE SKIP LOCKED`** (usa `SELECT FOR UPDATE` sin SKIP LOCKED)
+- Extremadamente costoso ($90/nodo/mes mínimo)
+- Excesivo para carga de trabajo de región única
+- Vendor lock-in (específico de GCP)
+- Mayor latencia que bases de datos regionales
+
+**Por qué se rechazó para todos:**
+1. **Vendor lock-in:** Objetivo del piloto es evaluar soluciones portables de código abierto
+2. **Costo:** 3-10x más caro que alternativas de código abierto
+3. **Excesivo:** Serverless/distribución global no necesaria para esta carga de trabajo
+4. **Brechas de características:** Algunos carecen de `FOR UPDATE SKIP LOCKED` o bloqueo pesimista
+5. **Portabilidad:** No se puede migrar fácilmente entre proveedores de nube
+
+**Decisión:** Usar MySQL/PostgreSQL estándar en imágenes Docker agnósticas de nube. Se puede desplegar a servicio administrado de cualquier proveedor de nube (RDS, Cloud SQL, Azure Database) más tarde si es necesario, sin vendor lock-in.
+
+---
+
+### Alternativa 8: Otras Bases de Datos NoSQL (DynamoDB, Cassandra, Redis)
+
+**Enfoque:**
+- Usar almacenes clave-valor o columna ancha para rendimiento
+
+**Por qué se rechazó (todas):**
+- **DynamoDB:** Sin `FOR UPDATE SKIP LOCKED`, solo bloqueo optimista, vendor lock-in (AWS)
+- **Cassandra:** Eventualmente consistente (no adecuado para requisito de consistencia fuerte), sin transacciones ACID, sobrecarga operativa compleja
+- **Redis:** Solo en memoria (riesgo de pérdida de datos), sin consultas complejas, sin `FOR UPDATE SKIP LOCKED`, usado para caché no almacenamiento primario
+
+**Problema fundamental:** Todas las bases de datos NoSQL carecen de:
+1. Bloqueo pesimista a nivel de fila (`FOR UPDATE SKIP LOCKED`)
+2. Transacciones ACID con consistencia fuerte
+3. Modelo relacional (espacios pertenecen a empleados, departamentos)
+
+La asignación de vacaciones es fundamentalmente una **carga de trabajo relacional, fuertemente consistente y de alta contención** que requiere características RDBMS.
 
 ---
 
