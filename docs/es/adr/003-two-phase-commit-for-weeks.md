@@ -32,35 +32,22 @@ async function allocateWeek(employeeId: string, days: string[]) {
 ```
 
 **Escenario del Problema:**
+
 ```mermaid
-sequenceDiagram
-    participant E as Empleado
-    participant API as Servidor API
-    participant DB as Base de Datos
-
-    Note over E: Solicitar semana: 23-27 Dic (Lun-Vie)
-
-    E->>API: POST /requests/week
-    activate API
-
-    API->>DB: Asignar Lun 23 Dic
-    DB-->>API: ✅ Éxito (slot_1)
-
-    API->>DB: Asignar Mar 24 Dic
-    DB-->>API: ✅ Éxito (slot_2)
-
-    API->>DB: Asignar Mié 25 Dic
-    DB-->>API: ❌ No hay espacios disponibles
-
-    Note over API: ¿Y ahora qué? ¡Asignación parcial!
-    API->>DB: Mantener Lun y Mar asignados
-    API-->>E: 200 OK {allocated: [Lun, Mar]}
-    deactivate API
-
-    Note over E,DB: Empleado tiene 2/5 días<br/>Semana incompleta<br/>No puede tomar vacaciones
+flowchart TD
+  E[Empleado] -->|POST /requests/week| API[Servidor API]
+  API -->|Asignar Lun 23 Dic| DB[(Base de Datos)]
+  DB -->|Exito (slot 1)| API
+  API -->|Asignar Mar 24 Dic| DB
+  DB -->|Exito (slot 2)| API
+  API -->|Asignar Mie 25 Dic| DB
+  DB -->|Sin espacios| API
+  API -->|Mantener Lun/Mar asignados| DB
+  API -->|200 OK {allocated:[Lun,Mar]}| E
 ```
 
 **Impacto en el Negocio:**
+
 - El empleado no puede realmente tomar vacaciones (necesita semana completa)
 - Ocupa 2 espacios innecesariamente (bloqueando otros empleados)
 - No hay forma de "deshacer" asignación parcial
@@ -71,6 +58,7 @@ sequenceDiagram
 > "Una asignación de semana DEBE tener éxito completamente (los 5 días) o fallar completamente (0 días). No se permiten asignaciones parciales."
 
 **Fuerzas en Juego:**
+
 - **Atomicidad:** Requisito de todo o nada para asignaciones de 5 días
 - **Concurrencia:** Múltiples empleados solicitando la misma semana simultáneamente
 - **Consistencia de datos:** La base de datos siempre debe reflejar un estado válido
@@ -86,6 +74,7 @@ Usaremos un **patrón de confirmación de dos fases con transición de estado HE
 ### Implementación
 
 **Fase 1: Reservar (HELD)**
+
 ```typescript
 // Bloquear los 5 espacios atómicamente, marcar como HELD
 const queryRunner = this.connection.createQueryRunner();
@@ -118,6 +107,7 @@ for (const day of days) {
 ```
 
 **Fase 2: Confirmar (ALLOCATED)**
+
 ```typescript
 // Los 5 espacios retenidos con éxito, ahora confirmar
 for (const slot of heldSlots) {
@@ -131,6 +121,7 @@ return { slotIds: heldSlots.map(s => s.id) };
 ```
 
 **Esquema de Base de Datos:**
+
 ```sql
 CREATE TABLE day_slots (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -149,6 +140,7 @@ CREATE TABLE day_slots (
 ```
 
 **.NET Implementación:**
+
 ```csharp
 [HttpPost("requests/week")]
 public async Task<IActionResult> RequestWeek(
@@ -224,59 +216,24 @@ public async Task<IActionResult> RequestWeek(
 ### Máquina de Estados
 
 ```mermaid
-stateDiagram-v2
-    [*] --> AVAILABLE: Espacio creado
-    AVAILABLE --> HELD: Fase 1: Reservar
-    HELD --> ALLOCATED: Fase 2: Confirmar (éxito)
-    HELD --> AVAILABLE: Rollback (fallo)<br/>o Timeout (1 min)
-    ALLOCATED --> [*]: Empleado toma vacaciones
-
-    note right of HELD
-        Estado temporal
-        Auto-revierte después de 1 minuto
-        Previene otras asignaciones
-    end note
+flowchart TD
+  AVAILABLE[AVAILABLE] -->|Fase 1: Reservar| HELD[HELD]
+  HELD -->|Fase 2: Confirmar (exito)| ALLOCATED[ALLOCATED]
+  HELD -->|Rollback o Timeout (1 min)| AVAILABLE
 ```
 
 ### Mecanismo Clave
 
 ```mermaid
-sequenceDiagram
-    participant E as Empleado
-    participant API as Servidor API
-    participant DB as Base de Datos
-
-    Note over E: Solicitar semana: 23-27 Dic
-
-    E->>API: POST /requests/week
-    activate API
-
-    API->>DB: BEGIN TRANSACTION
-
-    loop Por cada día (Lun-Vie)
-        API->>DB: SELECT FOR UPDATE SKIP LOCKED
-        alt Espacio disponible
-            DB-->>API: slot_N
-            API->>DB: UPDATE status='HELD'
-        else Sin espacio
-            API->>DB: ROLLBACK
-            API-->>E: 409 Conflicto
-            deactivate API
-        end
-    end
-
-    Note over API,DB: Los 5 espacios HELD con éxito
-
-    loop Por cada espacio HELD
-        API->>DB: UPDATE status='ALLOCATED'
-    end
-
-    API->>DB: COMMIT
-    DB-->>API: Éxito
-    API-->>E: 200 OK {slotIds: [1,2,3,4,5]}
-    deactivate API
-
-    Note over E,DB: Asignación atómica:<br/>Los 5 días o nada
+flowchart TD
+  E[Empleado] -->|POST /requests/week| API[Servidor API]
+  API -->|BEGIN| DB[(Base de Datos)]
+  API -->|Por cada dia: SELECT ... SKIP LOCKED| DB
+  DB -->|Disponible -> slot N| API
+  API -->|UPDATE status = 'HELD'| DB
+  API -->|Si falta algun dia: ROLLBACK + 409| E
+  API -->|Si 5 HELD: UPDATE -> ALLOCATED| DB
+  API -->|COMMIT + 200 OK {slotIds:[1..5]}| E
 ```
 
 ---
@@ -316,6 +273,7 @@ sequenceDiagram
 ### Alternativa 1: Verificar-Luego-Asignar
 
 **Enfoque:**
+
 ```typescript
 // Verificar todos los días primero
 for (const day of days) {
@@ -332,10 +290,12 @@ for (const day of days) {
 ```
 
 **Pros:**
+
 - Lógica simple
 - No se necesita estado especial
 
 **Contras:**
+
 - **Condición de carrera:** Los espacios podrían quedar no disponibles entre verificación y asignación
 - No atómico: Otro empleado podría tomar espacio durante bucle de asignación
 - Falsos positivos: Verificación pasa, pero asignación falla
@@ -347,6 +307,7 @@ for (const day of days) {
 ### Alternativa 2: Bloqueo Pesimista Todo Por Adelantado
 
 **Enfoque:**
+
 ```sql
 SELECT * FROM day_slots
 WHERE day IN ('2025-12-23', '2025-12-24', ..., '2025-12-27')
@@ -355,10 +316,12 @@ FOR UPDATE;
 ```
 
 **Pros:**
+
 - Bloquea todas las filas inmediatamente
 - Previene modificaciones concurrentes
 
 **Contras:**
+
 - Bloquea MÁS filas de las necesarias (todos los espacios AVAILABLE para esos días, no solo 5)
 - Alta contención de bloqueo (bloquea otros empleados solicitando esos días)
 - No puede usar SKIP LOCKED (necesita 5 espacios específicos por empleado)
@@ -371,6 +334,7 @@ FOR UPDATE;
 ### Alternativa 3: Asignar Luego Revertir en Fallo
 
 **Enfoque:**
+
 ```typescript
 const allocated = [];
 for (const day of days) {
@@ -387,10 +351,12 @@ if (allocated.length < 5) {
 ```
 
 **Pros:**
+
 - Máquina de estados simple (AVAILABLE ↔ ALLOCATED)
 - Sin estado HELD temporal
 
 **Contras:**
+
 - Espacios asignados brevemente visibles para consultas de auditoría (engañoso)
 - Rollback podría fallar (error de red, caída de DB) → asignaciones huérfanas
 - Condición de carrera: Otra consulta podría ver asignación parcial antes del rollback
@@ -403,6 +369,7 @@ if (allocated.length < 5) {
 ### Alternativa 4: Patrón Saga con Transacciones Compensatorias
 
 **Enfoque:**
+
 ```typescript
 const saga = new Saga();
 saga.addStep({
@@ -419,10 +386,12 @@ await saga.execute();
 ```
 
 **Pros:**
+
 - Patrón de transacción distribuida estándar de la industria
 - Lógica de compensación flexible
 
 **Contras:**
+
 - Excesivo para operaciones de una sola base de datos
 - Transacciones compensatorias podrían fallar (requiere lógica de reintento)
 - Más complejo de lo necesario
@@ -437,6 +406,7 @@ await saga.execute();
 ### Limpieza Automática de Espacios HELD
 
 **MySQL (Planificador de Eventos):**
+
 ```sql
 CREATE EVENT cleanup_held_slots
 ON SCHEDULE EVERY 1 MINUTE
@@ -447,6 +417,7 @@ DO
 ```
 
 **PostgreSQL (pg_cron):**
+
 ```sql
 SELECT cron.schedule(
   'cleanup-held-slots',
@@ -458,6 +429,7 @@ SELECT cron.schedule(
 ```
 
 **Limpieza a Nivel de Aplicación (si planificador DB no disponible):**
+
 ```typescript
 // Ejecutar cada 30 segundos
 setInterval(async () => {
@@ -472,6 +444,7 @@ setInterval(async () => {
 ### Monitoreo de Espacios HELD
 
 **Métricas Prometheus:**
+
 ```typescript
 // Rastrear conteo de espacios HELD
 gauge_held_slots.set(
@@ -512,6 +485,7 @@ gauge_held_slots.set(
 ### Prueba: Asignación de Semana Exitosa
 
 **Configuración:**
+
 ```bash
 curl -X POST http://localhost:3000/requests/week \
   -H "Idempotency-Key: week-test-success" \
@@ -524,6 +498,7 @@ curl -X POST http://localhost:3000/requests/week \
 ```
 
 **Resultados:**
+
 - ✅ HTTP 200 OK
 - ✅ Respuesta: `{"slotIds": [1, 2, 3, 4, 5]}`
 - ✅ Base de datos: 5 espacios ALLOCATED para EMP001
@@ -533,6 +508,7 @@ curl -X POST http://localhost:3000/requests/week \
 ### Prueba: Asignación de Semana Fallida (Día 3 No Disponible)
 
 **Configuración:**
+
 ```bash
 # Pre-asignar 25 Dic a otro empleado
 curl -X POST http://localhost:3000/requests/day \
@@ -550,6 +526,7 @@ curl -X POST http://localhost:3000/requests/week \
 ```
 
 **Resultados:**
+
 - ✅ HTTP 409 Conflicto
 - ✅ Respuesta: `{"error": "No slots available for 2025-12-25"}`
 - ✅ Base de datos: 0 espacios asignados para EMP001 (rollback atómico)
@@ -557,6 +534,7 @@ curl -X POST http://localhost:3000/requests/week \
 - ✅ Base de datos: 23, 24, 26, 27 Dic permanecen AVAILABLE (no bloqueados)
 
 **Piloto-0 (para comparación):**
+
 - ❌ HTTP 200 OK (éxito engañoso)
 - ❌ Respuesta: `{"allocated": ["2025-12-23", "2025-12-24"]}`
 - ❌ Base de datos: 2 espacios parciales asignados (huérfanos)
@@ -565,6 +543,7 @@ curl -X POST http://localhost:3000/requests/week \
 ### Prueba: Solicitudes Concurrentes de Semana (Última Semana)
 
 **Configuración:**
+
 ```bash
 # 10 empleados solicitan la última semana disponible simultáneamente
 seq 1 10 | xargs -P 10 -I {} curl -X POST http://localhost:3000/requests/week \
@@ -577,6 +556,7 @@ seq 1 10 | xargs -P 10 -I {} curl -X POST http://localhost:3000/requests/week \
 ```
 
 **Resultados:**
+
 - ✅ HTTP 200: 1 solicitud (un ganador)
 - ✅ HTTP 409: 9 solicitudes (fallos claros)
 - ✅ Base de datos: Exactamente 5 espacios ALLOCATED (una semana completa)
