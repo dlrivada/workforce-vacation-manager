@@ -370,6 +370,16 @@ sequenceDiagram
 - Estado de negocio inconsistente
 - Limpieza compleja requerida
 
+### Nota histórica: MongoDB y atomicidad, y por qué la elección de BD importa
+
+Muchas aplicaciones legacy con MongoDB se escribieron antes de que existieran transacciones multi‑documento. Históricamente, MongoDB garantizaba atomicidad solo a nivel de documento; por ello, muchos desarrolladores implementaron patrones de “verificar‑y‑luego‑escribir” que son inherentemente propensos a carreras bajo concurrencia. Incluso hoy, aunque MongoDB soporta transacciones multi‑documento (desde 4.0/4.2), usarlas correctamente puede ser costoso y trae requisitos operativos más estrictos y trade‑offs:
+
+- Requiere replica set y write concern de mayoría; transacciones largas afectan el throughput e incrementan la latencia.
+- Transacciones entre shards añaden complejidad y overhead en clústeres shardeados.
+- La semántica de bloqueos y la resolución de conflictos difieren de los locks a nivel de fila; diseñar flujos todo‑o‑nada robustos tiende a ser más complejo que con bloqueo pesimista en RDBMS.
+
+Para este dominio, hacer cumplir “semana = 7 días naturales de forma atómica” mapea de manera natural a un modelo relacional con bloqueo pesimista (`SELECT … FOR UPDATE SKIP LOCKED`) y transacciones cortas y claras. Por tanto, la elección de base de datos es parte de la solución: una base relacional simplifica la implementación y ofrece garantías más fuertes y fáciles de razonar para asignaciones atómicas de semana. Pilot‑0 mantiene intencionalmente el patrón no atómico con MongoDB para evidenciar este problema.
+
 ### La Solución: Confirmación en Dos Fases
 
 ```mermaid

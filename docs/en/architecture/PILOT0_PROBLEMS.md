@@ -358,6 +358,16 @@ sequenceDiagram
 - Inconsistent business state
 - Complex cleanup required
 
+### Historical note: MongoDB and atomicity, and why DB choice matters
+
+Many legacy MongoDB applications were written before multi-document transactions existed. Historically, MongoDB guaranteed atomicity at the single-document level only; developers often implemented “check‑then‑write” patterns that are inherently racy under concurrency. Even today, while MongoDB supports multi-document transactions (since 4.0/4.2), using them correctly can be costly and comes with stricter operational requirements and trade‑offs:
+
+- Requires a replica set and majority write concerns; long transactions can affect throughput and increase latency.
+- Cross‑shard transactions add further complexity and overhead in sharded clusters.
+- Locking semantics and conflict resolution differ from classic row‑level locks; designing robust all‑or‑nothing flows tends to be more complex than with RDBMS pessimistic locking.
+
+For this domain, enforcing “week = 7 natural days atomically” maps naturally to a relational model with pessimistic locking (`SELECT … FOR UPDATE SKIP LOCKED`) and short, clear transactions. Therefore, the database choice is part of the solution: a relational database simplifies the implementation and provides stronger, easier‑to‑reason guarantees for atomic week allocations. Pilot‑0 intentionally keeps the legacy, non‑atomic MongoDB pattern to demonstrate the pitfall.
+
 ### The Solution: Two-Phase Commit
 
 ```mermaid
