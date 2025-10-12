@@ -12,22 +12,34 @@
 
 ## Contexto
 
-En el Piloto-0, las asignaciones de semana usaban un enfoque de bucle ingenuo:
+En el Piloto-0, las asignaciones de semana usaban un enfoque de bucle ingenuo y, tras la reciente revisión para documentar mejor el anti‑patrón, aplican un flujo de **verificar‑luego‑escribir (check‑then‑write)** en dos pasos sobre MongoDB:
+
+- Paso 1: consultar un snapshot de capacidad y reservas para los 7 días.
+- Paso 2: si “parece” disponible, escribir las 7 reservas una a una sin transacción.
+
+Este diseño es intencionalmente no atómico y muestra la ventana de carrera entre consulta y escritura bajo alta concurrencia; además, carece de un mecanismo de reversión en caso de sobrecupo. Este ADR propone la solución correcta y atómica adoptada por los pilotos modernos (Node.js y .NET).
 
 ```typescript
-// Enfoque del Piloto-0 (FALLÓ)
-async function allocateWeek(employeeId: string, days: string[]) {
-  const allocated = [];
-
-  for (const day of days) {
-    const slot = await findAvailableSlot(day);
-    if (slot) {
-      await allocateSlot(slot.id, employeeId);
-      allocated.push(slot);
-    }
+// Piloto-0 (ANTI-PATRÓN): check-then-write no atómico en Mongo
+// 1) Consultar snapshot (posible falso positivo bajo concurrencia)
+// 2) Escribir 7 días uno a uno (sin transacción, sin rollback)
+async function allocateWeekLegacy(employeeId: string, startDay: string) {
+  const days = range7(startDay);
+  const caps = await db.caps.find({ day: { $in: days } }).toArray();
+  const counts = await aggregateCounts(days);
+  if (someDayFull(caps, counts)) {
+    throw new Conflict('capacity snapshot not available for all 7 days');
   }
-
-  return { allocated }; // ¡Devuelve asignación PARCIAL!
+  const claimed: string[] = [];
+  for (const day of days) {
+    await db.employees.updateOne(
+      { employeeId },
+      { $push: { vacations: { day, period: '2026', dept: 'engineering' } } },
+      { upsert: true }
+    );
+    claimed.push(day);
+  }
+  return { status: 'SUCCESS_WEEK_LEGACY_CHECK_THEN_WRITE', claimed };
 }
 ```
 
@@ -322,9 +334,9 @@ FOR UPDATE;
 
 **Contras:**
 
-- Bloquea MÁS filas de las necesarias (todos los espacios AVAILABLE para esos días, no solo 5)
+- Bloquea MÁS filas de las necesarias (todos los espacios AVAILABLE para esos días, no solo 7)
 - Alta contención de bloqueo (bloquea otros empleados solicitando esos días)
-- No puede usar SKIP LOCKED (necesita 5 espacios específicos por empleado)
+- No puede usar SKIP LOCKED (necesita 7 espacios específicos por empleado)
 - Riesgo de interbloqueo si múltiples empleados solicitan semanas superpuestas
 
 **Por qué se rechazó:** El sobre-bloqueo causa contención innecesaria. El estado HELD permite bloqueo de grano fino.
@@ -343,7 +355,7 @@ for (const day of days) {
 }
 
 // Si algún día falló, revertir
-if (allocated.length < 5) {
+if (allocated.length < 7) {
   for (const slot of allocated) {
     await deallocateSlot(slot.id); // Volver a AVAILABLE
   }
