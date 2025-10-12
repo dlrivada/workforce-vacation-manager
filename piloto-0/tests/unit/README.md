@@ -2,7 +2,7 @@
 
 ## Overview
 
-This directory contains integration tests for the **piloto-0 (Legacy)** API. These tests verify the behavior of the legacy vacation booking system, including both its functionality and its **documented problems**.
+This directory contains integration tests for the **piloto-0 (Baseline)** API. These tests verify the behavior of the baseline (original) vacation booking system, including both its functionality and its **documented problems**.
 
 ## Test Framework
 
@@ -35,37 +35,45 @@ npm run test:watch
 ### If MongoDB is Not Available
 
 Tests will automatically skip and display:
-```
+
+```text
 ⚠ MongoDB not available, skipping all integration tests
   To run tests: cd piloto-0 && docker-compose up -d mongo && npm test
 ```
 
 ## Test Coverage
 
-**Total: 14 tests passing, 2 pending**
+Total summary: 14 tests passing, 2 pending
 
 ### Test Categories
 
 #### 1. Health and Metrics Endpoints (1 test)
+
 - Validates health check contract
 
 #### 2. POST /request Endpoint (6 tests)
+
 **Day requests (type=day):**
+
 - Single day allocation
 - Duplicate allocations (no idempotency - PROBLEM)
 - Audit event recording
 
 **Week requests (type=week):**
+
 - 7 consecutive days allocation
 - Non-atomic operations (partial failures - PROBLEM)
 
 #### 3. Admin Endpoints (4 tests)
+
 - `GET /admin/guaranteed-weeks` - List guaranteed week windows
 - `GET /admin/overbookings` - Detect overbooking
 - `POST /admin/bootstrap` - Seed demo data and capacities
 
-#### 4. Legacy System Problems (4 tests)
-These tests **document and verify** the architectural problems in the legacy system:
+#### 4. Baseline System Known Problems (4 tests)
+
+These tests document and verify the architectural problems in the baseline (original) system:
+
 - ❌ **Problem 1**: No idempotency - duplicate requests create duplicate allocations
 - ❌ **Problem 2**: No capacity check on write - overbooking occurs
 - ❌ **Problem 3**: Week requests not atomic - partial failures possible

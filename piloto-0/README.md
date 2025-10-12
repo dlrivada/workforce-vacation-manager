@@ -1,4 +1,4 @@
-# Pilot-0 - Legacy Implementation (For Comparison)
+# Pilot-0 - Baseline Implementation (For Comparison)
 
 **Status:** DEPRECATED - For educational and comparison purposes only
 
@@ -33,6 +33,7 @@ open http://localhost:3000/api-docs
 ```
 
 The web interface provides:
+
 - **Worker Tab**: Request vacation days and view allocation results
 - **HR Tab**: View all allocations for specific days
 - **Admin Tab**: System statistics and integrity checks
@@ -77,7 +78,7 @@ Duplicate requests (network retries) create multiple bookings for the same logic
 
 ## Why This Approach Failed
 
-```
+```text
 ❌ Simple SELECT + UPDATE is NOT safe for concurrent access
 ❌ No database-level locking mechanism
 ❌ No transaction guarantees
@@ -105,6 +106,7 @@ The Node.js and .NET pilots address all these problems:
 ## Technology Stack
 
 **This pilot used:**
+
 - **MongoDB** (NoSQL database)
 - **Express.js** + **Node.js** for REST API
 - **Pug templates** for Web UI (Worker, HR, Admin tabs)
@@ -113,12 +115,14 @@ The Node.js and .NET pilots address all these problems:
 - No transaction support
 
 **Frontend Features:**
+
 - Worker tab: Request vacation days for employees
 - HR tab: View and verify day allocations
 - Admin tab: System statistics, duplicate checks, audit trail
 - Bootstrap-based responsive UI
 
 **Problems with this stack for vacation allocation:**
+
 - MongoDB's document model doesn't provide row-level locking
 - No ACID transaction guarantees at the time of implementation
 - Concurrent updates cause race conditions
@@ -129,11 +133,13 @@ The Node.js and .NET pilots address all these problems:
 ## Learning Resources
 
 ### Understanding the Problems
+
 1. Read [PILOT0_PROBLEMS.md](../docs/en/architecture/PILOT0_PROBLEMS.md) for detailed analysis
 2. Compare with [Node.js implementation](../piloto-NodeJs/README.md)
 3. Compare with [.NET implementation](../piloto-Net/README.md)
 
 ### Key Takeaways
+
 - **Concurrency is hard** - Simple solutions fail under load
 - **Use proper tools** - Relational databases with ACID transactions
 - **Test under load** - Bugs only appear with concurrent requests
@@ -143,9 +149,10 @@ The Node.js and .NET pilots address all these problems:
 
 ## Recommendation
 
-**DO NOT USE THIS IMPLEMENTATION**
+Important: DO NOT USE THIS IMPLEMENTATION
 
 Instead, use one of the modern pilots:
+
 - [Node.js Pilot](../piloto-NodeJs/README.md) - Production-ready, good for moderate load
 - [.NET Pilot](../piloto-Net/README.md) ⭐ - Production-ready, recommended for high concurrency
 
@@ -172,7 +179,7 @@ If you're evaluating vacation management systems:
 
 ---
 
-# Piloto-0 - Implementación Legacy (Para Comparación)
+# Piloto-0 - Implementación Base (Para Comparación)
 
 **Estado:** OBSOLETO - Solo para propósitos educativos y de comparación
 

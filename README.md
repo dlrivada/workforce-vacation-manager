@@ -77,7 +77,7 @@ docker-compose up -d
 # Swagger UI at https://localhost:5000/swagger
 ```
 
-### Legacy Pilot
+### Baseline Pilot
 
 ```bash
 cd piloto-0
@@ -95,7 +95,7 @@ docker-compose up -d
 - **Interactive API Docs (Swagger UI)**:
   - Node.js Pilot: [http://localhost:3000/api-docs](http://localhost:3000/api-docs)
   - .NET Pilot: [http://localhost:5000/swagger](http://localhost:5000/swagger)
-  - Legacy Pilot: [http://localhost:3001/api-docs](http://localhost:3001/api-docs)
+  - Baseline Pilot: [http://localhost:3001/api-docs](http://localhost:3001/api-docs)
 - **HTTP Request Files** (VS Code, Visual Studio, Rider, Postman):
   - [piloto-Net/api-requests.http](./piloto-Net/api-requests.http)
   - [piloto-NodeJs/api-requests.http](./piloto-NodeJs/api-requests.http)
@@ -131,7 +131,7 @@ Notes:
 
 ```
 vacations-pilot/
-├── piloto-0/           # Legacy implementation (MongoDB) - demonstrates problems
+├── piloto-0/           # Baseline implementation (MongoDB) - demonstrates problems
 ├── piloto-NodeJs/      # Node.js + TypeScript + MySQL implementation
 ├── piloto-Net/         # .NET 9 + C# + PostgreSQL implementation ⭐ Recommended
 └── docs/               # Complete documentation
@@ -153,7 +153,7 @@ vacations-pilot/
 
 ## Pilots Overview
 
-### Piloto-0 (Legacy - For Comparison)
+### Piloto-0 (Baseline - For Comparison)
 
 **MongoDB-based implementation with intentional issues**
 
@@ -371,7 +371,7 @@ cd ../scripts
 pwsh ./test-api.ps1                        # API integration tests
 ```
 
-### Legacy
+### Baseline
 
 ```bash
 cd piloto-0/tests/artillery
@@ -433,7 +433,7 @@ Both implementations are functionally correct. However, stress testing reveals .
 
 ### For Developers
 
-- [Legacy Pilot README](./piloto-0/README.md) - Understanding the problems
+- [Baseline Pilot README](./piloto-0/README.md) - Understanding the problems
 - [Node.js README](./piloto-NodeJs/README.md) - Setup and development guide
 - [.NET README](./piloto-Net/README.md) - Setup and development guide
 
@@ -540,7 +540,7 @@ docker-compose up -d
 # Swagger UI en https://localhost:5000/swagger
 ```
 
-### Piloto Legacy
+### Piloto Base
 
 ```bash
 cd piloto-0
@@ -558,7 +558,7 @@ docker-compose up -d
 - **Documentación Interactiva de la API (Swagger UI)**:
   - Piloto Node.js: <http://localhost:3000/api-docs>
   - Piloto .NET: <http://localhost:5000/swagger>
-  - Piloto Legacy: <http://localhost:3001/api-docs>
+  - Piloto Base: <http://localhost:3001/api-docs>
 - **Archivos de Peticiones HTTP** (VS Code, Visual Studio, Rider, Postman):
   - [piloto-Net/api-requests.http](./piloto-Net/api-requests.http)
   - [piloto-NodeJs/api-requests.http](./piloto-NodeJs/api-requests.http)
@@ -571,7 +571,7 @@ docker-compose up -d
 
 ```
 vacations-pilot/
-├── piloto-0/           # Implementación legacy (MongoDB) - demuestra problemas
+├── piloto-0/           # Implementación base (MongoDB) - demuestra problemas
 ├── piloto-NodeJs/      # Implementación Node.js + TypeScript + MySQL
 ├── piloto-Net/         # Implementación .NET 9 + C# + PostgreSQL ⭐ Recomendado
 └── docs/               # Documentación completa
@@ -594,7 +594,7 @@ vacations-pilot/
 
 ## Descripción de los Pilotos
 
-### Piloto-0 (Legacy - Para Comparación)
+### Piloto-0 (Implementación base - Para comparación)
 
 **Implementación basada en MongoDB con problemas intencionales**
 
@@ -833,7 +833,7 @@ Ambas implementaciones son funcionalmente correctas. Sin embargo, las pruebas de
 
 ### Para Desarrolladores
 
-- [README del Piloto Legacy](./piloto-0/README.md) - Entendiendo los problemas
+- [README del Piloto Base](./piloto-0/README.md) - Entendiendo los problemas
 - [README de Node.js](./piloto-NodeJs/README.md) - Guía de configuración y desarrollo
 - [README de .NET](./piloto-Net/README.md) - Guía de configuración y desarrollo
 

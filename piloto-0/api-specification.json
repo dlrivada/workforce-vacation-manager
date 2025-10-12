@@ -1,7 +1,7 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Vacation API - Piloto-0 (Legacy)",
+  "title": "Vacation API - Piloto-0 (Baseline)",
     "version": "1.0.0",
     "description": "Legacy vacation allocation API (Node.js + MongoDB + Pug). This implementation intentionally reproduces issues from the original system: overbooking, lack of idempotency, partial week writes, no transactions/locks, and magic numbers. Educational purpose only.",
     "contact": {

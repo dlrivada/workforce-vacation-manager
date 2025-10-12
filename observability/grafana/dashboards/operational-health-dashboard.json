@@ -29,7 +29,7 @@
   "panels": [
     {
       "id": 100,
-      "title": "🚦 Pilot-0 (Legacy) - ESTADO",
+  "title": "🚦 Pilot-0 (Baseline) - ESTADO",
       "description": "Verde = OK, Rojo = Problema crítico",
       "type": "stat",
       "gridPos": {
@@ -841,7 +841,7 @@
       "targets": [
         {
           "expr": "up{job=\"legacy-api\"}",
-          "legendFormat": "Pilot-0 (Legacy) - API",
+          "legendFormat": "Pilot-0 (Baseline) - API",
           "refId": "A"
         },
         {
@@ -971,7 +971,7 @@
       "targets": [
         {
           "expr": "up{job=\"mongo-legacy\"}",
-          "legendFormat": "MongoDB (Pilot-0 Legacy)",
+          "legendFormat": "MongoDB (Pilot-0 Baseline)",
           "refId": "A"
         },
         {
@@ -1101,7 +1101,7 @@
       "targets": [
         {
           "expr": "sum(rate(http_requests_total{pilot=\"legacy\",status_code=~\"[45]..\"}[5m]) * 60) or vector(0)",
-          "legendFormat": "Pilot-0 (Legacy) - Errores/min",
+          "legendFormat": "Pilot-0 (Baseline) - Errores/min",
           "refId": "A"
         },
         {
@@ -1327,7 +1327,7 @@
       "targets": [
         {
           "expr": "sum(rate(http_requests_total{pilot=\"legacy\"}[1m]))",
-          "legendFormat": "Pilot-0 (Legacy)",
+          "legendFormat": "Pilot-0 (Baseline)",
           "refId": "A"
         },
         {
@@ -1461,7 +1461,7 @@
       "targets": [
         {
           "expr": "sum by(status_code) (rate(http_requests_total{pilot=\"legacy\"}[1m]))",
-          "legendFormat": "Pilot-0 (Legacy) - {{status_code}}",
+          "legendFormat": "Pilot-0 (Baseline) - {{status_code}}",
           "refId": "A"
         },
         {
@@ -1640,7 +1640,7 @@
       "targets": [
         {
           "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{pilot=\"legacy\"}[1m])) by (le)) * 1000",
-          "legendFormat": "Pilot-0 (Legacy) p95 (ms)",
+          "legendFormat": "Pilot-0 (Baseline) p95 (ms)",
           "refId": "A"
         },
         {
@@ -1782,7 +1782,7 @@
       "targets": [
         {
           "expr": "rate(legacy_process_cpu_seconds_total{job=\"legacy-api\"}[1m]) * 100",
-          "legendFormat": "Pilot-0 (Legacy)",
+          "legendFormat": "Pilot-0 (Baseline)",
           "refId": "A"
         },
         {
@@ -1897,7 +1897,7 @@
       "targets": [
         {
           "expr": "legacy_process_resident_memory_bytes{job=\"legacy-api\"} / 1024 / 1024",
-          "legendFormat": "Pilot-0 (Legacy) - Memoria MB",
+          "legendFormat": "Pilot-0 (Baseline) - Memoria MB",
           "refId": "A"
         },
         {

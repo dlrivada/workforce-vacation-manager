@@ -73,9 +73,9 @@ $checks = @()
 
 try {
     $r = Invoke-WebRequest -Uri "$PILOT0_BASE/health" -Method GET -ErrorAction Stop
-    $checks += "✅ Pilot-0 (Legacy) - OK"
+    $checks += "✅ Pilot-0 (Baseline) - OK"
 } catch {
-    $checks += "❌ Pilot-0 (Legacy) - NO DISPONIBLE"
+    $checks += "❌ Pilot-0 (Baseline) - NO DISPONIBLE"
 }
 
 try {
@@ -181,7 +181,7 @@ Write-Host ""
 Write-Host "============ RESULTADOS ============" -ForegroundColor Yellow
 Write-Host ""
 
-Write-Host "Pilot-0 (Legacy):" -ForegroundColor Red
+Write-Host "Pilot-0 (Baseline):" -ForegroundColor Red
 Write-Host "  ✅ Exitosas:  $($results.Pilot0.Success)" -ForegroundColor Green
 Write-Host "  ⚠️  Conflictos: $($results.Pilot0.Conflict)" -ForegroundColor Yellow
 Write-Host "  ❌ Errores:    $($results.Pilot0.Error)" -ForegroundColor Red

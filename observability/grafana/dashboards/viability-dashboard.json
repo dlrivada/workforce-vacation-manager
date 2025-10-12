@@ -42,7 +42,7 @@
       "targets": [
         {
           "expr": "up{job=\"legacy-api\"}",
-          "legendFormat": "Pilot-0 (Legacy)",
+          "legendFormat": "Pilot-0 (Baseline)",
           "refId": "A"
         },
         {
@@ -100,7 +100,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": ".*Legacy.*"
+              "options": ".*(Baseline|Legacy).*"
             },
             "properties": [
               {
@@ -169,7 +169,7 @@
       "targets": [
         {
           "expr": "sum(http_requests_total{pilot=\"legacy\",endpoint=~\".*/request.*\",status_code!~\"404\"})",
-          "legendFormat": "Pilot-0 (Legacy)",
+          "legendFormat": "Pilot-0 (Baseline)",
           "refId": "A"
         },
         {
@@ -201,7 +201,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": ".*Pilot-0.*|.*Legacy.*"
+              "options": ".*Pilot-0.*|.*Baseline.*"
             },
             "properties": [
               {
@@ -278,7 +278,7 @@
       "targets": [
         {
           "expr": "avg_over_time(up{job=\"legacy-api\"}[30m]) * 100",
-          "legendFormat": "Pilot-0 (Legacy) - Disponibilidad %",
+          "legendFormat": "Pilot-0 (Baseline) - Disponibilidad %",
           "refId": "A"
         },
         {
@@ -323,7 +323,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": ".*Legacy.*"
+              "options": ".*(Baseline|Legacy).*"
             },
             "properties": [
               {
@@ -396,7 +396,7 @@
       "targets": [
         {
           "expr": "sum(rate(http_requests_total{pilot=\"legacy\"}[1m]))",
-          "legendFormat": "Pilot-0 (Legacy) - req/s",
+          "legendFormat": "Pilot-0 (Baseline) - req/s",
           "refId": "A"
         },
         {
@@ -465,7 +465,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": ".*Legacy.*"
+              "options": ".*(Baseline|Legacy).*"
             },
             "properties": [
               {
@@ -534,7 +534,7 @@
       "targets": [
         {
           "expr": "histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket{pilot=\"legacy\",endpoint=~\".*/request.*\"}[5m])) by (le, endpoint)) * 1000",
-          "legendFormat": "Pilot-0 (Legacy) - {{endpoint}} p95",
+          "legendFormat": "Pilot-0 (Baseline) - {{endpoint}} p95",
           "refId": "A"
         },
         {
@@ -607,7 +607,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": ".*Legacy.*"
+              "options": ".*(Baseline|Legacy).*"
             },
             "properties": [
               {
@@ -676,7 +676,7 @@
       "targets": [
         {
           "expr": "sum(rate(http_requests_total{pilot=\"legacy\",status_code=~\"[45]..\",status_code!=\"409\"}[5m])) / clamp_min(sum(rate(http_requests_total{pilot=\"legacy\"}[5m])), 0.001) * 100 or vector(0)",
-          "legendFormat": "Pilot-0 (Legacy) - Error Rate %",
+          "legendFormat": "Pilot-0 (Baseline) - Error Rate %",
           "refId": "A"
         },
         {
@@ -721,7 +721,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": ".*Legacy.*"
+              "options": ".*(Baseline|Legacy).*"
             },
             "properties": [
               {
@@ -782,7 +782,7 @@
     },
     {
       "id": 7,
-      "title": "Uso de CPU - Pilot-0 (Legacy)",
+  "title": "Uso de CPU - Pilot-0 (Baseline)",
       "type": "gauge",
       "gridPos": {
         "h": 6,
@@ -970,7 +970,7 @@
       "targets": [
         {
           "expr": "sum(rate(http_requests_total{pilot=\"legacy\",status_code=~\"2..\", endpoint=~\".*/request.*\"}[5m])) or vector(0)",
-          "legendFormat": "Pilot-0 (Legacy) - Solicitudes exitosas/s",
+          "legendFormat": "Pilot-0 (Baseline) - Solicitudes exitosas/s",
           "refId": "A"
         },
         {
@@ -1013,7 +1013,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": ".*Legacy.*"
+              "options": ".*(Baseline|Legacy).*"
             },
             "properties": [
               {
@@ -1129,7 +1129,7 @@
           {
             "matcher": {
               "id": "byRegexp",
-              "options": ".*Pilot-0.*|.*Legacy.*"
+              "options": ".*Pilot-0.*|.*Baseline.*"
             },
             "properties": [
               {
@@ -1271,7 +1271,7 @@
       "targets": [
         {
           "expr": "allocation_errors_total{type=\"duplicate_idempotency\",pilot=\"legacy\"}",
-          "legendFormat": "Pilot-0 (Legacy)",
+          "legendFormat": "Pilot-0 (Baseline)",
           "refId": "A"
         },
         {
@@ -1395,7 +1395,7 @@
       "targets": [
         {
           "expr": "sum(rate(http_requests_total{pilot=\"legacy\",status_code=~\"[45]..\",status_code!=\"409\"}[5m])) or vector(0)",
-          "legendFormat": "Pilot-0 (Legacy) - Errores",
+          "legendFormat": "Pilot-0 (Baseline) - Errores",
           "refId": "A"
         },
         {
@@ -1593,7 +1593,7 @@
       "targets": [
         {
           "expr": "(sum(allocation_errors_total{type=\"duplicate_idempotency\",pilot=\"legacy\"}) or vector(0)) + (sum(overbookings_detected{pilot=\"legacy\"}) or vector(0))",
-          "legendFormat": "Pilot-0 (Legacy)",
+          "legendFormat": "Pilot-0 (Baseline)",
           "refId": "A",
           "instant": true
         },
@@ -1673,7 +1673,7 @@
           {
             "matcher": {
               "id": "byName",
-              "options": "Pilot-0 (Legacy)"
+              "options": "Pilot-0 (Baseline)"
             },
             "properties": [
               {

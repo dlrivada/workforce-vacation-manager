@@ -1,10 +1,8 @@
 # Sistema de Asignación de Vacaciones - Comparativa de Pilotos
 
-[![CodeQL](https://github.com/OWNER/REPO/actions/workflows/codeql.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/codeql.yml)
-[![SBOM](https://github.com/OWNER/REPO/actions/workflows/sbom.yml/badge.svg)](https://github.com/OWNER/REPO/actions/workflows/sbom.yml)
-[![Dependabot](https://img.shields.io/badge/Dependabot-enabled-brightgreen.svg)](https://docs.github.com/code-security/dependabot)
-
-Nota: reemplaza OWNER/REPO cuando este repositorio esté en GitHub.
+[![CodeQL](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml/badge.svg)](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml)
+[![SBOM](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/sbom.yml/badge.svg)](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/sbom.yml)
+[![Dependabot](https://img.shields.io/badge/Dependabot-Enabled-025E8C?logo=dependabot&logoColor=white)](https://docs.github.com/code-security/dependabot)
 
 **Versión:** 1.0
 **Fecha:** Octubre 2025

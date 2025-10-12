@@ -5,7 +5,7 @@ extends layout
 
 block content
   h1 Vacation Allocation System
-  .subtitle Piloto 0 - Legacy System Dashboard
+  .subtitle Piloto 0 - Baseline System Dashboard
 
   nav
     a(href="/" class="active") Dashboard
@@ -13,7 +13,7 @@ block content
     a(href="/api-docs") API Docs
 
   .alert.alert-warning
-    strong ⚠️ This is the LEGACY System
+  strong ⚠️ This is the BASELINE System (original code with pre‑modern patterns)
     br
     | This pilot demonstrates anti-patterns from the original system: no capacity control, no idempotency, no transactions.
     br
@@ -101,7 +101,7 @@ block content
   .card
     h3 🎯 Learning Objectives
     ul(style="margin-left: 20px; line-height: 1.8")
-      li Compare this legacy system with modern pilots (Node.js and .NET)
+  li Compare this baseline system with modern pilots (Node.js and .NET)
       li Understand why capacity control at write-time is critical
       li See how idempotency prevents duplicate allocations
       li Learn why transactions are needed for multi-step operations

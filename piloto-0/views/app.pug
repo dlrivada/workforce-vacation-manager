@@ -5,11 +5,11 @@ extends layout
 
 block content
   h1 Vacation Allocation System
-  .subtitle Piloto 0 - Legacy System (MongoDB + No Slot Control)
+  .subtitle Piloto 0 - Baseline System (MongoDB + No Slot Control)
 
   .alert.alert-warning
     strong ⚠️ Warning:
-    |  This is the LEGACY system with known anti-patterns: no idempotency, no capacity control, no transactions.
+  |  This is the BASELINE system with known anti-patterns: no idempotency, no capacity control, no transactions.
     br
     |  Use this UI to demonstrate problems like overbooking and duplicate allocations.
 
@@ -207,7 +207,7 @@ block content
         if (res.ok) {
           resultDiv.innerHTML = `
             <div class="result success">
-              <strong>✅ Success:</strong> Day allocated (Legacy - no capacity check)
+              <strong>✅ Success:</strong> Day allocated (Baseline - no capacity check)
               <pre>${JSON.stringify(data, null, 2)}</pre>
             </div>
           `;
@@ -248,7 +248,7 @@ block content
         if (res.ok) {
           resultDiv.innerHTML = `
             <div class="result success">
-              <strong>✅ Success:</strong> Week allocated (Legacy - no atomicity guarantee)
+              <strong>✅ Success:</strong> Week allocated (Baseline - no atomicity guarantee)
               <pre>${JSON.stringify(data, null, 2)}</pre>
             </div>
           `;

@@ -98,12 +98,12 @@ Antes de cerrar un PR:
 
 El proyecto implementa el mismo sistema de gestión de vacaciones en tres tecnologías diferentes:
 
-### piloto-0 (Legacy)
+### piloto-0 (Implementación base)
 
 - **Tecnología**: Node.js + MongoDB
 - **Puerto API**: 3001 (HTTP)
 - **Base de datos**: MongoDB en puerto 27017
-- **Características**: Implementación legacy, sistema sin slots explícitos
+- **Características**: Implementación base (código original con patrones pre-modernos), sistema sin slots explícitos
 - **Frontend**: No tiene (solo API)
 - **Observabilidad**: MongoDB exporter para Prometheus
 
@@ -378,9 +378,9 @@ El proyecto incluye scripts PowerShell para benchmarking, testing y gestión de 
 
 ### Scripts por piloto
 
-#### piloto-0 (Legacy) - 1 script
+#### piloto-0 (Implementación base) - 1 script
 
-- **`piloto-0/scripts/test-api.ps1`**: Testing de API legacy
+- **`piloto-0/scripts/test-api.ps1`**: Testing de API de la implementación base
 
 #### piloto-NodeJs - 9 scripts
 
@@ -764,6 +764,14 @@ curl http://localhost:{api-port}/metrics
 - Actualizar cuando cambien reglas de negocio, arquitectura o convenciones
 - Registrar "Última actualización" con fecha ISO o legible
 - Mantener ejemplos de código actualizados y funcionales
+
+## Terminología sobre Piloto-0 (originalidad)
+
+- No utilizar “legacy/heredado/legado” para referirse al Piloto-0.
+- Fórmula recomendada EN: “Baseline implementation (original code with pre‑modern patterns)”
+- Fórmula recomendada ES: “Implementación base (código original con patrones pre‑modernos/previos a mejores prácticas)”
+- Objetivo: dejar claro que el código es 100% original y que su propósito es documentar problemas de estilo/arquitectura previos a las mejores prácticas modernas.
+- En UIs y documentación, usar “Baseline/Implementación base”; mantener identificadores técnicos internos (ej. métricas, nombres de contenedor) solo si cambiarlos rompe compatibilidad.
 
 ## Cobertura de tests (política)
 
