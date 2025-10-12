@@ -72,6 +72,7 @@ This project leverages AI assistance (Claude Code) intentionally and transparent
 ## Clean-room and provenance
 
 To learn about the independent development protocol, public sources used, and originality evidence, see [PROCEDENCIA](../../es/provenance/PROCEDENCIA.md).
+
 - 🐛 **Extensive debugging and refinement was required** - AI helps but isn't perfect; professional experience was essential for quality
 - ✅ **I could have written all this code manually** - But using AI ensured zero contamination from previous work
 

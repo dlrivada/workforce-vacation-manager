@@ -11,6 +11,7 @@
 Pilot-0 is the original vacation allocation system implementation using MongoDB. This pilot was intentionally preserved to demonstrate the critical problems that arise from improper handling of concurrent requests in vacation management systems.
 
 **Purpose:**
+
 - Educational reference showing what NOT to do
 - Baseline for comparison with modern implementations
 - Documentation of problems that modern pilots solve
@@ -43,33 +44,41 @@ The web interface provides:
 ## Critical Problems
 
 ### 1. Race Conditions
+
 Multiple users can book the same vacation slot simultaneously, causing data corruption and overbooking.
 
 **Impact:**
+
 - Silent data loss
 - Employees think they have vacation when they don't
 - Business conflicts and disputes
 
 ### 2. No Transaction Support
+
 MongoDB's lack of ACID transactions in this implementation means operations are not atomic.
 
 **Impact:**
+
 - Partial updates possible
 - Inconsistent state between booking steps
 - No rollback capability
 
 ### 3. Overbooking Under Load
+
 Under concurrent load, the system allocates more slots than available.
 
 **Impact:**
+
 - Business rules violated (max slots per day exceeded)
 - Unfair advantage for some employees
 - System reliability compromised
 
 ### 4. No Idempotency
+
 Duplicate requests (network retries) create multiple bookings for the same logical request.
 
 **Impact:**
+
 - Duplicate allocations
 - Wasted vacation slots
 - Cleanup operations required
@@ -161,6 +170,7 @@ Instead, use one of the modern pilots:
 ## Why Keep This Code?
 
 This pilot is preserved for:
+
 1. **Education** - Teaching developers about concurrency problems
 2. **Comparison** - Showing the improvement in modern implementations
 3. **Documentation** - Reference for what problems were solved
@@ -192,6 +202,7 @@ If you're evaluating vacation management systems:
 Piloto-0 es la implementación original del sistema de asignación de vacaciones usando MongoDB. Este piloto fue intencionalmente preservado para demostrar los problemas críticos que surgen del manejo inadecuado de solicitudes concurrentes en sistemas de gestión de vacaciones.
 
 **Propósito:**
+
 - Referencia educativa mostrando qué NO hacer
 - Línea base para comparación con implementaciones modernas
 - Documentación de problemas que los pilotos modernos resuelven
@@ -214,6 +225,7 @@ open http://localhost:3000/api-docs
 ```
 
 La interfaz web proporciona:
+
 - **Pestaña Worker**: Solicitar días de vacaciones y ver resultados de asignación
 - **Pestaña HR**: Ver todas las asignaciones para días específicos
 - **Pestaña Admin**: Estadísticas del sistema y verificaciones de integridad
@@ -223,33 +235,41 @@ La interfaz web proporciona:
 ## Problemas Críticos
 
 ### 1. Condiciones de Carrera
+
 Múltiples usuarios pueden reservar el mismo slot de vacaciones simultáneamente, causando corrupción de datos y sobreventa.
 
 **Impacto:**
+
 - Pérdida silenciosa de datos
 - Empleados piensan que tienen vacaciones cuando no las tienen
 - Conflictos y disputas de negocio
 
 ### 2. Sin Soporte de Transacciones
+
 La falta de transacciones ACID de MongoDB en esta implementación significa que las operaciones no son atómicas.
 
 **Impacto:**
+
 - Actualizaciones parciales posibles
 - Estado inconsistente entre pasos de reserva
 - Sin capacidad de rollback
 
 ### 3. Sobreventa Bajo Carga
+
 Bajo carga concurrente, el sistema asigna más slots de los disponibles.
 
 **Impacto:**
+
 - Reglas de negocio violadas (slots máximos por día excedidos)
 - Ventaja injusta para algunos empleados
 - Confiabilidad del sistema comprometida
 
 ### 4. Sin Idempotencia
+
 Solicitudes duplicadas (reintentos de red) crean múltiples reservas para la misma solicitud lógica.
 
 **Impacto:**
+
 - Asignaciones duplicadas
 - Slots de vacaciones desperdiciados
 - Operaciones de limpieza requeridas
@@ -286,6 +306,7 @@ Los pilotos Node.js y .NET abordan todos estos problemas:
 ## Stack Tecnológico
 
 **Este piloto usó:**
+
 - **MongoDB** (base de datos NoSQL)
 - **Express.js** + **Node.js** para API REST
 - **Plantillas Pug** para interfaz web (pestañas Worker, HR, Admin)
@@ -294,12 +315,14 @@ Los pilotos Node.js y .NET abordan todos estos problemas:
 - Sin soporte de transacciones
 
 **Características del Frontend:**
+
 - Pestaña Worker: Solicitar días de vacaciones para empleados
 - Pestaña HR: Ver y verificar asignaciones de días
 - Pestaña Admin: Estadísticas del sistema, verificación de duplicados, pista de auditoría
 - UI responsiva basada en Bootstrap
 
 **Problemas con este stack para asignación de vacaciones:**
+
 - El modelo de documentos de MongoDB no proporciona bloqueo a nivel de fila
 - Sin garantías de transacciones ACID al momento de la implementación
 - Actualizaciones concurrentes causan condiciones de carrera
@@ -310,11 +333,13 @@ Los pilotos Node.js y .NET abordan todos estos problemas:
 ## Recursos de Aprendizaje
 
 ### Entendiendo los Problemas
+
 1. Leer [PILOT0_PROBLEMS.md](../docs/en/architecture/PILOT0_PROBLEMS.md) para análisis detallado
 2. Comparar con [implementación Node.js](../piloto-NodeJs/README.md)
 3. Comparar con [implementación .NET](../piloto-Net/README.md)
 
 ### Conclusiones Clave
+
 - **La concurrencia es difícil** - Las soluciones simples fallan bajo carga
 - **Use herramientas apropiadas** - Bases de datos relacionales con transacciones ACID
 - **Pruebe bajo carga** - Los bugs solo aparecen con solicitudes concurrentes
@@ -327,6 +352,7 @@ Los pilotos Node.js y .NET abordan todos estos problemas:
 **NO USE ESTA IMPLEMENTACIÓN**
 
 En su lugar, use uno de los pilotos modernos:
+
 - [Piloto Node.js](../piloto-NodeJs/README.md) - Listo para producción, bueno para carga moderada
 - [Piloto .NET](../piloto-Net/README.md) ⭐ - Listo para producción, recomendado para alta concurrencia
 
@@ -335,6 +361,7 @@ En su lugar, use uno de los pilotos modernos:
 ## Por Qué Mantener Este Código?
 
 Este piloto se preserva para:
+
 1. **Educación** - Enseñar a desarrolladores sobre problemas de concurrencia
 2. **Comparación** - Mostrar la mejora en implementaciones modernas
 3. **Documentación** - Referencia de qué problemas fueron resueltos

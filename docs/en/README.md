@@ -17,6 +17,7 @@ This pilot project evaluates two modern technology stacks for implementing a hig
 ### Business Context
 
 Employee vacation management requires:
+
 - **High Availability:** System must handle concurrent requests from multiple employees
 - **Data Integrity:** Prevent double-booking of vacation slots
 - **Scalability:** Support growing number of employees and periods
@@ -38,6 +39,7 @@ Both implementations successfully solve the core business problem with different
 ### Functional Requirements: ✅ Both Pass
 
 Both pilots correctly implement:
+
 - ✅ Vacation slot allocation (day and week)
 - ✅ Concurrency control (prevents double-booking)
 - ✅ Idempotency (duplicate requests handled safely)
@@ -56,6 +58,7 @@ Both pilots correctly implement:
 | Errors | 0 | 0 |
 
 **Key Observations:**
+
 - Both implementations maintain 100% success rate under load
 - No data corruption or race conditions detected in either implementation
 - Both demonstrate production-ready stability
@@ -63,11 +66,13 @@ Both pilots correctly implement:
 ### Technical Architecture
 
 **Node.js Pilot:**
+
 - Asynchronous, event-driven architecture
 - MySQL with TypeORM for data access
 - Express.js for HTTP handling
 
 **.NET Pilot:**
+
 - Multi-threaded, compiled architecture
 - PostgreSQL with Dapper for data access
 - ASP.NET Core for HTTP handling
@@ -79,7 +84,9 @@ Both architectures are proven, enterprise-grade solutions.
 ## Recommendations
 
 ### For Technical Teams
+
 Both codebases demonstrate:
+
 - Clear separation of concerns
 - Proper error handling
 - Comprehensive logging
@@ -87,6 +94,7 @@ Both codebases demonstrate:
 - Production-ready code quality
 
 ### For Decision Makers
+
 **Selection criteria should consider:**
 
 1. **Team Expertise:** Which stack does your team know best?
@@ -101,11 +109,13 @@ Both codebases demonstrate:
 ## Documentation Structure
 
 ### For Technical Audiences
+
 - `/en/architecture/` - System design and patterns
 - `/en/guides/` - Implementation guides
 - `/en/benchmarks/` - Performance analysis
 
 ### For Spanish Readers
+
 - `/es/` - Full documentation in Spanish
 
 ---
@@ -131,6 +141,7 @@ Both codebases demonstrate:
 ## Technical Contact
 
 For detailed technical questions, refer to:
+
 - `architecture/` folder for system design
 - `guides/` folder for implementation details
 - Code comments for specific functionality
