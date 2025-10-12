@@ -41,6 +41,7 @@ El sistema de asignación de vacaciones requiere características específicas d
 3. **SQL Server 2019** - RDBMS nivel empresarial, familiar para el equipo .NET, licencias comerciales
 
 **❌ Rechazadas temprano (requisitos críticos faltantes):**
+
 4. **MongoDB** ⚠️ - **Usada en Piloto-0, causó problemas críticos en producción:**
    - Condiciones de carrera por falta de bloqueo a nivel de fila
    - Sobreventa y asignaciones parciales bajo carga concurrente
