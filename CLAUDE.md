@@ -353,6 +353,99 @@ docker-compose up artillery
 - Ejecutar tests antes de cada commit
 - Los tests deben ser deterministas (no flaky)
 
+## Scripts PowerShell para benchmarking y testing
+
+El proyecto incluye scripts PowerShell para benchmarking, testing y gestión de datos. Tras limpieza del 2025-10-12, quedan **26 scripts activos** (13 movidos a backup).
+
+### Scripts raíz (8 scripts)
+
+#### Benchmarking cruzado
+- **`start-benchmarks.ps1`**: Script principal de inicio de benchmarks
+- **`scripts/benchmark-nodejs.ps1`**: Benchmark completo piloto Node.js
+- **`scripts/benchmark-dotnet.ps1`**: Benchmark completo piloto .NET
+- **`scripts/run-benchmarks-comparison.ps1`**: Comparación automatizada entre pilotos
+
+#### Testing de carga
+- **`scripts/EXTREME-load-test.ps1`**: ⭐ Prueba de estrés extremo (usado en docs/observability)
+- **`scripts/generate-load-all-pilots.ps1`**: Generación de carga multi-piloto
+
+#### Análisis
+- **`scripts/compare-results.ps1`**: Comparación y análisis de resultados de benchmarks
+
+### Scripts por piloto
+
+#### piloto-0 (Legacy) - 1 script
+- **`piloto-0/scripts/test-api.ps1`**: Testing de API legacy
+
+#### piloto-NodeJs - 9 scripts
+
+**Benchmarking (scripts/):**
+- **`benchmark-performance-v2.ps1`**: ⭐ CANÓNICO - Benchmark comprehensivo (usar este)
+- **`benchmark-nodejs-optimized.ps1`**: ⭐ CANÓNICO - Benchmark optimizado
+
+**Testing (scripts/):**
+- **`test-api.ps1`**: ⭐ CANÓNICO - Validación de API
+- **`test-api-extended-fixed.ps1`**: ⭐ CANÓNICO - Tests extendidos de API
+
+**Utilidades (scripts/):**
+- **`reset-test-data.ps1`**: Resetear datos de prueba
+- **`initialize-test-data.ps1`**: Inicializar datos de prueba
+- **`monitor-system.ps1`**: Monitorización del sistema
+- **`update-observability.ps1`**: Actualizar configuración de observabilidad
+
+**Tests rápidos (tests/scripts/):**
+- **`benchmark-simple.ps1`**: ⭐ CANÓNICO - Benchmark rápido para tests (diferente del de scripts/)
+
+#### piloto-Net - 7 scripts
+
+**Benchmarking (scripts/):**
+- **`benchmark-optimized.ps1`**: ⭐ CANÓNICO - Benchmark optimizado
+- **`benchmark-simple.ps1`**: ⭐ CANÓNICO - Benchmark simple
+- **`run-benchmarks.ps1`**: ⭐ CANÓNICO - Runner de benchmarks
+
+**Testing (scripts/):**
+- **`test-api.ps1`**: ⭐ CANÓNICO - Validación de API
+
+**Utilidades (scripts/):**
+- **`reset-test-data.ps1`**: Resetear datos de prueba
+- **`generate-dev-cert.ps1`**: Generar certificado de desarrollo
+
+**Utilidades (tests/scripts/):**
+- **`initialize-test-data.ps1`**: Inicializar datos de prueba
+
+### Convenciones de uso
+
+**Benchmarking:**
+1. **Comparación entre pilotos**: Usar `scripts/run-benchmarks-comparison.ps1`
+2. **Benchmark individual Node.js**: Usar `piloto-NodeJs/scripts/benchmark-performance-v2.ps1`
+3. **Benchmark individual .NET**: Usar `piloto-Net/scripts/benchmark-optimized.ps1`
+4. **Test rápido**: Usar `piloto-{X}/tests/scripts/benchmark-simple.ps1`
+
+**Testing:**
+1. **Validación de API**: Usar `test-api.ps1` en cada piloto
+2. **Tests extendidos**: Usar `test-api-extended-fixed.ps1` (solo Node.js por ahora)
+
+**Datos de prueba:**
+1. **Resetear**: Usar `reset-test-data.ps1` en scripts/ del piloto
+2. **Inicializar**: Usar `initialize-test-data.ps1` en scripts/ o tests/scripts/
+
+### Scripts movidos a backup (2025-10-12)
+
+Ver `.backup/scripts-20251012/README.md` para lista completa de 13 scripts obsoletos movidos a backup:
+- Scripts duplicados (benchmark-simple-net.ps1, etc.)
+- Scripts supersedidos (-v2, -fixed versions)
+- Scripts de debug temporales (debug-*.ps1)
+- Scripts con funcionalidad solapada
+
+### Reglas de mantenimiento de scripts
+
+1. **NO crear versiones (-v2, -v3)**: Usar git branches en su lugar
+2. **NO crear scripts -fixed**: Arreglar el original y commitear
+3. **NO crear scripts debug-***: Usar debugger del IDE o añadir logging temporal
+4. **SÍ documentar propósito**: Añadir comentario al inicio del script
+5. **SÍ nombrar claramente**: `{propósito}-{variante}.ps1` (ej: `benchmark-optimized.ps1`)
+6. **SÍ limpiar periódicamente**: Mover scripts obsoletos a `.backup/scripts-{fecha}/`
+
 ## Observabilidad y monitoreo
 
 ### Stack de observabilidad
