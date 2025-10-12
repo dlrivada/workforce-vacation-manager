@@ -131,18 +131,26 @@ Ambos códigos base demuestran:
 
 ---
 
+## Política de cobertura de tests
+
+- La cobertura mide la lógica core (asignación de días/semana, idempotencia, locking, validaciones).
+- No se contabiliza boilerplate: Program/Startup, Endpoints/Controllers, Middleware, Observabilidad/Telemetry, Configuration, Data (bootstrap), Models (POCOs) y utilidades de arranque.
+- Node: el badge usa solo pruebas unitarias de servicios; controladores/infra están excluidos.
+- .NET: el badge usa Coverlet + ReportGenerator filtrando `VacationApi.Services.*`.
+
 ## Seguridad y Cumplimiento
 
 - Análisis de seguridad de código: CodeQL (ver badges del repo)
 - Actualizaciones de dependencias: Dependabot
 - Generación de SBOM: CycloneDX (ver badge del workflow)
-- Cómo está configurada la seguridad en CI: [Guía de Seguridad CI](../es/guides/SECURITY_CI.md)
+- Cómo está configurada la seguridad en CI: [Guía de Seguridad CI](./guides/SECURITY_CI.md)
 
 ---
 
 ## Contacto Técnico
 
 Para preguntas técnicas detalladas, consulte:
+
 - Carpeta `architecture/` para diseño del sistema
 - Carpeta `guides/` para detalles de implementación
 - Comentarios en el código para funcionalidad específica

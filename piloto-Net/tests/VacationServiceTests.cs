@@ -157,6 +157,42 @@ public class VacationServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task AllocateDayAsync_WithOutOfRangeDateLow_ReturnsInvalidDate()
+    {
+        // Arrange: year < 2000 should be invalid
+        var request = new DayRequest(
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "cccccccccccccccccccccccccccccccc",
+            "1999-12-31");
+
+        // Act
+        var result = await _service.AllocateDayAsync(request);
+
+        // Assert
+        Assert.False(result.Success);
+        Assert.Equal("INVALID_DATE", result.Status);
+    }
+
+    [Fact]
+    public async Task AllocateDayAsync_WithOutOfRangeDateHigh_ReturnsInvalidDate()
+    {
+        // Arrange: year > 2100 should be invalid
+        var request = new DayRequest(
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "cccccccccccccccccccccccccccccccc",
+            "2101-01-01");
+
+        // Act
+        var result = await _service.AllocateDayAsync(request);
+
+        // Assert
+        Assert.False(result.Success);
+        Assert.Equal("INVALID_DATE", result.Status);
+    }
+
+    [Fact]
     public async Task AllocateDayAsync_WithIdempotencyKey_ReturnsSameResult()
     {
         // Arrange
@@ -256,6 +292,25 @@ public class VacationServiceTests : IDisposable
         // Assert - Debe fallar porque no hay 7 días disponibles
         Assert.False(result.Success);
         Assert.Equal("FULL", result.Status);
+    }
+
+    [Fact]
+    public async Task AllocateWeekAsync_WithInvalidStartDate_ReturnsInvalidDate()
+    {
+        // Arrange
+        var request = new WeekRequest(
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "cccccccccccccccccccccccccccccccc",
+            "not-a-date"
+        );
+
+        // Act
+        var result = await _service.AllocateWeekAsync(request);
+
+        // Assert
+        Assert.False(result.Success);
+        Assert.Equal("INVALID_DATE", result.Status);
     }
 
     [Fact]

@@ -1,0 +1,23 @@
+Summary
+  Generated on: 12/10/2025 - 11:00:27
+  Coverage date: 11/10/2025 - 15:33:14 - 12/10/2025 - 11:00:26
+  Parser: MultiReport (7x Cobertura)
+  Assemblies: 1
+  Classes: 1
+  Files: 1
+  Line coverage: 89.4%
+  Covered lines: 254
+  Uncovered lines: 30
+  Coverable lines: 284
+  Total lines: 543
+  Branch coverage: 92.4% (61 of 66)
+  Covered branches: 61
+  Total branches: 66
+  Method coverage: 93.7% (15 of 16)
+  Full method coverage: 68.7% (11 of 16)
+  Covered methods: 15
+  Fully covered methods: 11
+  Total methods: 16
+
+Api                                      89.4%
+  VacationApi.Services.VacationService   89.4%

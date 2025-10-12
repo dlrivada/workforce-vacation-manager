@@ -368,7 +368,7 @@ This vacation management system involves multiple users competing for limited sl
 - Review [Observability Overview](../observability/overview.md) for detailed dashboard descriptions
 - Check [Performance Results](../benchmarks/PERFORMANCE_RESULTS.md) for benchmark data
 - See [Architecture Overview](../architecture/OVERVIEW.md) for technical recommendations
-- Read [Executive Summary](../EXECUTIVE_SUMMARY.md) for business perspective
+- Read [Executive Summary](../executive/EXECUTIVE_SUMMARY.md) for business perspective
 
 ---
 

@@ -177,6 +177,36 @@ public class VacationApiIntegrationTests : IClassFixture<WebApplicationFactory<P
     }
 
     [Fact]
+    public async Task PostDayRequest_SameEmployeeSameDay_ReturnsExistingSlot()
+    {
+        // Arrange
+        var request = new
+        {
+            periodIdHex = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+            deptIdHex = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            employeeIdHex = $"{Guid.NewGuid():N}",
+            day = DateTime.UtcNow.AddDays(10).ToString("yyyy-MM-dd")
+        };
+
+        // Act 1: allocate once
+        var r1 = await _client.PostAsJsonAsync("/requests/day", request);
+        r1.EnsureSuccessStatusCode();
+        var res1 = await r1.Content.ReadFromJsonAsync<AllocationResult>();
+
+        // Act 2: allocate again same employee/day (no idempotency header)
+        var r2 = await _client.PostAsJsonAsync("/requests/day", request);
+        r2.EnsureSuccessStatusCode();
+        var res2 = await r2.Content.ReadFromJsonAsync<AllocationResult>();
+
+        // Assert: same slotId is returned (HandleExistingSlotAsync path)
+        Assert.NotNull(res1);
+        Assert.NotNull(res2);
+        Assert.Equal("SUCCESS", res1!.Status);
+        Assert.Equal("SUCCESS", res2!.Status);
+        Assert.Equal(res1.SlotId, res2.SlotId);
+    }
+
+    [Fact]
     public async Task GetMetrics_ReturnsPrometheusFormat()
     {
         // Act

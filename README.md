@@ -154,9 +154,11 @@ vacations-pilot/
 ## Pilots Overview
 
 ### Piloto-0 (Legacy - For Comparison)
+
 **MongoDB-based implementation with intentional issues**
 
 **Problems demonstrated:**
+
 - ❌ Race conditions in slot allocation
 - ❌ No transaction support
 - ❌ Overbooking under concurrent load
@@ -169,15 +171,18 @@ vacations-pilot/
 ---
 
 ### Piloto-NodeJs (Production Ready)
+
 **Modern asynchronous architecture**
 
 **Technology Stack:**
+
 - Node.js 20 + TypeScript
 - Express.js for HTTP handling
 - MySQL 8.0 with TypeORM
 - Docker containerization
 
 **Key Features:**
+
 - ✅ Transaction-based slot allocation
 - ✅ Pessimistic locking (FOR UPDATE SKIP LOCKED)
 - ✅ Idempotency support
@@ -185,6 +190,7 @@ vacations-pilot/
 - ✅ Health checks and monitoring
 
 **Architecture Highlights:**
+
 - Asynchronous, event-driven model
 - Structured logging with correlation IDs
 - RESTful API design
@@ -197,9 +203,11 @@ vacations-pilot/
 ---
 
 ### Piloto-Net (Production Ready) ⭐ **Recommended**
+
 **Modern compiled architecture with superior concurrency**
 
 **Technology Stack:**
+
 - .NET 9 + C# 13
 - ASP.NET Core for HTTP handling
 - PostgreSQL 16 with Dapper
@@ -207,6 +215,7 @@ vacations-pilot/
 - Docker containerization
 
 **Key Features:**
+
 - ✅ Transaction-based slot allocation
 - ✅ Pessimistic locking (FOR UPDATE SKIP LOCKED)
 - ✅ Idempotency support
@@ -217,6 +226,7 @@ vacations-pilot/
 - ✅ **Stable performance** (100-200ms p95 under extreme load)
 
 **Architecture Highlights:**
+
 - Multi-threaded execution model with scalable ThreadPool
 - Minimal API endpoints
 - Micro-ORM for performance
@@ -232,10 +242,13 @@ vacations-pilot/
 ## API Endpoints (Both Pilots)
 
 ### Worker Endpoints
+
 #### POST `/requests/day`
+
 Allocate a single vacation day
 
 **Request:**
+
 ```json
 {
   "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -246,14 +259,17 @@ Allocate a single vacation day
 ```
 
 **Responses:**
+
 - `200 OK` - Allocation successful
 - `409 Conflict` - No slots available
 - `400 Bad Request` - Invalid input
 
 #### POST `/requests/week`
+
 Allocate 7 consecutive vacation days
 
 **Request:**
+
 ```json
 {
   "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -264,34 +280,45 @@ Allocate 7 consecutive vacation days
 ```
 
 **Responses:**
+
 - `200 OK` - Week allocated successfully
 - `409 Conflict` - Not all 7 days available
 - `400 Bad Request` - Invalid input
 
 ### HR/Admin Endpoints
+
 #### GET `/admin/day-allocations`
+
 View all allocations for a specific day (integrity checking)
 
 #### GET `/admin/check-duplicates`
+
 Find employees with multiple slots on the same day
 
 #### GET `/admin/audit-trail`
+
 Query audit events for investigation and compliance
 
 #### GET `/admin/check-constraints`
+
 Find days violating the 3-slot limit
 
 #### GET `/admin/stats`
+
 System statistics (utilization, audit event count)
 
 #### POST `/admin/bootstrap`
+
 Reset and initialize database for testing
 
 ### System Endpoints
+
 #### GET `/health`
+
 Health check endpoint
 
 #### GET `/metrics`
+
 Prometheus metrics endpoint
 
 ---
@@ -299,6 +326,7 @@ Prometheus metrics endpoint
 ## Key Features (Both Implementations)
 
 ### Concurrency Control
+
 Both pilots use database-level pessimistic locking to prevent race conditions.
 
 ```sql
@@ -310,12 +338,15 @@ LIMIT 1
 ```
 
 ### Idempotency
+
 Duplicate requests (due to retries) are handled safely without creating duplicate bookings.
 
 ### Audit Trail
+
 Every allocation attempt is logged for debugging and compliance.
 
 ### Week Allocation
+
 All 7 days must be available or the entire week request fails (atomic operation).
 
 ---
@@ -323,6 +354,7 @@ All 7 days must be available or the entire week request fails (atomic operation)
 ## Testing
 
 ### Node.js
+
 ```bash
 cd piloto-NodeJs/api
 npm test                                    # Unit & integration tests (32 tests)
@@ -331,6 +363,7 @@ npx artillery run stress-controlled.yml    # Load tests
 ```
 
 ### .NET
+
 ```bash
 cd piloto-Net/tests
 dotnet test                                 # Unit & integration tests (27 tests)
@@ -339,12 +372,14 @@ pwsh ./test-api.ps1                        # API integration tests
 ```
 
 ### Legacy
+
 ```bash
 cd piloto-0/tests/artillery
 npx artillery run opening-window.yml       # Load tests only
 ```
 
 ### Stress Testing (All Pilots)
+
 ```bash
 # Run extreme concurrent load test
 pwsh scripts/EXTREME-load-test.ps1
@@ -373,7 +408,7 @@ pwsh scripts/EXTREME-load-test.ps1
 | **Latency Stability** | Degrades under stress | Remains stable | **.NET** |
 
 **Test Script:** `scripts/EXTREME-load-test.ps1`
-**Monitoring Dashboard:** Grafana at http://localhost:3002 - "Node.js vs .NET Comparative Analysis"
+**Monitoring Dashboard:** Grafana at <http://localhost:3002> - "Node.js vs .NET Comparative Analysis"
 
 ### Recommendation
 
@@ -386,15 +421,18 @@ Both implementations are functionally correct. However, stress testing reveals .
 ## Documentation
 
 ### For Technical Teams
+
 - [Architecture Overview](./docs/en/architecture/OVERVIEW.md) - System design and patterns
 - [Code Documentation Standards](./docs/en/standards/CODE_DOCUMENTATION_STANDARDS.md) - How to document code
 - [Pilot-0 Problems Analysis](./docs/en/architecture/PILOT0_PROBLEMS.md) - What went wrong and how it was fixed
 
 ### For Decision Makers
+
 - [Executive Summary (EN)](./docs/en/executive/EXECUTIVE_SUMMARY.md) - Business context and recommendations
 - [Resumen Ejecutivo (ES)](./docs/es/executive/RESUMEN_EJECUTIVO.md) - Contexto de negocio y recomendaciones
 
 ### For Developers
+
 - [Legacy Pilot README](./piloto-0/README.md) - Understanding the problems
 - [Node.js README](./piloto-NodeJs/README.md) - Setup and development guide
 - [.NET README](./piloto-Net/README.md) - Setup and development guide
@@ -424,11 +462,13 @@ Both are functionally production-ready. ✅ **.NET is recommended** due to super
 ## Getting Help
 
 **Technical Questions:**
+
 - See `/docs/en/architecture/OVERVIEW.md` for system design
 - Check code comments for specific implementation details
 - Review test files for usage examples
 
 **Business Questions:**
+
 - See `/docs/en/executive/EXECUTIVE_SUMMARY.md` for decision framework
 - Review performance metrics in documentation
 
@@ -444,18 +484,20 @@ MIT License — see [LICENSE](./LICENSE).
 
 1. **Review** [Executive Summary](./docs/en/executive/EXECUTIVE_SUMMARY.md) for comprehensive decision analysis
 2. **Run stress test** `pwsh scripts/EXTREME-load-test.ps1` to validate .NET advantages
-3. **Monitor in Grafana** http://localhost:3002 - "Node.js vs .NET Comparative Analysis" dashboard
+3. **Monitor in Grafana** <http://localhost:3002> - "Node.js vs .NET Comparative Analysis" dashboard
 4. **Review** [Performance Results](./docs/en/benchmarks/PERFORMANCE_RESULTS.md) for detailed metrics
 
 ### Recommended Deployment Path
 
 ✅ **Start with .NET pilot** for production deployment due to:
+
 - Proven latency stability under concurrent load (100-200ms p95 vs 500-1000ms)
 - Better hardware utilization (multi-core support)
 - Scalable ThreadPool architecture
 - Superior performance under realistic stress conditions
 
 **If you need Node.js:** The Node.js pilot remains an excellent choice for:
+
 - Low-moderate traffic scenarios (<50 concurrent users)
 - Teams with strong JavaScript/TypeScript expertise
 - I/O-bound workloads with minimal CPU processing
@@ -479,6 +521,7 @@ Este proyecto evalúa stacks tecnológicos modernos para un sistema de asignaci�
 ## Inicio Rápido
 
 ### Piloto Node.js
+
 ```bash
 cd piloto-NodeJs
 docker-compose up -d
@@ -488,6 +531,7 @@ docker-compose up -d
 ```
 
 ### Piloto .NET ⭐ **Recomendado**
+
 ```bash
 cd piloto-Net
 docker-compose up -d
@@ -497,6 +541,7 @@ docker-compose up -d
 ```
 
 ### Piloto Legacy
+
 ```bash
 cd piloto-0
 docker-compose up -d
@@ -506,13 +551,14 @@ docker-compose up -d
 ```
 
 ### Documentación de la API
+
 - **Especificación OpenAPI 3.0**:
   - Node.js: [`piloto-NodeJs/api-specification.json`](./piloto-NodeJs/api-specification.json)
   - .NET: [`piloto-Net/api-specification.json`](./piloto-Net/api-specification.json)
 - **Documentación Interactiva de la API (Swagger UI)**:
-  - Piloto Node.js: http://localhost:3000/api-docs
-  - Piloto .NET: http://localhost:5000/swagger
-  - Piloto Legacy: http://localhost:3001/api-docs
+  - Piloto Node.js: <http://localhost:3000/api-docs>
+  - Piloto .NET: <http://localhost:5000/swagger>
+  - Piloto Legacy: <http://localhost:3001/api-docs>
 - **Archivos de Peticiones HTTP** (VS Code, Visual Studio, Rider, Postman):
   - [piloto-Net/api-requests.http](./piloto-Net/api-requests.http)
   - [piloto-NodeJs/api-requests.http](./piloto-NodeJs/api-requests.http)
@@ -549,9 +595,11 @@ vacations-pilot/
 ## Descripción de los Pilotos
 
 ### Piloto-0 (Legacy - Para Comparación)
+
 **Implementación basada en MongoDB con problemas intencionales**
 
 **Problemas demostrados:**
+
 - ❌ Condiciones de carrera en asignación de slots
 - ❌ Sin soporte de transacciones
 - ❌ Sobreventa bajo carga concurrente
@@ -564,15 +612,18 @@ vacations-pilot/
 ---
 
 ### Piloto-NodeJs (Listo para Producción)
+
 **Arquitectura asíncrona moderna**
 
 **Stack Tecnológico:**
+
 - Node.js 20 + TypeScript
 - Express.js para manejo HTTP
 - MySQL 8.0 con TypeORM
 - Containerización con Docker
 
 **Características Clave:**
+
 - ✅ Asignación de slots basada en transacciones
 - ✅ Bloqueo pesimista (FOR UPDATE SKIP LOCKED)
 - ✅ Soporte de idempotencia
@@ -580,6 +631,7 @@ vacations-pilot/
 - ✅ Health checks y monitoreo
 
 **Aspectos Destacados de la Arquitectura:**
+
 - Modelo asíncrono orientado a eventos
 - Logging estructurado con IDs de correlación
 - Diseño de API RESTful
@@ -592,9 +644,11 @@ vacations-pilot/
 ---
 
 ### Piloto-Net (Listo para Producción) ⭐ **Recomendado**
+
 **Arquitectura compilada moderna con concurrencia superior**
 
 **Stack Tecnológico:**
+
 - .NET 9 + C# 13
 - ASP.NET Core para manejo HTTP
 - PostgreSQL 16 con Dapper
@@ -602,6 +656,7 @@ vacations-pilot/
 - Containerización con Docker
 
 **Características Clave:**
+
 - ✅ Asignación de slots basada en transacciones
 - ✅ Bloqueo pesimista (FOR UPDATE SKIP LOCKED)
 - ✅ Soporte de idempotencia
@@ -612,6 +667,7 @@ vacations-pilot/
 - ✅ **Rendimiento estable** (100-200ms p95 bajo carga extrema)
 
 **Aspectos Destacados de la Arquitectura:**
+
 - Modelo de ejecución multi-hilo con ThreadPool escalable
 - Endpoints de API mínima
 - Micro-ORM para rendimiento
@@ -627,9 +683,11 @@ vacations-pilot/
 ## Endpoints de API (Ambos Pilotos)
 
 ### POST `/requests/day`
+
 Asignar un día de vacaciones individual
 
 **Solicitud:**
+
 ```json
 {
   "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -640,14 +698,17 @@ Asignar un día de vacaciones individual
 ```
 
 **Respuestas:**
+
 - `200 OK` - Asignación exitosa
 - `409 Conflict` - No hay slots disponibles
 - `400 Bad Request` - Entrada inválida
 
 ### POST `/requests/week`
+
 Asignar 7 días consecutivos de vacaciones
 
 **Solicitud:**
+
 ```json
 {
   "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -658,11 +719,13 @@ Asignar 7 días consecutivos de vacaciones
 ```
 
 **Respuestas:**
+
 - `200 OK` - Semana asignada exitosamente
 - `409 Conflict` - No todos los 7 días disponibles
 - `400 Bad Request` - Entrada inválida
 
 ### GET `/health`
+
 Endpoint de verificación de salud
 
 ---
@@ -670,6 +733,7 @@ Endpoint de verificación de salud
 ## Características Clave (Ambas Implementaciones)
 
 ### Control de Concurrencia
+
 Ambos pilotos usan bloqueo pesimista a nivel de base de datos para prevenir condiciones de carrera.
 
 ```sql
@@ -681,12 +745,15 @@ LIMIT 1
 ```
 
 ### Idempotencia
+
 Las solicitudes duplicadas (debido a reintentos) se manejan de forma segura sin crear reservas duplicadas.
 
 ### Pista de Auditoría
+
 Cada intento de asignación se registra para depuración y cumplimiento.
 
 ### Asignación de Semana
+
 Los 7 días deben estar disponibles o la solicitud de semana completa falla (operación atómica).
 
 ---
@@ -694,6 +761,7 @@ Los 7 días deben estar disponibles o la solicitud de semana completa falla (ope
 ## Pruebas
 
 ### Node.js
+
 ```bash
 cd piloto-NodeJs/api
 npm test                                    # Pruebas unitarias
@@ -702,6 +770,7 @@ npx artillery run stress-controlled.yml    # Pruebas de carga
 ```
 
 ### .NET
+
 ```bash
 cd piloto-Net
 dotnet test                                 # Pruebas unitarias (requiere PostgreSQL ejecutándose)
@@ -710,6 +779,7 @@ pwsh ./test-api.ps1                        # Pruebas de integración
 ```
 
 ### Pruebas de Estrés (Ambos)
+
 ```bash
 # Ejecutar prueba de carga concurrente extrema
 pwsh scripts/EXTREME-load-test.ps1
@@ -738,7 +808,7 @@ pwsh scripts/EXTREME-load-test.ps1
 | **Estabilidad de Latencia** | Se degrada bajo estrés | Permanece estable | **.NET** |
 
 **Script de Prueba:** `scripts/EXTREME-load-test.ps1`
-**Dashboard de Monitoreo:** Grafana en http://localhost:3002 - "Node.js vs .NET Comparative Analysis"
+**Dashboard de Monitoreo:** Grafana en <http://localhost:3002> - "Node.js vs .NET Comparative Analysis"
 
 ### Recomendación
 
@@ -751,15 +821,18 @@ Ambas implementaciones son funcionalmente correctas. Sin embargo, las pruebas de
 ## Documentación
 
 ### Para Equipos Técnicos
+
 - [Resumen de Arquitectura](./docs/en/architecture/OVERVIEW.md) - Diseño del sistema y patrones
 - [Estándares de Documentación de Código](./docs/en/standards/CODE_DOCUMENTATION_STANDARDS.md) - Cómo documentar código
 - [Análisis de Problemas del Piloto-0](./docs/en/architecture/PILOT0_PROBLEMS.md) - Qué salió mal y cómo se arregló
 
 ### Para Tomadores de Decisiones
+
 - [Resumen Ejecutivo (ES)](./docs/es/executive/RESUMEN_EJECUTIVO.md) - Contexto de negocio y recomendaciones
 - [Executive Summary (EN)](./docs/en/executive/EXECUTIVE_SUMMARY.md) - Business context and recommendations
 
 ### Para Desarrolladores
+
 - [README del Piloto Legacy](./piloto-0/README.md) - Entendiendo los problemas
 - [README de Node.js](./piloto-NodeJs/README.md) - Guía de configuración y desarrollo
 - [README de .NET](./piloto-Net/README.md) - Guía de configuración y desarrollo
@@ -789,11 +862,13 @@ Ambos están funcionalmente listos para producción. ✅ **Se recomienda .NET** 
 ## Obtener Ayuda
 
 **Preguntas Técnicas:**
+
 - Ver `/docs/en/architecture/OVERVIEW.md` para diseño del sistema
 - Revisar comentarios en el código para detalles de implementación específicos
 - Revisar archivos de prueba para ejemplos de uso
 
 **Preguntas de Negocio:**
+
 - Ver `/docs/en/executive/EXECUTIVE_SUMMARY.md` para marco de decisión
 - Revisar métricas de rendimiento en documentación
 
@@ -809,18 +884,20 @@ Licencia MIT — ver [LICENSE](./LICENSE).
 
 1. **Revisar** [Resumen Ejecutivo](./docs/es/executive/RESUMEN_EJECUTIVO.md) para análisis de decisión comprehensivo
 2. **Ejecutar prueba de estrés** `pwsh scripts/EXTREME-load-test.ps1` para validar ventajas de .NET
-3. **Monitorear en Grafana** http://localhost:3002 - dashboard "Node.js vs .NET Comparative Analysis"
+3. **Monitorear en Grafana** <http://localhost:3002> - dashboard "Node.js vs .NET Comparative Analysis"
 4. **Revisar** [Resultados de Rendimiento](./docs/en/benchmarks/PERFORMANCE_RESULTS.md) para métricas detalladas
 
 ### Ruta de Despliegue Recomendada
 
 ✅ **Comenzar con el piloto .NET** para despliegue en producción debido a:
+
 - Estabilidad de latencia probada bajo carga concurrente (100-200ms p95 vs 500-1000ms)
 - Mejor utilización de hardware (soporte multi-núcleo)
 - Arquitectura escalable de ThreadPool
 - Rendimiento superior bajo condiciones de estrés realistas
 
 **Si necesita Node.js:** El piloto Node.js sigue siendo una excelente opción para:
+
 - Escenarios de tráfico bajo-moderado (<50 usuarios concurrentes)
 - Equipos con fuerte experiencia en JavaScript/TypeScript
 - Cargas de trabajo orientadas a I/O con procesamiento CPU mínimo
