@@ -103,27 +103,20 @@ await connection.ExecuteAsync(
 ### Mecanismo Clave
 
 ```mermaid
-sequenceDiagram
-    participant E1 as Empleado 1
-    participant E2 as Empleado 2
-    participant DB as Base de Datos
+flowchart TD
+  E1[Empleado 1] -->|SELECT ... FOR UPDATE SKIP LOCKED| DB[(Base de Datos)]
+  E2[Empleado 2] -->|SELECT ... FOR UPDATE SKIP LOCKED| DB
 
-    Note over E1,E2: Ambos solicitan el último espacio simultáneamente
+  DB -->|Slot 3 bloqueado| E1
+  DB -->|Sin slots libres| E2
 
-  E1->>DB: BEGIN; SELECT ... FOR UPDATE SKIP LOCKED
-  DB-->>E1: Bloqueo adquirido (slot 3)
+  E1 -->|UPDATE Slot 3 + COMMIT| DB
+  DB -->|OK| E1
 
-  E2->>DB: BEGIN; SELECT ... FOR UPDATE SKIP LOCKED
-  Note over DB: slot 3 bloqueado por E1 → saltarlo
-  DB-->>E2: Sin slots disponibles
+  E2 -->|ROLLBACK| DB
+  DB -->|409 Conflicto| E2
 
-  E1->>DB: UPDATE slot 3; COMMIT
-  DB-->>E1: Éxito
-
-  E2->>DB: ROLLBACK
-  DB-->>E2: 409 Conflicto
-
-  Note over E1,E2: Resultado claro: 1 éxito, 1 conflicto
+  classDef note fill:#fff6bf,stroke:#d4aa00,color:#333;
 ```
 
 ---
