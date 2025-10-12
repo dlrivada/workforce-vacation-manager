@@ -1,5 +1,7 @@
 # Vacations Pilot - Node.js Implementation
 
+**[🇪🇸 Leer en Español](#piloto-de-vacaciones---implementación-nodejs)** | **[🇬🇧 Read in English](#vacations-pilot---nodejs-implementation)**
+
 <!-- Tech Stack -->
 [![Node.js](https://img.shields.io/badge/Node.js-20.x-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)

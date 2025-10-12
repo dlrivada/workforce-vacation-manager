@@ -1,5 +1,7 @@
 # Vacations Pilot - .NET Implementation ⭐
 
+**[🇪🇸 Leer en Español](#piloto-de-vacaciones---implementación-net-)** | **[🇬🇧 Read in English](#vacations-pilot---net-implementation-)**
+
 <!-- Tech Stack -->
 [![.NET](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
 [![C#](https://img.shields.io/badge/C%23-13-239120?logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)

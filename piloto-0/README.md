@@ -1,5 +1,7 @@
 # Pilot-0 - Baseline Implementation (For Comparison)
 
+**[🇪🇸 Leer en Español](#piloto-0---implementación-base-para-comparación)** | **[🇬🇧 Read in English](#pilot-0---baseline-implementation-for-comparison)**
+
 **Status:** DEPRECATED - For educational and comparison purposes only
 
 **WARNING:** This implementation contains critical concurrency bugs that make it unsuitable for production use.

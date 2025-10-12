@@ -1,5 +1,7 @@
 # Vacation Management System - Pilot Comparison
 
+**[🇪🇸 Leer en Español](#sistema-de-gestión-de-vacaciones---comparación-de-pilotos)** | **[🇬🇧 Read in English](#vacation-management-system---pilot-comparison)**
+
 <!-- Tech Stack -->
 [![Node.js](https://img.shields.io/badge/Node.js-20.x-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
