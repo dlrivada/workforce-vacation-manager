@@ -12,12 +12,54 @@
 
 ## Contexto
 
-En el Piloto-0, las asignaciones de semana usaban un enfoque de bucle ingenuo y, tras la reciente revisión para documentar mejor el anti‑patrón, aplican un flujo de **verificar‑luego‑escribir (check‑then‑write)** en dos pasos sobre MongoDB:
+El problema central es el patrón no atómico de **verificar‑luego‑escribir (check‑then‑write)** para solicitudes de semana completa (7 días naturales). El flujo lee un snapshot de disponibilidad y, si “parece” suficiente, realiza 7 escrituras separadas sin transacción. Bajo concurrencia, el snapshot puede quedar obsoleto entre la verificación y las escrituras, generando semanas parciales o sobreasignaciones.
 
 - Paso 1: consultar un snapshot de capacidad y reservas para los 7 días.
-- Paso 2: si “parece” disponible, escribir las 7 reservas una a una sin transacción.
+- Paso 2: si parece disponible, escribir 7 registros/días uno a uno (sin transacción).
 
-Este diseño es intencionalmente no atómico y muestra la ventana de carrera entre consulta y escritura bajo alta concurrencia; además, carece de un mecanismo de reversión en caso de sobrecupo. Este ADR propone la solución correcta y atómica adoptada por los pilotos modernos (Node.js y .NET).
+Ventana de carrera en check‑then‑write:
+
+```mermaid
+sequenceDiagram
+  participant C1 as Cliente 1
+  participant C2 as Cliente 2
+  participant API as Servidor API
+  participant DB as Base de Datos
+
+  Note over C1,C2: Ambos solicitan la misma semana (7 días)
+
+  C1->>API: POST /requests/week (verificar)
+  activate API
+  API->>DB: LEER capacidades y reservas (7 días)
+  DB-->>API: Snapshot indica DISPONIBLE
+
+  C2->>API: POST /requests/week (verificar)
+  activate API
+  API->>DB: LEER capacidades (mismos 7 días)
+  DB-->>API: Snapshot también indica DISPONIBLE
+
+  Note over API: Ambos avanzan a escribir sin transacción
+
+  loop 7 escrituras separadas (C1)
+    API->>DB: ESCRIBIR día i para C1
+    DB-->>API: ok
+  end
+
+  loop 7 escrituras separadas (C2)
+    API->>DB: ESCRIBIR día i para C2
+    alt Día ya tomado por C1
+      DB-->>API: ❌ conflicto en día k
+      Note over API: C2 termina PARCIAL
+    else Aún libre
+      DB-->>API: ok
+    end
+  end
+
+  API-->>C1: 200 OK (podría ser parcial si un día posterior falla)
+  API-->>C2: 200 OK o fallo parcial
+
+  Note over C1,C2: Snapshot obsoleto → carreras → semanas parciales/sobrecupo
+```
 
 ```typescript
 // Piloto-0 (ANTI-PATRÓN): check-then-write no atómico en Mongo
@@ -43,20 +85,7 @@ async function allocateWeekLegacy(employeeId: string, startDay: string) {
 }
 ```
 
-**Escenario del Problema:**
-
-```mermaid
-flowchart TD
-  E[Empleado] -->|POST week| API[API]
-  API -->|asignar lunes| DB[(DB)]
-  DB -->|OK slot1| API
-  API -->|asignar martes| DB
-  DB -->|OK slot2| API
-  API -->|asignar miercoles| DB
-  DB -->|no slots| API
-  API -->|mantener dias asignados| DB
-  API -->|200 OK allocated| E
-```
+ 
 
 **Impacto en el Negocio:**
 
@@ -412,6 +441,29 @@ await saga.execute();
 **Por qué se rechazó:** Confirmación de dos fases con estado HELD logra la misma atomicidad con implementación más simple.
 
 ---
+
+### Alternativa 5: Transacciones Multidocumento de MongoDB
+
+**Enfoque:**
+
+```text
+Encapsular las 7 escrituras de días dentro de una transacción multidocumento de MongoDB.
+```
+
+**Pros:**
+
+- Ofrece atomicidad real para las 7 escrituras (en replica sets)
+- Mantiene el flujo de aplicación cercano al check‑then‑write original
+
+**Contras:**
+
+- Costes de escalabilidad y rendimiento bajo contención (bloqueos más largos, mayor latencia, más recursos)
+- Requiere replica sets; las transacciones entre shards añaden límites y complejidad
+- Límites prácticos (tamaño de documento, duración de transacción, presión en oplog, conflictos de escritura) provocan abortos/reintentos y timeouts
+- No existe un equivalente a SELECT ... FOR UPDATE SKIP LOCKED a nivel de fila; la contención se manifiesta distinto y puede hambrar competidores
+- Complejidad operativa (retryable writes, errores transaccionales transitorios) incrementa rutas de código y modos de fallo
+
+**Por qué se rechazó:** Nuestra carga se beneficia del bloqueo de grano fino y semánticas SKIP LOCKED disponibles en bases relacionales, ofreciendo rendimiento predecible bajo concurrencia con código más simple y menor riesgo operativo. La confirmación en dos fases con estado HELD en RDBMS se ajusta mejor a la regla de negocio y escala mejor para este caso.
 
 ## Notas de Implementación
 
