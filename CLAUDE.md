@@ -1,6 +1,6 @@
 # CLAUDE — Guía de colaboración para IA (estilo Claude)
 
-Última actualización: 2025-10-10
+Última actualización: 2025-10-12
 Ámbito: Documentación, programación, testing, observabilidad y mantenimiento del proyecto
 
 ## Objetivo
@@ -357,10 +357,10 @@ docker-compose up artillery
 
 El proyecto incluye scripts PowerShell para benchmarking, testing y gestión de datos. Tras limpieza del 2025-10-12, quedan **26 scripts activos** (13 movidos a backup).
 
-### Scripts raíz (8 scripts)
+### Scripts raíz (9 scripts)
 
 #### Benchmarking cruzado
-- **`start-benchmarks.ps1`**: Script principal de inicio de benchmarks
+- **`scripts/start-benchmarks.ps1`**: ⭐ Script principal de inicio de benchmarks y observabilidad
 - **`scripts/benchmark-nodejs.ps1`**: Benchmark completo piloto Node.js
 - **`scripts/benchmark-dotnet.ps1`**: Benchmark completo piloto .NET
 - **`scripts/run-benchmarks-comparison.ps1`**: Comparación automatizada entre pilotos
@@ -369,8 +369,9 @@ El proyecto incluye scripts PowerShell para benchmarking, testing y gestión de 
 - **`scripts/EXTREME-load-test.ps1`**: ⭐ Prueba de estrés extremo (usado en docs/observability)
 - **`scripts/generate-load-all-pilots.ps1`**: Generación de carga multi-piloto
 
-#### Análisis
+#### Análisis y utilidades
 - **`scripts/compare-results.ps1`**: Comparación y análisis de resultados de benchmarks
+- **`scripts/update_dashboards.py`**: Actualización de dashboards Grafana con etiquetas de piloto
 
 ### Scripts por piloto
 

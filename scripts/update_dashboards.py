@@ -146,13 +146,17 @@ def add_pilot_metrics(dashboard_path):
 
     return panels_updated, panels_skipped
 
-# Process all dashboards
+# Process all dashboards (paths relative to script location)
+script_dir = os.path.dirname(os.path.abspath(__file__))
+project_root = os.path.dirname(script_dir)
+dashboards_dir = os.path.join(project_root, "observability", "grafana", "dashboards")
+
 dashboards = [
-    "D:/Proyectos/Vacaciones/vacations-pilot/observability/grafana/dashboards/api-performance-dashboard.json",
-    "D:/Proyectos/Vacaciones/vacations-pilot/observability/grafana/dashboards/operational-health-dashboard.json",
-    "D:/Proyectos/Vacaciones/vacations-pilot/observability/grafana/dashboards/limits-scalability-dashboard.json",
-    "D:/Proyectos/Vacaciones/vacations-pilot/observability/grafana/dashboards/viability-dashboard.json",
-    "D:/Proyectos/Vacaciones/vacations-pilot/observability/grafana/dashboards/vacation-benchmark-dashboard.json"
+    os.path.join(dashboards_dir, "api-performance-dashboard.json"),
+    os.path.join(dashboards_dir, "operational-health-dashboard.json"),
+    os.path.join(dashboards_dir, "limits-scalability-dashboard.json"),
+    os.path.join(dashboards_dir, "viability-dashboard.json"),
+    os.path.join(dashboards_dir, "vacation-benchmark-dashboard.json")
 ]
 
 print("Starting dashboard updates...")
