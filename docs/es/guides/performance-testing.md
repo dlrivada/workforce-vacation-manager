@@ -6,25 +6,43 @@ Esta guía explica cómo ejecutar benchmarks de rendimiento en ambos pilotos Nod
 
 La configuración de benchmarks usa un **stack de observabilidad compartido** para monitorear ambos pilotos simultáneamente:
 
-```
-┌─────────────────────────────────────────────────────┐
-│         Stack de Observabilidad Compartido          │
-│  ┌──────────┐ ┌───────────┐ ┌──────┐ ┌──────────┐   │
-│  │ Grafana  │ │Prometheus │ │ Loki │ │  Jaeger  │   │
-│  └────┬─────┘ └─────┬─────┘ └──┬───┘ └────┬─────┘   │
-└───────┼─────────────┼──────────┼──────────┼─────────┘
-        │             │          │          │
-   ┌────┴─────────────┴──────────┴──────────┴──┐
-   │         red observability                 │
-   └──┬─────────────────────────────────────┬──┘
-      │                                     │
-┌─────┴────────┐                    ┌───────┴──────┐
-│ Piloto       │                    │ Piloto       │
-│ Node.js      │                    │ .NET         │
-│              │                    │              │
-│ API:3000     │                    │ API:5000     │
-│ MySQL        │                    │ PostgresSql  │
-└──────────────┘                    └──────────────┘
+```mermaid
+graph TB
+    subgraph ObsStack["Stack de Observabilidad Compartido"]
+        Grafana[Grafana :3002]
+        Prometheus[Prometheus :9090]
+        Loki[Loki :3100]
+        Jaeger[Jaeger :16686]
+    end
+
+    subgraph ObsNet["red observability"]
+        ObsStack
+    end
+
+    subgraph NodePilot["Piloto Node.js"]
+        NodeAPI[API :3000]
+        MySQL[(MySQL)]
+    end
+
+    subgraph DotNetPilot["Piloto .NET"]
+        DotNetAPI[API :5000]
+        PostgreSQL[(PostgreSQL)]
+    end
+
+    Grafana -.-> ObsNet
+    Prometheus -.-> ObsNet
+    Loki -.-> ObsNet
+    Jaeger -.-> ObsNet
+
+    ObsNet -.-> NodePilot
+    ObsNet -.-> DotNetPilot
+
+    NodeAPI --> MySQL
+    DotNetAPI --> PostgreSQL
+
+    style ObsStack fill:#e1f5ff,stroke:#333,stroke-width:2px
+    style NodePilot fill:#fff4e1,stroke:#333,stroke-width:2px
+    style DotNetPilot fill:#e8f5e9,stroke:#333,stroke-width:2px
 ```
 
 ## Inicio Rápido

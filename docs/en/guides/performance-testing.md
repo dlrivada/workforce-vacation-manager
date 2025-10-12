@@ -6,25 +6,43 @@ This guide explains how to run performance benchmarks on both Node.js and .NET p
 
 The benchmark setup uses a **shared observability stack** to monitor both pilots simultaneously:
 
-```
-┌─────────────────────────────────────────────────────┐
-│         Shared Observability Stack                  │
-│  ┌──────────┐ ┌───────────┐ ┌──────┐ ┌──────────┐   │
-│  │ Grafana  │ │Prometheus │ │ Loki │ │  Jaeger  │   │
-│  └────┬─────┘ └─────┬─────┘ └──┬───┘ └────┬─────┘   │
-└───────┼─────────────┼──────────┼──────────┼─────────┘
-        │             │          │          │
-   ┌────┴─────────────┴──────────┴──────────┴──┐
-   │         observability network             │
-   └──┬─────────────────────────────────────┬──┘
-      │                                     │
-┌─────┴────────┐                    ┌───────┴──────┐
-│ Node.js      │                    │ .NET         │
-│ Pilot        │                    │ Pilot        │
-│              │                    │              │
-│ API:3000     │                    │ API:5000     │
-│ MySQL        │                    │ PostgresSql  │
-└──────────────┘                    └──────────────┘
+```mermaid
+graph TB
+    subgraph ObsStack["Shared Observability Stack"]
+        Grafana[Grafana :3002]
+        Prometheus[Prometheus :9090]
+        Loki[Loki :3100]
+        Jaeger[Jaeger :16686]
+    end
+
+    subgraph ObsNet["observability network"]
+        ObsStack
+    end
+
+    subgraph NodePilot["Node.js Pilot"]
+        NodeAPI[API :3000]
+        MySQL[(MySQL)]
+    end
+
+    subgraph DotNetPilot[".NET Pilot"]
+        DotNetAPI[API :5000]
+        PostgreSQL[(PostgreSQL)]
+    end
+
+    Grafana -.-> ObsNet
+    Prometheus -.-> ObsNet
+    Loki -.-> ObsNet
+    Jaeger -.-> ObsNet
+
+    ObsNet -.-> NodePilot
+    ObsNet -.-> DotNetPilot
+
+    NodeAPI --> MySQL
+    DotNetAPI --> PostgreSQL
+
+    style ObsStack fill:#e1f5ff,stroke:#333,stroke-width:2px
+    style NodePilot fill:#fff4e1,stroke:#333,stroke-width:2px
+    style DotNetPilot fill:#e8f5e9,stroke:#333,stroke-width:2px
 ```
 
 ## Quick Start
