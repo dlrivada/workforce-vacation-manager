@@ -105,22 +105,20 @@ sequenceDiagram
 
     Note over E1,E2: Ambos solicitan el último espacio simultáneamente
 
-    E1->>DB: BEGIN; SELECT FOR UPDATE SKIP LOCKED
-    activate DB
-    DB-->>E1: Bloqueo adquirido, slot_3 devuelto
+  E1->>DB: BEGIN; SELECT ... FOR UPDATE SKIP LOCKED
+  DB-->>E1: Bloqueo adquirido (slot 3)
 
-    E2->>DB: BEGIN; SELECT FOR UPDATE SKIP LOCKED
-    Note over DB: slot_3 bloqueado por E1, saltarlo
-    DB-->>E2: No hay espacios sin bloquear disponibles
+  E2->>DB: BEGIN; SELECT ... FOR UPDATE SKIP LOCKED
+  Note over DB: slot 3 bloqueado por E1 → saltarlo
+  DB-->>E2: Sin slots disponibles
 
-    E1->>DB: UPDATE slot_3; COMMIT
-    deactivate DB
-    DB-->>E1: Éxito
+  E1->>DB: UPDATE slot 3; COMMIT
+  DB-->>E1: Éxito
 
-    E2->>DB: ROLLBACK
-    DB-->>E2: 409 Conflicto
+  E2->>DB: ROLLBACK
+  DB-->>E2: 409 Conflicto
 
-    Note over E1,E2: Resultado claro: 1 éxito, 1 conflicto
+  Note over E1,E2: Resultado claro: 1 éxito, 1 conflicto
 ```
 
 ---
