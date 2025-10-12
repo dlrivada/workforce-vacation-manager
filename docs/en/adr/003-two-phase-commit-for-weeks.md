@@ -258,59 +258,24 @@ public async Task<IActionResult> RequestWeek(
 ### State Machine
 
 ```mermaid
-stateDiagram-v2
-    [*] --> AVAILABLE: Slot created
-    AVAILABLE --> HELD: Phase 1: Reserve
-    HELD --> ALLOCATED: Phase 2: Commit (success)
-    HELD --> AVAILABLE: Rollback (failure)<br/>or Timeout (1 min)
-    ALLOCATED --> [*]: Employee takes vacation
-
-    note right of HELD
-        Temporary state
-        Auto-reverts after 1 minute
-        Prevents other allocations
-    end note
+flowchart TD
+  AVAILABLE[AVAILABLE] -->|hold| HELD[HELD]
+  HELD -->|confirm success| ALLOCATED[ALLOCATED]
+  HELD -->|rollback or timeout 1min| AVAILABLE
 ```
 
 ### Key Mechanism
 
 ```mermaid
-sequenceDiagram
-    participant E as Employee
-    participant API as API Server
-    participant DB as Database
-
-  Note over E: Request week: Dec 23-29
-
-    E->>API: POST /requests/week
-    activate API
-
-    API->>DB: BEGIN TRANSACTION
-
-  loop For each day (7 days)
-        API->>DB: SELECT FOR UPDATE SKIP LOCKED
-        alt Slot available
-            DB-->>API: slot_N
-            API->>DB: UPDATE status='HELD'
-        else No slot
-            API->>DB: ROLLBACK
-            API-->>E: 409 Conflict
-            deactivate API
-        end
-    end
-
-  Note over API,DB: All 7 slots HELD successfully
-
-    loop For each HELD slot
-        API->>DB: UPDATE status='ALLOCATED'
-    end
-
-    API->>DB: COMMIT
-    DB-->>API: Success
-  API-->>E: 200 OK {slotIds: [1,2,3,4,5,6,7]}
-    deactivate API
-
-  Note over E,DB: Atomic allocation:<br/>All 7 days or nothing
+flowchart TD
+  E[Employee] -->|POST week| API[API]
+  API -->|BEGIN| DB[(DB)]
+  API -->|for each day SELECT SKIP LOCKED| DB
+  DB -->|available| API
+  API -->|update to HELD| DB
+  API -->|if missing day ROLLBACK 409| E
+  API -->|if 7 HELD then ALLOCATED| DB
+  API -->|COMMIT 200 OK| E
 ```
 
 ---

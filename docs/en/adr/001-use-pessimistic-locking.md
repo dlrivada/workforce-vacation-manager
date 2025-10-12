@@ -98,29 +98,20 @@ await connection.ExecuteAsync(
 ### Key Mechanism
 
 ```mermaid
-sequenceDiagram
-    participant E1 as Employee 1
-    participant E2 as Employee 2
-    participant DB as Database
+flowchart TD
+  E1[Employee 1] -->|SELECT ... FOR UPDATE SKIP LOCKED| DB[(Database)]
+  E2[Employee 2] -->|SELECT ... FOR UPDATE SKIP LOCKED| DB
 
-    Note over E1,E2: Both request last slot simultaneously
+  DB -->|Slot 3 locked| E1
+  DB -->|No unlocked slots| E2
 
-    E1->>DB: BEGIN; SELECT FOR UPDATE SKIP LOCKED
-    activate DB
-    DB-->>E1: Lock acquired, slot_3 returned
+  E1 -->|UPDATE Slot 3 + COMMIT| DB
+  DB -->|OK| E1
 
-    E2->>DB: BEGIN; SELECT FOR UPDATE SKIP LOCKED
-    Note over DB: slot_3 locked by E1, skip it
-    DB-->>E2: No unlocked slots available
+  E2 -->|ROLLBACK| DB
+  DB -->|409 Conflict| E2
 
-    E1->>DB: UPDATE slot_3; COMMIT
-    deactivate DB
-    DB-->>E1: Success
-
-    E2->>DB: ROLLBACK
-    DB-->>E2: 409 Conflict
-
-    Note over E1,E2: Clear outcome: 1 success, 1 conflict
+  classDef note fill:#fff6bf,stroke:#d4aa00,color:#333;
 ```
 
 ---
