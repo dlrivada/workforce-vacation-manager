@@ -1,5 +1,6 @@
 # ADR-002: Implement Idempotency Pattern for Safe Retries
 
+<!-- markdownlint-disable MD036 -->
 **Status:** ✅ Accepted
 
 **Date:** 2025-10-01
@@ -7,6 +8,7 @@
 **Deciders:** Architecture Team, Development Team
 
 **Technical Story:** Pilot-0 allowed duplicate allocations when clients retried failed requests, causing silent double-bookings and data corruption.
+<!-- markdownlint-enable MD036 -->
 
 ---
 
@@ -27,6 +29,7 @@ app.post('/requests/day', async (req, res) => {
 ```
 
 **Problem Scenario:**
+
 ```mermaid
 sequenceDiagram
     participant C as Client
@@ -54,6 +57,7 @@ sequenceDiagram
 ```
 
 **Business Impact:**
+
 - Employee gets 2 vacation slots instead of 1 → Quota exceeded
 - Database integrity violated (should only have 3 slots per dept/day)
 - Silent corruption: No error, no alert, no audit trail
@@ -61,6 +65,7 @@ sequenceDiagram
 - Disputes arise when quota enforcement fails
 
 **Forces at Play:**
+
 - **Network unreliability:** Timeouts, packet loss, retries are inevitable
 - **User experience:** Clients MUST retry on failure for reliability
 - **Data integrity:** Each logical request should execute exactly once
@@ -76,6 +81,7 @@ We will implement **idempotency using client-generated idempotency keys** with d
 ### Implementation
 
 **Node.js (TypeORM + MySQL):**
+
 ```typescript
 @Post('/requests/day')
 async requestDay(
@@ -130,6 +136,7 @@ async requestDay(
 ```
 
 **Database Schema:**
+
 ```sql
 CREATE TABLE idempotency_keys (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -145,6 +152,7 @@ CREATE TABLE idempotency_keys (
 ```
 
 **.NET (Dapper + PostgreSQL):**
+
 ```csharp
 [HttpPost("requests/day")]
 public async Task<IActionResult> RequestDay(
@@ -281,6 +289,7 @@ sequenceDiagram
 ### Alternative 1: Server-Generated Request IDs
 
 **Approach:**
+
 ```typescript
 // Server generates ID on first request
 const requestId = uuid.v4();
@@ -289,10 +298,12 @@ await db.insert({ requestId, employeeId, slotId });
 ```
 
 **Pros:**
+
 - Server controls ID generation
 - No client-side logic needed
 
 **Cons:**
+
 - Doesn't solve the problem! Client doesn't know requestId before first call
 - On retry, client can't provide the original requestId
 - Forces GET-by-ID polling pattern (complex, slow)
@@ -304,16 +315,19 @@ await db.insert({ requestId, employeeId, slotId });
 ### Alternative 2: Unique Constraints on Business Keys
 
 **Approach:**
+
 ```sql
 ALTER TABLE day_slots ADD UNIQUE INDEX (day, employee_id, dept_id);
 -- Rely on database to reject duplicates
 ```
 
 **Pros:**
+
 - Simple, database-enforced
 - No additional tables needed
 
 **Cons:**
+
 - Employee can legitimately request multiple days (not a duplicate!)
 - Doesn't work for week allocations (needs 7 slots)
 - Error response (500 DB constraint violation) instead of success (200 with cached result)
@@ -326,6 +340,7 @@ ALTER TABLE day_slots ADD UNIQUE INDEX (day, employee_id, dept_id);
 ### Alternative 3: Distributed Lock with TTL
 
 **Approach:**
+
 ```typescript
 // Use Redis to lock request
 const lock = await redis.set(`lock:${employeeId}:${day}`, '1', 'EX', 60, 'NX');
@@ -336,10 +351,12 @@ if (!lock) {
 ```
 
 **Pros:**
+
 - Prevents concurrent duplicate requests
 - TTL auto-expires stale locks
 
 **Cons:**
+
 - Only prevents concurrent requests, not sequential retries
 - Doesn't store response for later retrieval
 - Adds Redis dependency
@@ -352,6 +369,7 @@ if (!lock) {
 ### Alternative 4: No Idempotency (Client Handles It)
 
 **Approach:**
+
 ```typescript
 // Client tracks sent requests
 const sentRequests = new Set();
@@ -363,10 +381,12 @@ await api.post('/requests/day', data);
 ```
 
 **Pros:**
+
 - No server-side implementation needed
 - Zero performance impact
 
 **Cons:**
+
 - Unreliable: Browser refresh, tab close, app crash = lost tracking
 - Doesn't work across devices (mobile + desktop)
 - Network-level retries (CDN, load balancer, proxy) bypass client
@@ -381,16 +401,19 @@ await api.post('/requests/day', data);
 ### Idempotency Key Format
 
 **Recommended format:**
-```
+
+```text
 {client_id}:{request_type}:{timestamp}:{random}
 ```
 
 **Example:**
-```
+
+```text
 web-app:day-request:1696176000:a3f7b2c1
 ```
 
 **Key generation (TypeScript):**
+
 ```typescript
 import { v4 as uuid } from 'uuid';
 
@@ -405,6 +428,7 @@ function generateIdempotencyKey(requestType: string): string {
 ### TTL and Cleanup
 
 **MySQL (Event Scheduler):**
+
 ```sql
 -- Enable event scheduler
 SET GLOBAL event_scheduler = ON;
@@ -418,6 +442,7 @@ DO
 ```
 
 **PostgreSQL (pg_cron extension):**
+
 ```sql
 -- Install extension
 CREATE EXTENSION pg_cron;
@@ -481,6 +506,7 @@ if (stored.requestHash !== hashRequest(req.body)) {
 ### Test: Retry After Timeout
 
 **Setup:**
+
 ```bash
 # First request (succeeds but client times out)
 curl -X POST http://localhost:3000/requests/day \
@@ -505,6 +531,7 @@ curl -X POST http://localhost:3000/requests/day \
 ```
 
 **Results:**
+
 - ✅ First request: Allocated slot_5, stored idempotency record
 - ✅ Retry request: Returned {slotId: 5} from cache (no new allocation)
 - ✅ Database: Exactly 1 slot allocated for EMP001
@@ -513,6 +540,7 @@ curl -X POST http://localhost:3000/requests/day \
 ### Test: 100 Concurrent Retries (Same Key)
 
 **Setup:**
+
 ```bash
 seq 1 100 | xargs -P 100 -I {} curl -X POST http://localhost:3000/requests/day \
   -H "Idempotency-Key: concurrent-retry-test" \
@@ -525,12 +553,14 @@ seq 1 100 | xargs -P 100 -I {} curl -X POST http://localhost:3000/requests/day \
 ```
 
 **Results:**
+
 - ✅ HTTP 200: 100 requests (all returned same slotId)
 - ✅ Database: Exactly 1 allocation
 - ✅ All responses identical: `{"slotId": 42}`
 - ✅ Idempotency table: 1 record (UNIQUE constraint prevented duplicates)
 
 **Pilot-0 (for comparison):**
+
 - ❌ HTTP 200: 100 requests
 - ❌ Database: 100 allocations (quota exceeded, corruption)
 - ❌ Responses: Different slotIds (42, 43, 44...)

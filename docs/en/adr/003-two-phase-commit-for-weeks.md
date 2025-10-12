@@ -1,5 +1,6 @@
 # ADR-003: Use Two-Phase Commit for Week Allocations
 
+<!-- markdownlint-disable MD036 -->
 **Status:** ✅ Accepted
 
 **Date:** 2025-10-01
@@ -7,6 +8,7 @@
 **Deciders:** Architecture Team, Development Team
 
 **Technical Story:** Pilot-0 allowed partial week allocations when some days were unavailable, leaving employees with incomplete weeks and violating business rules.
+<!-- markdownlint-enable MD036 -->
 
 ---
 
