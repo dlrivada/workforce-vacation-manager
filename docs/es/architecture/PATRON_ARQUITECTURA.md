@@ -19,15 +19,23 @@ Los tres pilotos implementan una **arquitectura monolítica de 3 capas (3-tier)*
 
 **Características:**
 
+- Separación de responsabilidades en tres capas distintas
+- Dependencias fluyen hacia abajo (Presentación → Negocio → Datos)
+- Cada capa solo conoce la capa inmediatamente inferior
+- Transacciones gestionadas en la capa de negocio
 
 **Capas:**
-   - `Services/` - Lógica de negocio
-```mermaid
-graph TB
-**Piloto-Net:**
 
-- Sin abstracción de repository; SQL directo con Dapper
-- Consultas parametrizadas mapeadas a POCOs
+1. **Capa de Presentación** - API/HTTP, rutas, controladores, validación
+2. **Capa de Lógica de Negocio** - Servicios, reglas de negocio, transacciones
+3. **Capa de Acceso a Datos** - Repositorios, entidades, ORM/micro-ORM
+
+```mermaid
+flowchart TD
+    Client[Cliente HTTP]
+
+    subgraph Presentation["CAPA DE PRESENTACIÓN"]
+        Routes[Rutas]
         Controllers[Controladores]
         Validation[Validación]
     end
@@ -38,11 +46,11 @@ graph TB
         Transactions[Gestión de Transacciones]
     end
 
-   subgraph Data["CAPA DE ACCESO A DATOS"]
+    subgraph Data["CAPA DE ACCESO A DATOS"]
         Repositories[Repositorios/Acceso a Datos]
-      Entities[Entidades/Modelos]
-      ORM[ORM - TypeORM/Dapper]
-   end
+        Entities[Entidades/Modelos]
+        ORM[ORM - TypeORM/Dapper]
+    end
 
     Database[(Base de Datos<br/>MySQL/PostgreSQL/MongoDB)]
 
