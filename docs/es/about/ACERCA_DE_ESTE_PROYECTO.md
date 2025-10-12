@@ -72,6 +72,7 @@ Este proyecto aprovecha la asistencia de IA (Claude Code) de manera intencional 
 ## Sala limpia y procedencia
 
 Para conocer el protocolo de desarrollo independiente, fuentes públicas usadas y evidencias de originalidad, consulta [PROCEDENCIA](../provenance/PROCEDENCIA.md).
+
 - 🐛 **Se requirió depuración y refinamiento extensivo** - La IA ayuda pero no es perfecta; la experiencia profesional fue esencial para la calidad
 - ✅ **Podría haber escrito todo este código manualmente** - Pero usar IA aseguró cero contaminación de trabajos previos
 
@@ -137,9 +138,9 @@ El problema de asignación de vacaciones puede ser ficticio, pero los patrones a
 
 ## Contacto y Perfil Profesional
 
-- **GitHub**: [Tu Perfil de GitHub]
-- **LinkedIn**: [Tu Perfil de LinkedIn]
-- **Email**: [Tu Email Profesional]
+- **GitHub**: [\[GitHub\]](https://github.com/dlrivada)
+- **LinkedIn**: [\[LinkedIn\]](https://www.linkedin.com/in/dlrivada/)
+- **Email**: <dlrivada@hotmail.com>
 
 ---
 
