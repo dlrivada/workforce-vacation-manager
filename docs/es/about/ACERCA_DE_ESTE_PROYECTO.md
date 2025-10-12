@@ -1,4 +1,3 @@
-```markdown
 # Acerca de Este Proyecto
 
 ## Propósito y Contexto
@@ -72,7 +71,7 @@ Este proyecto aprovecha la asistencia de IA (Claude Code) de manera intencional 
 
 ## Sala limpia y procedencia
 
-Para conocer el protocolo de desarrollo independiente, fuentes públicas usadas y evidencias de originalidad, consulta `docs/es/PROCEDENCIA.md`.
+Para conocer el protocolo de desarrollo independiente, fuentes públicas usadas y evidencias de originalidad, consulta [PROCEDENCIA](../provenance/PROCEDENCIA.md).
 - 🐛 **Se requirió depuración y refinamiento extensivo** - La IA ayuda pero no es perfecta; la experiencia profesional fue esencial para la calidad
 - ✅ **Podría haber escrito todo este código manualmente** - Pero usar IA aseguró cero contaminación de trabajos previos
 
@@ -145,4 +144,3 @@ El problema de asignación de vacaciones puede ser ficticio, pero los patrones a
 ---
 
 *Este proyecto muestra habilidades reales de arquitectura de software y liderazgo técnico de manera segura, legal y transparente. Todo el código es original, todas las decisiones están documentadas, y todas las lecciones son transferibles a entornos de producción.*
-```
