@@ -2,6 +2,26 @@
 
 **[🇪🇸 Leer en Español](#piloto-0---implementación-base-para-comparación)** | **[🇬🇧 Read in English](#pilot-0---baseline-implementation-for-comparison)**
 
+<!-- Tech Stack -->
+![MongoDB](https://img.shields.io/badge/MongoDB-5.0-47A248?logo=mongodb&logoColor=white)
+![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=node.js&logoColor=white)
+![Express.js](https://img.shields.io/badge/Express.js-4.x-000000?logo=express&logoColor=white)
+![Pug](https://img.shields.io/badge/Pug-Templates-A86454?logo=pug&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-5-7952B3?logo=bootstrap&logoColor=white)
+
+<!-- Testing -->
+![Mocha](https://img.shields.io/badge/Mocha-Tests-8D6748?logo=mocha&logoColor=white)
+![Chai](https://img.shields.io/badge/Chai-Assertions-A30701?logo=chai&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-14_passing_2_pending-yellow)
+
+<!-- DevOps -->
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Swagger](https://img.shields.io/badge/Swagger-OpenAPI-85EA2D?logo=swagger&logoColor=black)
+
+<!-- Status -->
+![Status](https://img.shields.io/badge/Status-DEPRECATED-red)
+![Purpose](https://img.shields.io/badge/Purpose-Educational_Only-orange)
+
 **Status:** DEPRECATED - For educational and comparison purposes only
 
 **WARNING:** This implementation contains critical concurrency bugs that make it unsuitable for production use.
