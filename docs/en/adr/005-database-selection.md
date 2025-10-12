@@ -15,6 +15,7 @@
 The vacation allocation system requires specific database features for correctness and performance:
 
 **Critical Requirements:**
+
 - `FOR UPDATE SKIP LOCKED` support (pessimistic locking without blocking)
 - ACID transactions (atomicity for week allocations)
 - JSON column support (audit trail details, idempotency responses)
@@ -22,12 +23,14 @@ The vacation allocation system requires specific database features for correctne
 - Index performance (multiple WHERE clauses, JSON path queries)
 
 **Non-Critical But Desired:**
+
 - Mature ecosystem (ORM support, tooling, community)
 - Docker support (dev/test/prod environments)
 - Cloud-ready (RDS, Aurora, Cloud SQL)
 - Cost efficiency (licensing, hosting)
 
 **Team Constraints:**
+
 - Node.js team familiar with MySQL (previous projects)
 - .NET team familiar with SQL Server (enterprise background)
 - DevOps team has PostgreSQL experience (other projects)
@@ -36,16 +39,20 @@ The vacation allocation system requires specific database features for correctne
 **Database Candidates:**
 
 **✅ Finalists (detailed comparison below):**
+
 1. **MySQL 8.0+** - Popular, mature, open-source RDBMS with `FOR UPDATE SKIP LOCKED`
 2. **PostgreSQL 14+** - Feature-rich, ACID-compliant, open-source RDBMS with superior JSON support
 3. **SQL Server 2019** - Enterprise-grade RDBMS, familiar to .NET team, commercial licensing
 
 **❌ Rejected early (missing critical requirements):**
+
 4. **MongoDB** ⚠️ - **Used in Pilot-0, caused critical production issues:**
-   - Race conditions from lack of row-level locking
-   - Overbooking and partial allocations under concurrent load
-   - No `FOR UPDATE SKIP LOCKED` equivalent
-   - **Executive decision required:** Migrate away from Pilot-0's database (detailed analysis in Alternative 5)
+
+- Race conditions from lack of row-level locking
+- Overbooking and partial allocations under concurrent load
+- No `FOR UPDATE SKIP LOCKED` equivalent
+- **Executive decision required:** Migrate away from Pilot-0's database (detailed analysis in Alternative 5)
+
 5. **SQLite** - No `FOR UPDATE SKIP LOCKED`, limited concurrency, not suitable for multi-user workloads
 6. **Cloud-specific databases** - Aurora Serverless, Cosmos DB, Cloud Spanner (vendor lock-in, high cost, feature gaps)
 7. **Other NoSQL** - DynamoDB, Cassandra, Redis (no pessimistic locking, no ACID with strong consistency)
@@ -60,6 +67,7 @@ We will use **MySQL 8.0+ for Node.js pilot** and **PostgreSQL 14+ for .NET pilot
 ### Rationale
 
 **Why MySQL for Node.js:**
+
 - Node.js team already familiar with MySQL
 - TypeORM has excellent MySQL support
 - MySQL 8.0+ supports `FOR UPDATE SKIP LOCKED` (since 8.0.1)
@@ -69,6 +77,7 @@ We will use **MySQL 8.0+ for Node.js pilot** and **PostgreSQL 14+ for .NET pilot
 - Aurora MySQL available for production (AWS)
 
 **Why PostgreSQL for .NET:**
+
 - .NET team wants to learn modern open-source database
 - PostgreSQL has superior JSON support (`jsonb` type, GIN indexes)
 - `FOR UPDATE SKIP LOCKED` supported since PostgreSQL 9.5
@@ -78,6 +87,7 @@ We will use **MySQL 8.0+ for Node.js pilot** and **PostgreSQL 14+ for .NET pilot
 - Better vacuum/MVCC for high-write workloads
 
 **Why Not SQL Server:**
+
 - Licensing costs ($1,000+ per core for Standard Edition)
 - Docker support limited on Linux (express edition constraints)
 - Team wants to evaluate open-source alternatives
@@ -86,6 +96,7 @@ We will use **MySQL 8.0+ for Node.js pilot** and **PostgreSQL 14+ for .NET pilot
 ### Implementation
 
 **Node.js + MySQL:**
+
 ```typescript
 // ormconfig.json
 {
@@ -113,6 +124,7 @@ const slot = await queryRunner.manager
 ```
 
 **Docker Compose (Node.js + MySQL):**
+
 ```yaml
 services:
   db-nodejs:
@@ -130,6 +142,7 @@ services:
 ```
 
 **.NET + PostgreSQL:**
+
 ```csharp
 // appsettings.json
 {
@@ -150,6 +163,7 @@ var slotId = await connection.QueryFirstOrDefaultAsync<int?>(
 ```
 
 **Docker Compose (.NET + PostgreSQL):**
+
 ```yaml
 services:
   db-dotnet:
@@ -216,15 +230,18 @@ services:
 ### Alternative 1: MySQL for Both Pilots
 
 **Approach:**
+
 - Use MySQL 8.0 for both Node.js and .NET pilots
 - Single database system to maintain
 
 **Pros:**
+
 - Simplified operations (one DB to manage)
 - Node.js team already familiar
 - TypeORM and Dapper both support MySQL
 
 **Cons:**
+
 - No PostgreSQL evaluation (missing learning opportunity)
 - .NET team doesn't learn new database
 - No performance comparison data
@@ -236,15 +253,18 @@ services:
 ### Alternative 2: PostgreSQL for Both Pilots
 
 **Approach:**
+
 - Use PostgreSQL 14 for both Node.js and .NET pilots
 - Single database system to maintain
 
 **Pros:**
+
 - Simplified operations (one DB to manage)
 - Superior JSON support (JSONB, GIN indexes)
 - Better concurrency model (MVCC)
 
 **Cons:**
+
 - Node.js team less familiar (learning curve)
 - No MySQL evaluation (missing comparison data)
 
@@ -255,15 +275,18 @@ services:
 ### Alternative 3: SQL Server for .NET Pilot
 
 **Approach:**
+
 - MySQL for Node.js, SQL Server for .NET
 - Leverage .NET team's existing SQL Server expertise
 
 **Pros:**
+
 - .NET team already expert with SQL Server
 - Enterprise-grade tooling (SSMS)
 - Native .NET integration (System.Data.SqlClient)
 
 **Cons:**
+
 - Licensing costs ($1,000+ per core for Standard)
 - No `FOR UPDATE SKIP LOCKED` (different locking model: READPAST hints)
 - Docker limitations (Express edition only, limited features)
@@ -276,15 +299,18 @@ services:
 ### Alternative 4: CockroachDB / Distributed SQL
 
 **Approach:**
+
 - Use distributed SQL database (CockroachDB, YugabyteDB)
 - Horizontal scalability, PostgreSQL-compatible
 
 **Pros:**
+
 - Built-in high availability
 - Horizontal scaling (add nodes)
 - PostgreSQL-compatible (Npgsql works)
 
 **Cons:**
+
 - Overkill for pilot (single-region, low traffic)
 - Added complexity (distributed consensus, cluster management)
 - Higher latency (distributed transactions)
@@ -297,10 +323,12 @@ services:
 ### Alternative 5: MongoDB (Pilot-0 Experience)
 
 **Approach:**
+
 - Use MongoDB as demonstrated in Pilot-0
 - Document-based storage with collections for employees, departments, slots
 
 **Pros:**
+
 - Schema flexibility (dynamic documents)
 - Horizontal scaling with sharding
 - Developer-friendly (JSON-like documents)
@@ -308,6 +336,7 @@ services:
 - Good for rapid prototyping
 
 **Cons:**
+
 - **Pilot-0 demonstrated critical problems:**
   - No row-level `FOR UPDATE SKIP LOCKED` equivalent
   - Multi-document transactions (4.0+) have limitations:
@@ -325,6 +354,7 @@ services:
 
 **Why rejected:**
 Pilot-0 implementation with MongoDB exposed fundamental issues for this workload:
+
 1. Lack of atomic row-level locking caused race conditions
 2. Multi-document transactions insufficient for high-concurrency slot allocation
 3. Check-then-write anti-pattern led to overbooking and partial allocations
@@ -337,16 +367,19 @@ Pilot-0 implementation with MongoDB exposed fundamental issues for this workload
 ### Alternative 6: SQLite
 
 **Approach:**
+
 - Use SQLite for embedded database simplicity
 - Single-file database, no server process
 
 **Pros:**
+
 - Zero configuration (no server setup)
 - Single file database (easy backup/restore)
 - Full SQL support with transactions
 - Good for development/testing
 
 **Cons:**
+
 - **No `FOR UPDATE SKIP LOCKED`** (critical requirement missing)
 - Limited concurrency (database-level locking)
 - Not suitable for high-write workloads (>100 concurrent writers)
@@ -355,6 +388,7 @@ Pilot-0 implementation with MongoDB exposed fundamental issues for this workload
 - Performance degrades with multiple concurrent writers
 
 **Why rejected:**
+
 - Missing critical `FOR UPDATE SKIP LOCKED` feature
 - Designed for embedded use, not concurrent multi-user server workloads
 - Would require application-level locking (complex, error-prone)
@@ -364,30 +398,37 @@ Pilot-0 implementation with MongoDB exposed fundamental issues for this workload
 ### Alternative 7: Cloud-Specific Databases (Aurora Serverless, Cosmos DB, Cloud Spanner)
 
 **Approach:**
+
 - Use cloud vendor-specific managed database services
 - Leverage vendor-optimized features
 
 **Options Evaluated:**
 
 #### Amazon Aurora Serverless (MySQL-compatible)
+
 **Pros:**
+
 - Auto-scaling compute (scale to zero)
 - MySQL 8.0 compatible (has `FOR UPDATE SKIP LOCKED`)
 - Managed service (backups, patching automatic)
 
 **Cons:**
+
 - Vendor lock-in (AWS-specific)
 - Cold start latency (up to 30s when scaling from zero)
 - More expensive than standard RDS MySQL
 - Overkill for pilot (serverless not needed)
 
 #### Azure Cosmos DB
+
 **Pros:**
+
 - Global distribution built-in
 - Multi-model (document, graph, key-value)
 - Guaranteed low latency (<10ms)
 
 **Cons:**
+
 - **No `FOR UPDATE SKIP LOCKED`** support
 - NoSQL limitations (same as MongoDB)
 - Expensive ($24/month minimum + usage)
@@ -395,12 +436,15 @@ Pilot-0 implementation with MongoDB exposed fundamental issues for this workload
 - Optimistic concurrency only (no pessimistic locking)
 
 #### Google Cloud Spanner
+
 **Pros:**
+
 - Global consistency + horizontal scaling
 - SQL interface with ACID transactions
 - Automatic sharding and replication
 
 **Cons:**
+
 - **No `FOR UPDATE SKIP LOCKED`** (uses `SELECT FOR UPDATE` without SKIP LOCKED)
 - Extremely expensive ($90/node/month minimum)
 - Overkill for single-region workload
@@ -408,6 +452,7 @@ Pilot-0 implementation with MongoDB exposed fundamental issues for this workload
 - Higher latency than regional databases
 
 **Why rejected for all:**
+
 1. **Vendor lock-in:** Pilot goal is to evaluate open-source, portable solutions
 2. **Cost:** 3-10x more expensive than open-source alternatives
 3. **Overkill:** Serverless/global distribution not needed for this workload
@@ -421,14 +466,17 @@ Pilot-0 implementation with MongoDB exposed fundamental issues for this workload
 ### Alternative 8: Other NoSQL Databases (DynamoDB, Cassandra, Redis)
 
 **Approach:**
+
 - Use key-value or wide-column stores for performance
 
 **Why rejected (all):**
+
 - **DynamoDB:** No `FOR UPDATE SKIP LOCKED`, optimistic locking only, vendor lock-in (AWS)
 - **Cassandra:** Eventually consistent (not suitable for strong consistency requirement), no ACID transactions, complex operational overhead
 - **Redis:** In-memory only (data loss risk), no complex queries, no `FOR UPDATE SKIP LOCKED`, used for caching not primary storage
 
 **Fundamental issue:** All NoSQL databases lack:
+
 1. Row-level pessimistic locking (`FOR UPDATE SKIP LOCKED`)
 2. ACID transactions with strong consistency
 3. Relational model (slots belong to employees, departments)
@@ -442,6 +490,7 @@ Vacation allocation is fundamentally a **relational, strongly-consistent, high-c
 ### Connection Pooling
 
 **MySQL (Node.js):**
+
 ```typescript
 // TypeORM automatically pools connections
 {
@@ -455,6 +504,7 @@ Vacation allocation is fundamentally a **relational, strongly-consistent, high-c
 ```
 
 **PostgreSQL (.NET):**
+
 ```csharp
 // Npgsql connection string
 "Maximum Pool Size=50;Minimum Pool Size=5;Connection Idle Lifetime=300;Connection Pruning Interval=10"
@@ -463,6 +513,7 @@ Vacation allocation is fundamentally a **relational, strongly-consistent, high-c
 ### JSON Queries
 
 **MySQL:**
+
 ```sql
 -- Extract JSON field
 SELECT id, details->>'$.slotId' as slot_id
@@ -474,6 +525,7 @@ CREATE INDEX idx_audit_day ON audit_events((details->>'$.day'));
 ```
 
 **PostgreSQL:**
+
 ```sql
 -- Extract JSONB field (native operator)
 SELECT id, details->>'slotId' as slot_id
@@ -557,6 +609,7 @@ volumes:
 ### Test: Concurrent Request Handling
 
 **Setup:**
+
 ```bash
 # 100 concurrent requests to each pilot
 # Node.js + MySQL
@@ -577,6 +630,7 @@ artillery quick --count 100 --num 200 http://localhost:5000/requests/day
 | DB Connection Pool Usage | ~40/50 | ~35/50 |
 
 **Analysis:**
+
 - Both databases handle concurrent load successfully
 - PostgreSQL + Dapper faster than MySQL + TypeORM (ORM overhead, not DB)
 - Both databases have headroom (pool usage < 80%)
@@ -584,23 +638,27 @@ artillery quick --count 100 --num 200 http://localhost:5000/requests/day
 ### Test: Lock Contention (100 Requests for 1 Slot)
 
 **MySQL:**
+
 ```bash
 seq 1 100 | xargs -P 100 -I {} curl http://localhost:3000/requests/day \
   -H "Idempotency-Key: mysql-{}" -d '{"day":"2025-12-25",...}'
 ```
 
 **Results:**
+
 - ✅ 1 success, 99 conflicts
 - ✅ No deadlocks, no timeouts
 - ✅ Mean response time: 23ms
 
 **PostgreSQL:**
+
 ```bash
 seq 1 100 | xargs -P 100 -I {} curl http://localhost:5000/requests/day \
   -H "Idempotency-Key: pg-{}" -d '{"day":"2025-12-25",...}'
 ```
 
 **Results:**
+
 - ✅ 1 success, 99 conflicts
 - ✅ No deadlocks, no timeouts
 - ✅ Mean response time: 1.2ms
