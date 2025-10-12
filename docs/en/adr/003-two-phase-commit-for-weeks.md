@@ -31,6 +31,37 @@ async function allocateWeek(employeeId: string, days: string[]) {
 }
 ```
 
+After a recent revision meant to better document the baseline anti‑pattern, Pilot‑0 now intentionally demonstrates a two‑step check‑then‑write flow on MongoDB for an entire week. This makes the race window between the read snapshot and the writes explicit under high concurrency, and there’s no transaction/rollback to keep the example didactic.
+
+- Step 1: query a snapshot of capacity and current allocations for all 7 natural days.
+- Step 2: if it “looks” available, write 7 separate day entries one by one without a transaction.
+
+This design is intentionally non‑atomic and showcases how overbooking and partial weeks can occur. This ADR proposes the correct atomic solution used by the modern pilots (Node.js and .NET).
+
+```typescript
+// Pilot-0 (ANTI-PATTERN): non-atomic check-then-write in Mongo
+// 1) Read snapshot (can be a false positive under concurrency)
+// 2) Write 7 days one by one (no transaction, no rollback)
+async function allocateWeekLegacy(employeeId: string, startDay: string) {
+  const days = range7(startDay);
+  const caps = await db.caps.find({ day: { $in: days } }).toArray();
+  const counts = await aggregateCounts(days);
+  if (someDayFull(caps, counts)) {
+    throw new Conflict('capacity snapshot not available for all 7 days');
+  }
+  const claimed: string[] = [];
+  for (const day of days) {
+    await db.employees.updateOne(
+      { employeeId },
+      { $push: { vacations: { day, period: '2026', dept: 'engineering' } } },
+      { upsert: true }
+    );
+    claimed.push(day);
+  }
+  return { status: 'SUCCESS_WEEK_LEGACY_CHECK_THEN_WRITE', claimed };
+}
+```
+
 **Problem Scenario:**
 ```mermaid
 sequenceDiagram
