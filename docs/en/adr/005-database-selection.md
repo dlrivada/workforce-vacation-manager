@@ -45,7 +45,7 @@ The vacation allocation system requires specific database features for correctne
 3. **SQL Server 2019** - Enterprise-grade RDBMS, familiar to .NET team, commercial licensing
 
 **❌ Rejected early (missing critical requirements)**
-~
+
 4. **MongoDB** ⚠️ - **Used in Pilot-0, caused critical production issues:**
 
 - Race conditions from lack of row-level locking
