@@ -34,9 +34,22 @@ El sistema de asignación de vacaciones requiere características específicas d
 - Presupuesto: Preferir código abierto (sin costos de licencias)
 
 **Candidatos de Base de Datos:**
-1. **MySQL 8.0+** - Popular, maduro, código abierto
-2. **PostgreSQL 12+** - Rico en características, compatible con ACID, código abierto
-3. **SQL Server** - Nivel empresarial, familiar para el equipo .NET, licencias comerciales
+
+**✅ Finalistas (comparación detallada abajo):**
+1. **MySQL 8.0+** - RDBMS popular, maduro, código abierto con `FOR UPDATE SKIP LOCKED`
+2. **PostgreSQL 14+** - RDBMS rico en características, compatible con ACID, código abierto con soporte JSON superior
+3. **SQL Server 2019** - RDBMS nivel empresarial, familiar para el equipo .NET, licencias comerciales
+
+**❌ Rechazadas temprano (requisitos críticos faltantes):**
+4. **MongoDB** ⚠️ - **Usada en Piloto-0, causó problemas críticos en producción:**
+   - Condiciones de carrera por falta de bloqueo a nivel de fila
+   - Sobreventa y asignaciones parciales bajo carga concurrente
+   - Sin equivalente de `FOR UPDATE SKIP LOCKED`
+   - **Decisión ejecutiva requerida:** Migrar fuera de la base de datos del Piloto-0 (análisis detallado en Alternativa 5)
+5. **SQLite** - Sin `FOR UPDATE SKIP LOCKED`, concurrencia limitada, no adecuada para cargas de trabajo multi-usuario
+6. **Bases de datos específicas de nube** - Aurora Serverless, Cosmos DB, Cloud Spanner (vendor lock-in, alto costo, brechas de características)
+7. **Otras NoSQL** - DynamoDB, Cassandra, Redis (sin bloqueo pesimista, sin ACID con consistencia fuerte)
+8. **SQL Distribuido** - CockroachDB, YugabyteDB (excesivo para piloto de región única, complejidad añadida)
 
 ---
 

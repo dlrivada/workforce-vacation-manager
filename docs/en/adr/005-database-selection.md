@@ -34,9 +34,22 @@ The vacation allocation system requires specific database features for correctne
 - Budget: Prefer open-source (no licensing costs)
 
 **Database Candidates:**
-1. **MySQL 8.0+** - Popular, mature, open-source
-2. **PostgreSQL 12+** - Feature-rich, ACID-compliant, open-source
-3. **SQL Server** - Enterprise-grade, familiar to .NET team, commercial licensing
+
+**✅ Finalists (detailed comparison below):**
+1. **MySQL 8.0+** - Popular, mature, open-source RDBMS with `FOR UPDATE SKIP LOCKED`
+2. **PostgreSQL 14+** - Feature-rich, ACID-compliant, open-source RDBMS with superior JSON support
+3. **SQL Server 2019** - Enterprise-grade RDBMS, familiar to .NET team, commercial licensing
+
+**❌ Rejected early (missing critical requirements):**
+4. **MongoDB** ⚠️ - **Used in Pilot-0, caused critical production issues:**
+   - Race conditions from lack of row-level locking
+   - Overbooking and partial allocations under concurrent load
+   - No `FOR UPDATE SKIP LOCKED` equivalent
+   - **Executive decision required:** Migrate away from Pilot-0's database (detailed analysis in Alternative 5)
+5. **SQLite** - No `FOR UPDATE SKIP LOCKED`, limited concurrency, not suitable for multi-user workloads
+6. **Cloud-specific databases** - Aurora Serverless, Cosmos DB, Cloud Spanner (vendor lock-in, high cost, feature gaps)
+7. **Other NoSQL** - DynamoDB, Cassandra, Redis (no pessimistic locking, no ACID with strong consistency)
+8. **Distributed SQL** - CockroachDB, YugabyteDB (overkill for single-region pilot, added complexity)
 
 ---
 
