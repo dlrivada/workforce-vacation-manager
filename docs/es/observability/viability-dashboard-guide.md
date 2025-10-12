@@ -655,7 +655,7 @@ sum(day_slots{status="ALLOCATED",idempotency_key!=""}) == sum(distinct(idempoten
 1. **Utilización de espacios < 20%**
    - Baja adopción - ¿capacitación de usuarios necesaria?
 
-2. **Std dev de distribución justa > 5 días**
+2. **Std dev de distribución justa > 7 días**
    - Posible inequidad - revisar algoritmo
 
 3. **Solo un tipo de petición activo**

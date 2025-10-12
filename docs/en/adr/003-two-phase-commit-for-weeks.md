@@ -38,7 +38,7 @@ sequenceDiagram
     participant API as API Server
     participant DB as Database
 
-    Note over E: Request week: Dec 23-27 (Mon-Fri)
+  Note over E: Request week: Dec 23-29 (7 days)
 
     E->>API: POST /requests/week
     activate API
@@ -57,7 +57,7 @@ sequenceDiagram
     API-->>E: 200 OK {allocated: [Mon, Tue]}
     deactivate API
 
-    Note over E,DB: Employee has 2/5 days<br/>Week is incomplete<br/>Cannot take vacation
+  Note over E,DB: Employee has 2/7 days<br/>Week is incomplete<br/>Cannot take vacation
 ```
 
 **Business Impact:**
@@ -68,10 +68,10 @@ sequenceDiagram
 - Quota tracking becomes inconsistent
 
 **Business Rule Violated:**
-> "A week allocation MUST succeed completely (all 5 days) or fail completely (0 days). Partial allocations are not allowed."
+> "A week allocation MUST succeed completely (all 7 natural days) or fail completely (0 days). Partial allocations are not allowed."
 
 **Forces at Play:**
-- **Atomicity:** All-or-nothing requirement for 5-day allocations
+- **Atomicity:** All-or-nothing requirement for 7-day allocations
 - **Concurrency:** Multiple employees requesting same week simultaneously
 - **Data consistency:** Database must always reflect valid state
 - **User clarity:** Clear success/failure, no ambiguous partial states
@@ -87,7 +87,7 @@ We will use a **two-phase commit pattern with HELD → ALLOCATED state transitio
 
 **Phase 1: Reserve (HELD)**
 ```typescript
-// Lock all 5 slots atomically, mark as HELD
+// Lock all 7 slots atomically, mark as HELD
 const queryRunner = this.connection.createQueryRunner();
 await queryRunner.startTransaction();
 
@@ -119,7 +119,7 @@ for (const day of days) {
 
 **Phase 2: Commit (ALLOCATED)**
 ```typescript
-// All 5 slots successfully held, now commit
+// All 7 slots successfully held, now commit
 for (const slot of heldSlots) {
   slot.status = 'ALLOCATED';
   slot.heldUntil = null;
@@ -246,14 +246,14 @@ sequenceDiagram
     participant API as API Server
     participant DB as Database
 
-    Note over E: Request week: Dec 23-27
+  Note over E: Request week: Dec 23-29
 
     E->>API: POST /requests/week
     activate API
 
     API->>DB: BEGIN TRANSACTION
 
-    loop For each day (Mon-Fri)
+  loop For each day (7 days)
         API->>DB: SELECT FOR UPDATE SKIP LOCKED
         alt Slot available
             DB-->>API: slot_N
@@ -265,7 +265,7 @@ sequenceDiagram
         end
     end
 
-    Note over API,DB: All 5 slots HELD successfully
+  Note over API,DB: All 7 slots HELD successfully
 
     loop For each HELD slot
         API->>DB: UPDATE status='ALLOCATED'
@@ -273,10 +273,10 @@ sequenceDiagram
 
     API->>DB: COMMIT
     DB-->>API: Success
-    API-->>E: 200 OK {slotIds: [1,2,3,4,5]}
+  API-->>E: 200 OK {slotIds: [1,2,3,4,5,6,7]}
     deactivate API
 
-    Note over E,DB: Atomic allocation:<br/>All 5 days or nothing
+  Note over E,DB: Atomic allocation:<br/>All 7 days or nothing
 ```
 
 ---
@@ -285,7 +285,7 @@ sequenceDiagram
 
 ### Positive Consequences
 
-- ✅ **Atomic Allocation:** All 5 days succeed or all 5 fail (no partial state)
+- ✅ **Atomic Allocation:** All 7 days succeed or all 7 fail (no partial state)
 - ✅ **Business Rule Enforcement:** Impossible to violate "full week or nothing" rule
 - ✅ **Clear Outcomes:** Employee gets definitive success or failure
 - ✅ **Database Consistency:** No orphaned partial allocations to clean up
@@ -359,9 +359,9 @@ FOR UPDATE;
 - Prevents concurrent modifications
 
 **Cons:**
-- Locks MORE rows than needed (all AVAILABLE slots for those days, not just 5)
+- Locks MORE rows than needed (all AVAILABLE slots for those days, not just 7)
 - High lock contention (blocks other employees requesting those days)
-- Can't use SKIP LOCKED (need specific 5 slots per employee)
+- Can't use SKIP LOCKED (need specific 7 slots per employee)
 - Deadlock risk if multiple employees request overlapping weeks
 
 **Why rejected:** Over-locking causes unnecessary contention. HELD state allows fine-grained locking.
@@ -379,7 +379,7 @@ for (const day of days) {
 }
 
 // If any day failed, rollback
-if (allocated.length < 5) {
+if (allocated.length < 7) {
   for (const slot of allocated) {
     await deallocateSlot(slot.id); // Set back to AVAILABLE
   }
@@ -517,7 +517,7 @@ curl -X POST http://localhost:3000/requests/week \
   -H "Idempotency-Key: week-test-success" \
   -H "Content-Type: application/json" \
   -d '{
-    "days": ["2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26", "2025-12-27"],
+    "days": ["2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26", "2025-12-27", "2025-12-28", "2025-12-29"],
     "employeeId": "EMP001",
     "deptId": "dept-test"
   }'
@@ -525,8 +525,8 @@ curl -X POST http://localhost:3000/requests/week \
 
 **Results:**
 - ✅ HTTP 200 OK
-- ✅ Response: `{"slotIds": [1, 2, 3, 4, 5]}`
-- ✅ Database: 5 slots ALLOCATED for EMP001
+- ✅ Response: `{"slotIds": [1, 2, 3, 4, 5, 6, 7]}`
+- ✅ Database: 7 slots ALLOCATED for EMP001
 - ✅ Database: 0 slots in HELD state (all committed)
 - ✅ Transaction duration: 47ms
 
@@ -539,11 +539,11 @@ curl -X POST http://localhost:3000/requests/day \
   -H "Idempotency-Key: block-dec25" \
   -d '{"day": "2025-12-25", "employeeId": "EMP999", ...}'
 
-# Try to allocate week including Dec 25
+# Try to allocate week (7 natural days) including Dec 25
 curl -X POST http://localhost:3000/requests/week \
   -H "Idempotency-Key: week-test-failure" \
   -d '{
-    "days": ["2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26", "2025-12-27"],
+    "days": ["2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26", "2025-12-27", "2025-12-28", "2025-12-29"],
     "employeeId": "EMP001",
     ...
   }'
@@ -579,7 +579,7 @@ seq 1 10 | xargs -P 10 -I {} curl -X POST http://localhost:3000/requests/week \
 **Results:**
 - ✅ HTTP 200: 1 request (one winner)
 - ✅ HTTP 409: 9 requests (clear failures)
-- ✅ Database: Exactly 5 slots ALLOCATED (one complete week)
+- ✅ Database: Exactly 7 slots ALLOCATED (one complete week)
 - ✅ Database: 0 slots in HELD state after completion
 - ✅ All 9 losers can retry immediately (no stuck locks)
 

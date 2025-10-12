@@ -315,7 +315,7 @@ ALTER TABLE day_slots ADD UNIQUE INDEX (day, employee_id, dept_id);
 
 **Cons:**
 - Employee can legitimately request multiple days (not a duplicate!)
-- Doesn't work for week allocations (needs 5 slots)
+- Doesn't work for week allocations (needs 7 slots)
 - Error response (500 DB constraint violation) instead of success (200 with cached result)
 - No way to return the original `slotId` on retry
 

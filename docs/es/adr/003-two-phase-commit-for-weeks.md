@@ -55,11 +55,11 @@ flowchart TD
 - Seguimiento de cuotas se vuelve inconsistente
 
 **Regla de Negocio Violada:**
-> "Una asignación de semana DEBE tener éxito completamente (los 5 días) o fallar completamente (0 días). No se permiten asignaciones parciales."
+> "Una asignación de semana DEBE tener éxito completamente (los 7 días naturales) o fallar completamente (0 días). No se permiten asignaciones parciales."
 
 **Fuerzas en Juego:**
 
-- **Atomicidad:** Requisito de todo o nada para asignaciones de 5 días
+- **Atomicidad:** Requisito de todo o nada para asignaciones de 7 días
 - **Concurrencia:** Múltiples empleados solicitando la misma semana simultáneamente
 - **Consistencia de datos:** La base de datos siempre debe reflejar un estado válido
 - **Claridad del usuario:** Éxito/fallo claro, sin estados parciales ambiguos
@@ -76,7 +76,7 @@ Usaremos un **patrón de confirmación de dos fases con transición de estado HE
 **Fase 1: Reservar (HELD)**
 
 ```typescript
-// Bloquear los 5 espacios atómicamente, marcar como HELD
+// Bloquear los 7 espacios atómicamente, marcar como HELD
 const queryRunner = this.connection.createQueryRunner();
 await queryRunner.startTransaction();
 
@@ -109,7 +109,7 @@ for (const day of days) {
 **Fase 2: Confirmar (ALLOCATED)**
 
 ```typescript
-// Los 5 espacios retenidos con éxito, ahora confirmar
+// Los 7 espacios retenidos con éxito, ahora confirmar
 for (const slot of heldSlots) {
   slot.status = 'ALLOCATED';
   slot.heldUntil = null;
@@ -232,7 +232,7 @@ flowchart TD
   DB -->|available| API
   API -->|update to HELD| DB
   API -->|if missing day ROLLBACK 409| E
-  API -->|if 5 held update to ALLOCATED| DB
+  API -->|si 7 HELD entonces ALLOCATED| DB
   API -->|COMMIT 200 OK| E
 ```
 
@@ -242,7 +242,7 @@ flowchart TD
 
 ### Consecuencias Positivas
 
-- ✅ **Asignación Atómica:** Los 5 días tienen éxito o los 5 fallan (sin estado parcial)
+- ✅ **Asignación Atómica:** Los 7 días tienen éxito o los 7 fallan (sin estado parcial)
 - ✅ **Aplicación de Regla de Negocio:** Imposible violar regla "semana completa o nada"
 - ✅ **Resultados Claros:** El empleado obtiene éxito o fallo definitivo
 - ✅ **Consistencia de Base de Datos:** Sin asignaciones parciales huérfanas que limpiar
@@ -491,7 +491,7 @@ curl -X POST http://localhost:3000/requests/week \
   -H "Idempotency-Key: week-test-success" \
   -H "Content-Type: application/json" \
   -d '{
-    "days": ["2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26", "2025-12-27"],
+    "days": ["2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26", "2025-12-27", "2025-12-28", "2025-12-29"],
     "employeeId": "EMP001",
     "deptId": "dept-test"
   }'
@@ -500,8 +500,8 @@ curl -X POST http://localhost:3000/requests/week \
 **Resultados:**
 
 - ✅ HTTP 200 OK
-- ✅ Respuesta: `{"slotIds": [1, 2, 3, 4, 5]}`
-- ✅ Base de datos: 5 espacios ALLOCATED para EMP001
+- ✅ Respuesta: `{"slotIds": [1, 2, 3, 4, 5, 6, 7]}`
+- ✅ Base de datos: 7 espacios ALLOCATED para EMP001
 - ✅ Base de datos: 0 espacios en estado HELD (todos confirmados)
 - ✅ Duración de transacción: 47ms
 
@@ -515,11 +515,11 @@ curl -X POST http://localhost:3000/requests/day \
   -H "Idempotency-Key: block-dec25" \
   -d '{"day": "2025-12-25", "employeeId": "EMP999", ...}'
 
-# Intentar asignar semana incluyendo 25 Dic
+# Intentar asignar semana (7 días naturales) incluyendo 25 Dic
 curl -X POST http://localhost:3000/requests/week \
   -H "Idempotency-Key: week-test-failure" \
   -d '{
-    "days": ["2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26", "2025-12-27"],
+    "days": ["2025-12-23", "2025-12-24", "2025-12-25", "2025-12-26", "2025-12-27", "2025-12-28", "2025-12-29"],
     "employeeId": "EMP001",
     ...
   }'
@@ -559,7 +559,7 @@ seq 1 10 | xargs -P 10 -I {} curl -X POST http://localhost:3000/requests/week \
 
 - ✅ HTTP 200: 1 solicitud (un ganador)
 - ✅ HTTP 409: 9 solicitudes (fallos claros)
-- ✅ Base de datos: Exactamente 5 espacios ALLOCATED (una semana completa)
+- ✅ Base de datos: Exactamente 7 espacios ALLOCATED (una semana completa)
 - ✅ Base de datos: 0 espacios en estado HELD después de completar
 - ✅ Todos los 9 perdedores pueden reintentar inmediatamente (sin bloqueos atascados)
 

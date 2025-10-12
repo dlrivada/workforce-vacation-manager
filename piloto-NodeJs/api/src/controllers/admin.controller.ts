@@ -110,8 +110,12 @@ export class AdminController {
       }
 
       if (employeeIdHex) {
-        const employeeBuffer = Buffer.from(employeeIdHex as string, 'hex');
-        query = query.andWhere('audit.employeeId = :employeeId', { employeeId: employeeBuffer });
+        // Filter by employeeId stored inside JSON payload (audit.data.employeeId)
+        // MySQL JSON_EXTRACT returns quoted string; use JSON_UNQUOTE for direct comparison
+        query = query.andWhere(
+          "JSON_UNQUOTE(JSON_EXTRACT(audit.data, '$.employeeId')) = :employeeHex",
+          { employeeHex: (employeeIdHex as string).toLowerCase() }
+        );
       }
 
       if (day) {
