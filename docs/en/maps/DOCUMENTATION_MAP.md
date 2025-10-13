@@ -1,8 +1,8 @@
 # Documentation Map - Vacation Allocation Pilot Project
 
-Last Updated: October 8, 2025
+Last Updated: October 13, 2025
 Language: English
-Version: 2.0
+Version: 2.1
 
 This document provides a complete map of all available documentation for the Vacation Allocation Pilot Project.
 
@@ -52,6 +52,7 @@ Location: `/docs/en/architecture/`
 | Document | Description | Key Topics |
 |----------|-------------|------------|
 | [OVERVIEW.md](../architecture/OVERVIEW.md) | Complete system architecture | Concurrency control, Locking strategy, Data model, Design patterns |
+| [STACK_EVOLUTION.md](../architecture/STACK_EVOLUTION.md) | Technology stack evolution and Tech Lead decision-making | MEAN→TypeScript→.NET progression, Team maturation, ROI analysis |
 | [PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) | Problems found in Pilot-0 and solutions | Race conditions, Idempotency, Atomicity, Audit trail |
 | [PARALLELISM_VS_CONCURRENCY.md](../architecture/PARALLELISM_VS_CONCURRENCY.md) | Clarifies .NET parallelism vs Node concurrency | ThreadPool, Event loop, Hardware utilization |
 
@@ -153,15 +154,16 @@ Key references:
 - Metrics endpoints (observability/overview.md)
 - Docker compose configurations (in pilot directories)
 
-### For Architects
+### For Architects & Tech Leads
 
 Start here:
 
 1. [EXECUTIVE_SUMMARY.md](../executive/EXECUTIVE_SUMMARY.md) - High-level overview
-2. [architecture/OVERVIEW.md](../architecture/OVERVIEW.md) - Complete architecture
-3. [architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) - Design decisions
-4. [architecture/PARALLELISM_VS_CONCURRENCY.md](../architecture/PARALLELISM_VS_CONCURRENCY.md) - Parallelism vs Concurrency
-5. [benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md) - Performance analysis
+2. [architecture/STACK_EVOLUTION.md](../architecture/STACK_EVOLUTION.md) - **Technology stack evolution and Tech Lead decision-making**
+3. [architecture/OVERVIEW.md](../architecture/OVERVIEW.md) - Complete architecture
+4. [architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) - Design decisions
+5. [architecture/PARALLELISM_VS_CONCURRENCY.md](../architecture/PARALLELISM_VS_CONCURRENCY.md) - Parallelism vs Concurrency
+6. [benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md) - Performance analysis
 
 ### For Decision Makers
 

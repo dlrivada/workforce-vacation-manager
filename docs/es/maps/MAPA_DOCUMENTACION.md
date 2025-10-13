@@ -1,8 +1,8 @@
 # Mapa de Documentación - Proyecto Piloto de Asignación de Vacaciones
 
-**Última Actualización:** 1 de octubre de 2025
+**Última Actualización:** 13 de octubre de 2025
 **Idioma:** Español
-**Versión:** 2.0
+**Versión:** 2.1
 
 Este documento proporciona un mapa completo de toda la documentación disponible para el Proyecto Piloto de Asignación de Vacaciones.
 
@@ -54,6 +54,7 @@ mindmap
 | Documento | Descripción | Temas Clave |
 |----------|-------------|------------|
 | [OVERVIEW.md](../architecture/OVERVIEW.md) | Arquitectura completa del sistema | Control de concurrencia, Estrategia de bloqueo, Modelo de datos, Patrones de diseño |
+| [STACK_EVOLUTION.md](../architecture/STACK_EVOLUTION.md) | Evolución del stack tecnológico y toma de decisiones del Tech Lead | Progresión MEAN→TypeScript→.NET, Maduración del equipo, Análisis ROI |
 | [PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) | Problemas encontrados en Pilot-0 y soluciones | Condiciones de carrera, Idempotencia, Atomicidad, Registro de auditoría |
 | [PARALELISMO_VS_CONCURRENCIA.md](../architecture/PARALELISMO_VS_CONCURRENCIA.md) | Aclara paralelismo en .NET vs concurrencia en Node | ThreadPool, Event loop, Uso de hardware |
 
@@ -126,12 +127,13 @@ mindmap
 2. [../observability/overview.md](../observability/overview.md) - Configuración de monitoreo
 3. [../guides/performance-testing.md](../guides/performance-testing.md) - Líneas base de rendimiento
 
-### Para Arquitectos
+### Para Arquitectos y Tech Leads
 1. [../executive/RESUMEN_EJECUTIVO.md](../executive/RESUMEN_EJECUTIVO.md) - Visión general de alto nivel
-2. [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md) - Arquitectura completa
-3. [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) - Decisiones de diseño
-4. [../architecture/PARALELISMO_VS_CONCURRENCIA.md](../architecture/PARALELISMO_VS_CONCURRENCIA.md) - Paralelismo vs Concurrencia
-5. [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md) - Análisis de rendimiento
+2. [../architecture/STACK_EVOLUTION.md](../architecture/STACK_EVOLUTION.md) - **Evolución del stack tecnológico y toma de decisiones del Tech Lead**
+3. [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md) - Arquitectura completa
+4. [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) - Decisiones de diseño
+5. [../architecture/PARALELISMO_VS_CONCURRENCIA.md](../architecture/PARALELISMO_VS_CONCURRENCIA.md) - Paralelismo vs Concurrencia
+6. [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md) - Análisis de rendimiento
 
 ### Para Tomadores de Decisiones
 1. [../executive/RESUMEN_EJECUTIVO.md](../executive/RESUMEN_EJECUTIVO.md) - Contexto de negocio
