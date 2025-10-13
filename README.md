@@ -42,10 +42,9 @@
 [![Node Coverage](./badges/node-coverage.svg)](./badges/node-coverage.svg)
 [![.NET Coverage](./badges/dotnet-coverage.svg)](./badges/dotnet-coverage.svg)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196)](https://www.conventionalcommits.org/)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](./CONTRIBUTING.md)
-[![Code of Conduct](https://img.shields.io/badge/Code%20of%20Conduct-%E2%9C%94-2ea44f)](./CODE_OF_CONDUCT.md)
 [![Windows](https://img.shields.io/badge/Windows-Supported-0078D6?logo=windows&logoColor=white)](#getting-help)
 [![Linux](https://img.shields.io/badge/Linux-Supported-FCC624?logo=linux&logoColor=000)](#getting-help)
+[![Private Repository](https://img.shields.io/badge/Repository-Private-red)](https://github.com/dlrivada/workforce-vacation-manager)
 
 This project evaluates modern technology stacks for a high-concurrency vacation allocation system.
 

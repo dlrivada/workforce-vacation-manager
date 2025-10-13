@@ -1,6 +1,6 @@
 # CLAUDE — Guía de colaboración para IA (estilo Claude)
 
-Última actualización: 2025-10-12
+Última actualización: 2025-10-13
 Ámbito: Documentación, programación, testing, observabilidad y mantenimiento del proyecto
 
 ## Objetivo
@@ -782,3 +782,49 @@ Regla general: medimos y elevamos la cobertura únicamente en la parte core que 
 - Node: el badge usa solo unit tests y excluye rutas/controladores/infra/legacy.
 - .NET: el badge se genera con Coverlet + ReportGenerator filtrando por `VacationApi.Services.*`.
 - Si un módulo no tiene sentido testearlo (p. ej., puro wiring o métricas), se excluye explícitamente mediante configuración.
+
+## Política de contribuciones y colaboración
+
+### Repositorio privado - Solo lectura para colaboradores
+
+Este es un **repositorio privado** con una política estricta de contribuciones:
+
+- **Propietario único**: Solo el propietario del repositorio (dlrivada) realiza commits y push de código
+- **Colaboradores**: Tienen acceso de **solo lectura** para:
+  - Clonar el repositorio
+  - Estudiar el código
+  - Ejecutar los pilotos localmente
+  - Revisar documentación
+- **NO se aceptan**:
+  - Pull requests externos
+  - Issues de contribución de código
+  - Forks con intención de merge
+
+### Configuración de GitHub recomendada
+
+Para reforzar esta política, configurar en GitHub:
+
+1. **Settings → Collaborators**: Asignar rol "Read" (no "Write" ni "Admin")
+2. **Settings → Branches → Branch protection rules** (para `main`):
+   - ✅ Require pull request reviews before merging (desactivado o solo owner)
+   - ✅ Dismiss stale pull request approvals when new commits are pushed
+   - ✅ Restrict who can push to matching branches → Solo owner
+3. **Settings → General → Features**:
+   - ✅ Issues: Desactivado (o solo para tracking interno)
+   - ✅ Discussions: Desactivado
+   - ✅ Projects: Opcional (solo owner)
+   - ❌ Wiki: Desactivado
+
+### Razones de esta política
+
+- **Proyecto de investigación personal**: Comparación técnica entre stacks
+- **Control de calidad**: Un solo autor garantiza coherencia arquitectural
+- **Documentación de aprendizaje**: El código documenta decisiones y experimentos personales
+- **Clean-room development**: Todo el código es original del propietario
+
+### Badges y documentación
+
+- ❌ NO usar badge "PRs Welcome"
+- ❌ NO crear archivos `CONTRIBUTING.md` o `CODE_OF_CONDUCT.md`
+- ✅ SÍ usar badge "Private Repository" en README.md
+- ✅ SÍ documentar la naturaleza privada del proyecto
