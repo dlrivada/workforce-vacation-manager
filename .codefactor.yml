@@ -1,0 +1,50 @@
+# CodeFactor configuration for workforce-vacation-manager
+# https://support.codefactor.io/i14-ignore-files-and-folders-using-glob-pattern
+
+# Exclude piloto-0 (baseline implementation)
+# This pilot intentionally demonstrates pre-modern patterns and architectural issues
+# to document problems that the modern pilots (piloto-NodeJs, piloto-Net) solve.
+exclude_patterns:
+  - "piloto-0/**"
+  - "piloto-0/**/*"
+
+# Exclude generated/vendor files
+  - "**/node_modules/**"
+  - "**/dist/**"
+  - "**/build/**"
+  - "**/coverage/**"
+  - "**/coveragereport-local/**"
+  - "**/TestResults/**"
+  - "**/bin/**"
+  - "**/obj/**"
+
+# Exclude documentation
+  - "docs/**"
+  - "*.md"
+
+# Exclude configuration files
+  - "*.json"
+  - "*.yml"
+  - "*.yaml"
+  - "docker-compose*.yml"
+  - "Dockerfile*"
+
+# Exclude frontend directories (presentation layer, not core backend logic)
+  - "piloto-Net/blazor-front/**"
+  - "piloto-Net/front/**"
+  - "piloto-NodeJs/front/**"
+
+# Exclude observability/infrastructure scripts
+  - "observability/**"
+  - "scripts/update_dashboards.py"
+
+# Languages to analyze (focus on backend)
+languages:
+  JS:
+    enabled: true
+  TS:
+    enabled: true
+  CS:
+    enabled: true
+  PS:
+    enabled: true
