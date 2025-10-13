@@ -42,8 +42,8 @@
 [![Node Coverage](./badges/node-coverage.svg)](./badges/node-coverage.svg)
 [![.NET Coverage](./badges/dotnet-coverage.svg)](./badges/dotnet-coverage.svg)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196)](https://www.conventionalcommits.org/)
-[![Windows](https://img.shields.io/badge/Windows-Supported-0078D6?logo=windows&logoColor=white)](#getting-help)
-[![Linux](https://img.shields.io/badge/Linux-Supported-FCC624?logo=linux&logoColor=000)](#getting-help)
+[![Windows](https://img.shields.io/badge/Windows-Required-0078D6?logo=windows&logoColor=white)](#requirements)
+[![Docker](https://img.shields.io/badge/Docker-Linux%20Containers-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/)
 [![Private Repository](https://img.shields.io/badge/Repository-Private-red)](https://github.com/dlrivada/workforce-vacation-manager)
 
 This project evaluates modern technology stacks for a high-concurrency vacation allocation system.
@@ -53,6 +53,34 @@ This project evaluates modern technology stacks for a high-concurrency vacation 
 [👔 Executive Summary](./docs/en/executive/EXECUTIVE_SUMMARY.md) | [👔 Resumen Ejecutivo](./docs/es/executive/RESUMEN_EJECUTIVO.md)
 
 [ℹ️ About This Project](./docs/en/about/ABOUT_THIS_PROJECT.md) | [ℹ️ Acerca de Este Proyecto](./docs/es/about/ACERCA_DE_ESTE_PROYECTO.md)
+
+---
+
+## Requirements
+
+### System Requirements
+
+- **Operating System**: Windows 10/11 (required for PowerShell scripts)
+- **Docker Desktop**: For running Linux containers (APIs and databases)
+- **PowerShell**: 5.1+ or PowerShell Core 7+ for management scripts
+- **Git**: For cloning the repository
+
+### Why Windows?
+
+This project includes **30+ PowerShell scripts** for:
+- Benchmarking (`benchmark-*.ps1`, `run-benchmarks-comparison.ps1`)
+- Load testing (`EXTREME-load-test.ps1`, `test-api.ps1`)
+- Data management (`initialize-test-data.ps1`, `reset-test-data.ps1`)
+- Coverage reporting (`run-coverage-local.ps1`)
+
+While the **APIs run in Linux Docker containers**, the management and testing infrastructure requires PowerShell.
+
+### Alternative: Linux/macOS with PowerShell Core
+
+You can run the APIs on Linux/macOS, but you'll need:
+- **PowerShell Core 7+** installed
+- Some scripts may require adjustments for cross-platform compatibility
+- Testing and benchmarking workflows were designed and validated on Windows
 
 ---
 
@@ -516,6 +544,34 @@ Este proyecto evalúa stacks tecnológicos modernos para un sistema de asignaci�
 [👔 Resumen Ejecutivo](./docs/es/executive/RESUMEN_EJECUTIVO.md) | [👔 Executive Summary](./docs/en/executive/EXECUTIVE_SUMMARY.md)
 
 [ℹ️ Acerca de Este Proyecto](./docs/es/about/ACERCA_DE_ESTE_PROYECTO.md) | [ℹ️ About This Project](./docs/en/about/ABOUT_THIS_PROJECT.md)
+
+---
+
+## Requisitos
+
+### Requisitos del Sistema
+
+- **Sistema Operativo**: Windows 10/11 (requerido para scripts PowerShell)
+- **Docker Desktop**: Para ejecutar contenedores Linux (APIs y bases de datos)
+- **PowerShell**: 5.1+ o PowerShell Core 7+ para scripts de gestión
+- **Git**: Para clonar el repositorio
+
+### ¿Por qué Windows?
+
+Este proyecto incluye **más de 30 scripts PowerShell** para:
+- Benchmarking (`benchmark-*.ps1`, `run-benchmarks-comparison.ps1`)
+- Pruebas de carga (`EXTREME-load-test.ps1`, `test-api.ps1`)
+- Gestión de datos (`initialize-test-data.ps1`, `reset-test-data.ps1`)
+- Reportes de cobertura (`run-coverage-local.ps1`)
+
+Aunque las **APIs corren en contenedores Docker Linux**, la infraestructura de gestión y pruebas requiere PowerShell.
+
+### Alternativa: Linux/macOS con PowerShell Core
+
+Puedes ejecutar las APIs en Linux/macOS, pero necesitarás:
+- **PowerShell Core 7+** instalado
+- Algunos scripts pueden requerir ajustes para compatibilidad multiplataforma
+- Los flujos de testing y benchmarking fueron diseñados y validados en Windows
 
 ---
 
