@@ -90,6 +90,9 @@ docker-compose*.yml linguist-vendored=true
 docker-compose*.yaml linguist-vendored=true
 .dockerignore linguist-vendored=true
 
+# Tooling and helper scripts - Infrastructure utilities, not backend business logic
+scripts/update_dashboards.py linguist-vendored=true
+
 # Exception: Keep API specs visible for documentation
 # api-specification.json linguist-documentation=true
 
