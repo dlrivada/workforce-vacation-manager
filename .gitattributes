@@ -49,9 +49,18 @@ jest.config.js linguist-vendored=true
 vite.config.js linguist-vendored=true
 vite.config.ts linguist-vendored=true
 
-# Templates
-*.pug linguist-language=Pug
-*.ejs linguist-language=EJS
+# Templates - Exclude from statistics (frontend presentation, not core logic)
+*.pug linguist-vendored=true
+*.ejs linguist-vendored=true
+*.hbs linguist-vendored=true
+*.handlebars linguist-vendored=true
+
+# Frontend assets - Exclude from statistics (presentation layer, not backend logic)
+*.html linguist-vendored=true
+*.css linguist-vendored=true
+*.scss linguist-vendored=true
+*.sass linguist-vendored=true
+*.less linguist-vendored=true
 
 # ============================================================================
 # Documentation - Exclude from statistics
@@ -61,9 +70,14 @@ vite.config.ts linguist-vendored=true
 *.md linguist-documentation=true
 docs/** linguist-documentation=true
 
-# API specifications
-*.json linguist-detectable=false
-api-specification.json linguist-detectable=true
+# API specifications and configuration files - Exclude from statistics
+*.json linguist-vendored=true
+*.yaml linguist-vendored=true
+*.yml linguist-vendored=true
+*.xml linguist-vendored=true
+
+# Exception: Keep API specs visible for documentation
+api-specification.json linguist-documentation=true
 
 # ============================================================================
 # Special Files
