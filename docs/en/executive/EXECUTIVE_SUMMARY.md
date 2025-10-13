@@ -16,6 +16,73 @@ The current vacation management system (Pilot-0) requires modernization to suppo
 
 ---
 
+## Problem Category: Limited Resource Allocation Under Concurrency
+
+### General Problem Definition
+
+This project addresses a **fundamental computer science challenge** that appears across industries:
+
+**"How to fairly and reliably allocate limited resources when multiple users compete simultaneously?"**
+
+### Core Technical Requirements
+
+1. **Atomicity**: All-or-nothing operations (no partial allocations)
+2. **Consistency**: Resource limits must never be exceeded
+3. **Isolation**: Concurrent requests must not interfere with each other
+4. **Durability**: Allocations must survive system failures
+5. **Fairness**: Equal opportunity for all users competing for resources
+
+### Real-World Applications
+
+The patterns, architectures, and techniques demonstrated in this vacation allocation system apply directly to:
+
+#### High-Stakes Resource Allocation
+- **Event Ticketing**: Concert/sports tickets with limited seating (Ticketmaster, StubHub)
+- **Travel Booking**: Flight seats, hotel rooms with overbooking prevention
+- **Restaurant Reservations**: Table management during peak hours (OpenTable)
+- **Medical Appointments**: Limited doctor/specialist availability slots
+- **Course Registration**: University class enrollment with capacity limits
+
+#### Financial & Transactional Systems
+- **Stock Trading**: Limited share allocations during IPOs or flash sales
+- **Auction Bidding**: Simultaneous bids for unique items (eBay live auctions)
+- **Limited-Time Offers**: Flash sales with finite inventory (e-commerce)
+- **Loyalty Program Rewards**: Limited redemption slots for high-value rewards
+
+#### Public Sector & Civic Applications
+- **License Plate Lotteries**: Limited vehicle registration slots (Singapore, China)
+- **Immigration Visa Appointments**: Limited embassy interview slots
+- **Hunting/Fishing Permits**: Limited seasonal permits for natural resources
+- **Public Housing Applications**: Limited affordable housing units
+- **Government Subsidies**: First-come, first-served grant allocations
+
+#### Gaming & Entertainment
+- **In-Game Item Drops**: Limited rare items in multiplayer games
+- **Beta Access Slots**: Limited early access to new software/games
+- **Tournament Registration**: Competitive gaming with participant caps
+- **Virtual Queue Systems**: Theme park ride reservations (Disney FastPass)
+
+#### Enterprise & B2B Applications
+- **Cloud Resource Quotas**: Limited compute/storage allocations
+- **API Rate Limiting**: Token bucket allocation for API calls
+- **Meeting Room Booking**: Shared workspace resource management
+- **Equipment Reservations**: Shared tools/vehicles in organizations
+- **Warehouse Slot Booking**: Limited loading dock time slots (logistics)
+
+### Why This Implementation Is Transferable
+
+The solution demonstrated here uses **technology-agnostic patterns**:
+
+1. **Pessimistic Locking** (`FOR UPDATE SKIP LOCKED`) - Works on any modern RDBMS
+2. **Idempotency Keys** - Prevents duplicate allocations regardless of domain
+3. **Transactional Integrity** - ACID properties apply universally
+4. **Audit Trail** - Regulatory compliance across industries
+5. **Fair Queuing** - First-come, first-served with deterministic ordering
+
+**Business Value**: Companies in any of these sectors can adapt this architecture with minimal changes to business logic, replacing "vacation slots" with "tickets," "appointments," "licenses," etc.
+
+---
+
 ## Solution Evaluation
 
 Two modern technology stacks were evaluated through fully-functional pilot implementations:

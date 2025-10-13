@@ -16,6 +16,73 @@ El sistema actual de gestión de vacaciones (Pilot-0) requiere modernización pa
 
 ---
 
+## Categoría del Problema: Asignación de Recursos Limitados Bajo Concurrencia
+
+### Definición General del Problema
+
+Este proyecto aborda un **desafío fundamental de ciencias de la computación** que aparece en múltiples industrias:
+
+**"¿Cómo asignar recursos limitados de manera justa y confiable cuando múltiples usuarios compiten simultáneamente?"**
+
+### Requisitos Técnicos Fundamentales
+
+1. **Atomicidad**: Operaciones todo-o-nada (sin asignaciones parciales)
+2. **Consistencia**: Los límites de recursos nunca deben excederse
+3. **Aislamiento**: Las solicitudes concurrentes no deben interferir entre sí
+4. **Durabilidad**: Las asignaciones deben sobrevivir a fallos del sistema
+5. **Equidad**: Igualdad de oportunidades para todos los usuarios compitiendo por recursos
+
+### Aplicaciones en el Mundo Real
+
+Los patrones, arquitecturas y técnicas demostrados en este sistema de asignación de vacaciones aplican directamente a:
+
+#### Asignación de Recursos de Alto Riesgo
+- **Venta de Entradas**: Conciertos/eventos deportivos con asientos limitados (Ticketmaster, StubHub)
+- **Reservas de Viajes**: Asientos de avión, habitaciones de hotel con prevención de sobreventa
+- **Reservas de Restaurantes**: Gestión de mesas durante horas pico (OpenTable)
+- **Citas Médicas**: Disponibilidad limitada de doctores/especialistas
+- **Inscripción a Cursos**: Matriculación universitaria con límites de capacidad
+
+#### Sistemas Financieros y Transaccionales
+- **Trading de Acciones**: Asignaciones limitadas de acciones durante IPOs o ventas flash
+- **Subastas**: Pujas simultáneas por artículos únicos (subastas en vivo de eBay)
+- **Ofertas por Tiempo Limitado**: Ventas flash con inventario finito (e-commerce)
+- **Recompensas de Programas de Lealtad**: Slots limitados de canje para recompensas de alto valor
+
+#### Sector Público y Aplicaciones Cívicas
+- **Loterías de Matrículas**: Slots limitados de registro vehicular (Singapur, China)
+- **Citas de Visas de Inmigración**: Slots limitados de entrevistas en embajadas
+- **Permisos de Caza/Pesca**: Permisos estacionales limitados para recursos naturales
+- **Solicitudes de Vivienda Pública**: Unidades limitadas de vivienda asequible
+- **Subsidios Gubernamentales**: Asignación de subvenciones por orden de llegada
+
+#### Gaming y Entretenimiento
+- **Drops de Objetos en Juegos**: Objetos raros limitados en juegos multijugador
+- **Slots de Acceso Beta**: Acceso temprano limitado a nuevos software/juegos
+- **Registro de Torneos**: Gaming competitivo con límites de participantes
+- **Sistemas de Cola Virtual**: Reservas de atracciones en parques temáticos (Disney FastPass)
+
+#### Aplicaciones Empresariales y B2B
+- **Cuotas de Recursos Cloud**: Asignaciones limitadas de cómputo/almacenamiento
+- **Limitación de Tasa de APIs**: Asignación de tokens bucket para llamadas API
+- **Reserva de Salas de Reuniones**: Gestión de recursos en espacios de trabajo compartidos
+- **Reservas de Equipamiento**: Herramientas/vehículos compartidos en organizaciones
+- **Reserva de Slots de Almacén**: Franjas limitadas de tiempo en muelles de carga (logística)
+
+### Por Qué Esta Implementación Es Transferible
+
+La solución demostrada aquí usa **patrones agnósticos de tecnología**:
+
+1. **Bloqueo Pesimista** (`FOR UPDATE SKIP LOCKED`) - Funciona en cualquier RDBMS moderno
+2. **Claves de Idempotencia** - Previene asignaciones duplicadas independientemente del dominio
+3. **Integridad Transaccional** - Propiedades ACID aplican universalmente
+4. **Registro de Auditoría** - Cumplimiento regulatorio en todas las industrias
+5. **Cola Justa** - Primero en llegar, primero en ser atendido con ordenamiento determinístico
+
+**Valor de Negocio**: Empresas en cualquiera de estos sectores pueden adaptar esta arquitectura con cambios mínimos en la lógica de negocio, reemplazando "slots de vacaciones" con "entradas," "citas," "licencias," etc.
+
+---
+
 ## Evaluación de Soluciones
 
 Dos stacks tecnológicos modernos fueron evaluados mediante implementaciones piloto completamente funcionales:
