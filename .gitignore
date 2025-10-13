@@ -39,11 +39,13 @@ Thumbs.db
 
 # Test coverage
 coverage/
+coveragereport-local/
 .nyc_output/
 TestResults/
 test-report/
 **/TestResults/
 **/test-report/
+**/lcov-report/
 
 # Temporary files
 tmp/

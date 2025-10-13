@@ -13,8 +13,10 @@
 **/dist/** linguist-generated=true
 **/build/** linguist-generated=true
 **/coverage/** linguist-generated=true
+**/coveragereport-local/** linguist-generated=true
 **/TestResults/** linguist-generated=true
 **/test-report/** linguist-generated=true
+**/lcov-report/** linguist-generated=true
 
 # Node.js dependencies (should be gitignored, but just in case)
 node_modules/** linguist-vendored=true
@@ -62,6 +64,12 @@ vite.config.ts linguist-vendored=true
 *.sass linguist-vendored=true
 *.less linguist-vendored=true
 
+# Frontend directories - Exclude from statistics
+piloto-Net/blazor-front/** linguist-vendored=true
+piloto-Net/front/** linguist-vendored=true
+piloto-NodeJs/front/** linguist-vendored=true
+piloto-0/views/** linguist-vendored=true
+
 # ============================================================================
 # Documentation - Exclude from statistics
 # ============================================================================
@@ -75,6 +83,10 @@ docs/** linguist-documentation=true
 *.yaml linguist-vendored=true
 *.yml linguist-vendored=true
 *.xml linguist-vendored=true
+
+# Docker compose files - Infrastructure as code, not primary business logic
+docker-compose*.yml linguist-vendored=true
+docker-compose*.yaml linguist-vendored=true
 
 # Exception: Keep API specs visible for documentation
 # api-specification.json linguist-documentation=true
