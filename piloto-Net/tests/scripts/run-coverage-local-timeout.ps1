@@ -16,11 +16,23 @@ try {
     $completed = ($job.State -eq 'Completed')
 } finally {
     if (-not $completed) {
-        try { Stop-Job -Job $job | Out-Null } catch {}
+        try {
+            Stop-Job -Job $job | Out-Null
+        } catch {
+            Write-Warning "Failed to stop job: $_"
+        }
         Write-Host "Timeout alcanzado (${TimeoutSec}s). Script detenido." -ForegroundColor Yellow
     }
-    try { Receive-Job -Job $job -Keep | Out-Host } catch {}
-    try { Remove-Job -Job $job -Force | Out-Null } catch {}
+    try {
+        Receive-Job -Job $job -Keep | Out-Host
+    } catch {
+        Write-Warning "Failed to receive job output: $_"
+    }
+    try {
+        Remove-Job -Job $job -Force | Out-Null
+    } catch {
+        Write-Debug "Failed to remove job: $_"
+    }
 }
 
 if (-not $completed) { exit 1 } else { exit 0 }

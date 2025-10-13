@@ -13,7 +13,10 @@ function Wait-Port([int]$Port, [int]$TimeoutSec = 60) {
             $ok = $async.AsyncWaitHandle.WaitOne(500)
             if ($ok -and $client.Connected) { $client.Close(); return $true }
             $client.Close()
-        } catch {}
+        } catch {
+            # Connection refused or timeout - expected when service is not ready yet
+            Write-Debug "Port $Port not ready: $_"
+        }
         Start-Sleep -Milliseconds 500
     }
     throw "Timeout esperando puerto $Port"
@@ -39,7 +42,13 @@ $repoRoot = Resolve-Path "$PSScriptRoot\..\..\.." | Select-Object -ExpandPropert
 Push-Location $repoRoot
 
 # Restaurar herramientas si es necesario
-try { reportgenerator -? | Out-Null } catch { dotnet tool install --global dotnet-reportgenerator-globaltool | Out-Null; $env:PATH += ";$env:USERPROFILE\.dotnet\tools" }
+try {
+    reportgenerator -? | Out-Null
+} catch {
+    Write-Host "Installing reportgenerator tool..."
+    dotnet tool install --global dotnet-reportgenerator-globaltool | Out-Null
+    $env:PATH += ";$env:USERPROFILE\.dotnet\tools"
+}
 
 Write-Host "Ejecutando tests con cobertura filtrada (Coverlet runsettings)..."
 $runsettings = Join-Path $repoRoot 'coverlet.runsettings'
