@@ -77,7 +77,7 @@ docs/** linguist-documentation=true
 *.xml linguist-vendored=true
 
 # Exception: Keep API specs visible for documentation
-api-specification.json linguist-documentation=true
+# api-specification.json linguist-documentation=true
 
 # ============================================================================
 # Special Files
