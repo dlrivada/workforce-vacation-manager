@@ -84,9 +84,11 @@ docs/** linguist-documentation=true
 *.yml linguist-vendored=true
 *.xml linguist-vendored=true
 
-# Docker compose files - Infrastructure as code, not primary business logic
+# Docker files - Infrastructure as code, not primary business logic
+Dockerfile* linguist-vendored=true
 docker-compose*.yml linguist-vendored=true
 docker-compose*.yaml linguist-vendored=true
+.dockerignore linguist-vendored=true
 
 # Exception: Keep API specs visible for documentation
 # api-specification.json linguist-documentation=true
