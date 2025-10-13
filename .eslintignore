@@ -1,0 +1,37 @@
+# ESLint ignore patterns for CodeFactor
+
+# Exclude piloto-0 (baseline implementation with intentional pre-modern patterns)
+piloto-0/
+piloto-0/**
+piloto-0/**/*
+
+# Exclude generated/vendor files
+node_modules/
+dist/
+build/
+coverage/
+coveragereport-local/
+**/node_modules/
+**/dist/
+**/build/
+**/coverage/
+
+# Exclude .NET artifacts
+bin/
+obj/
+**/bin/
+**/obj/
+
+# Exclude frontend directories
+piloto-Net/blazor-front/
+piloto-Net/front/
+piloto-NodeJs/front/
+
+# Exclude observability
+observability/
+
+# Exclude configuration files
+*.config.js
+jest.config.js
+vite.config.js
+vite.config.ts
