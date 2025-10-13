@@ -10,6 +10,7 @@ build/
 *.js
 *.js.map
 !*.config.js
+!piloto-0/**/*.js
 
 # Environment variables
 .env
