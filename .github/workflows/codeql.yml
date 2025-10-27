@@ -82,7 +82,7 @@ jobs:
           upload: false
           output: codeql-results
       - name: Upload CodeQL SARIF as artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: codeql-sarif-${{ matrix.language }}
           path: codeql-results/*.sarif
