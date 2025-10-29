@@ -19,7 +19,21 @@
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
+    <PackageReference Include="coverlet.msbuild" Version="6.0.2">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
+
+  <!-- Code Coverage Configuration -->
+  <PropertyGroup>
+    <!-- Include only pure function namespaces -->
+    <CoverletOutputFormat>json,lcov,opencover</CoverletOutputFormat>
+    <CoverletOutput>./coverage/</CoverletOutput>
+    <Include>[VacationApi]VacationApi.Domain.Logic.*,[VacationApi]VacationApi.Domain.Validation.*</Include>
+    <Exclude>[VacationApi]VacationApi.Services.*,[VacationApi]VacationApi.Endpoints.*,[VacationApi]VacationApi.Data.*,[VacationApi]VacationApi.Models.*</Exclude>
+    <ExcludeByAttribute>GeneratedCodeAttribute,CompilerGeneratedAttribute</ExcludeByAttribute>
+  </PropertyGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\src\Api\Api.csproj" />
