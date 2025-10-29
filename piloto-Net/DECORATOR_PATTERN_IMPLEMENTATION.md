@@ -137,6 +137,7 @@ services.Decorate<IVacationService, RateLimitingVacationServiceDecorator>();
 ```
 
 **Ventajas de Scrutor**:
+
 - ✅ Registro automático de decoradores
 - ✅ Orden declarativo y claro
 - ✅ No requiere factory methods manuales
@@ -147,17 +148,20 @@ services.Decorate<IVacationService, RateLimitingVacationServiceDecorator>();
 ### 1. Circuit Breaker
 
 **Configuración**:
+
 - Abre el circuito después de **5 fallos consecutivos** de infraestructura
 - Permanece abierto **30 segundos** antes de probar recuperación
 - Solo abre en errores de infraestructura (DB, Redis, red/IO)
 - **NO** abre en errores de validación o lógica de negocio
 
 **Estados**:
+
 - **CLOSED**: Operación normal, requests pasan
 - **OPEN**: Demasiados fallos, fail-fast sin llamar al servicio interno
 - **HALF-OPEN**: Probando recuperación, permite requests limitados
 
 **Errores que abren el circuito**:
+
 - `TimeoutException` (incluye RedisTimeoutException)
 - `NpgsqlException` (PostgreSQL)
 - `RedisConnectionException`
@@ -168,11 +172,13 @@ services.Decorate<IVacationService, RateLimitingVacationServiceDecorator>();
 ### 2. Retry
 
 **Configuración**:
+
 - **3 intentos** con backoff exponencial: 100ms → 200ms → 400ms
 - Solo reintenta errores transitorios (timeouts, conexiones)
 - **NO** reintenta errores de validación o lógica de negocio
 
 **Errores que se reintentan**:
+
 - `TimeoutException`
 - `NpgsqlException` (solo si `IsTransient == true`)
 - `RedisConnectionException`
@@ -183,6 +189,7 @@ services.Decorate<IVacationService, RateLimitingVacationServiceDecorator>();
 ### 3. Rate Limiting
 
 **Configuración**:
+
 - **100 requests por segundo** con burst allowance de 20
 - Fail-fast (rechaza inmediatamente, sin hacer cola)
 - Protege PostgreSQL y Redis de sobrecarga
@@ -196,17 +203,20 @@ services.Decorate<IVacationService, RateLimitingVacationServiceDecorator>();
 Validaciones de seguridad e infraestructura (separadas de validación de dominio):
 
 **Límites de longitud** (prevención de SQL injection y DoS):
+
 - **IDs**: max 64 caracteres (MongoDB hex = 32, permitiendo margen)
 - **Fechas**: max 32 caracteres (YYYY-MM-DD = 10, permite ISO)
 - **Idempotency keys**: max 128 caracteres
 - **Trace/Request IDs**: max 128 caracteres
 
 **Validaciones**:
+
 - Campos requeridos no null/empty/whitespace
 - Parámetros opcionales válidos si provistos
 - Logging de fallas de validación
 
 **Separación de responsabilidades**:
+
 - `RequestValidation` (dominio): Reglas de negocio (hex format, rango fechas)
 - `ValidationDecorator` (infraestructura): Seguridad (longitudes, nulls)
 
@@ -217,6 +227,7 @@ Validaciones de seguridad e infraestructura (separadas de validación de dominio
 Proporciona audit trail completo para compliance regulatorio (SOX, GDPR, HIPAA, etc.):
 
 **Información capturada**:
+
 - Tipo de operación (AllocateDay, AllocateWeek, CleanupExpired)
 - Parámetros de request (period, department, employee, date)
 - IDs de correlación (operation, trace, request, idempotency)
@@ -225,17 +236,20 @@ Proporciona audit trail completo para compliance regulatorio (SOX, GDPR, HIPAA, 
 - Timestamp UTC (automático vía ILogger)
 
 **Prefijos de logs**:
+
 - `AUDIT_START`: Inicio de operación
 - `AUDIT_SUCCESS`: Operación exitosa
 - `AUDIT_FAILURE`: Operación fallida (error de negocio)
 - `AUDIT_EXCEPTION`: Excepción inesperada
 
 **Características**:
+
 - Registra **TODAS** las operaciones (éxitos y fallos)
 - No-bloqueante (fallos de auditoría no fallan la operación)
 - Posicionado tarde en el chain para capturar estado final después de reintentos, circuit breaker, etc.
 
 **Diferencia con VacationService audit**:
+
 - VacationService: Audit de negocio en DB (transaccional)
 - AuditingDecorator: Audit de compliance en logs (observabilidad)
 - **Ambos necesarios**: DB para negocio, logs para compliance/seguridad
@@ -249,6 +263,7 @@ vacation_allocations_total{operation, status, result}
 ```
 
 **Labels**:
+
 - `operation`: `alloc_day`, `alloc_week`, `cleanup`
 - `status`: `success`, `error`
 - `result`: `success`, `full`, `failed`
@@ -290,22 +305,26 @@ Número de slots limpiados en la última operación de cleanup.
 ### Formato de logs
 
 **Entrada**:
+
 ```
 [INF] AllocateDayAsync called: Employee=abc...123, Day=2026-01-15, Dept=def...456
       TraceId=xyz789, RequestId=req123, IdempotencyKey=idem-abc
 ```
 
 **Salida exitosa**:
+
 ```
 [INF] AllocateDayAsync completed: Status=SUCCESS, SlotId=42, Duration=123ms
 ```
 
 **Salida con error**:
+
 ```
 [ERR] AllocateDayAsync failed: Error=FULL: No slots available, Duration=45ms
 ```
 
 **Auditoría**:
+
 ```
 [INF] AUDIT_START: AllocateDay | OperationId=xyz | TraceId=abc | ...
 [INF] AUDIT_SUCCESS: AllocateDay | OperationId=xyz | Status=SUCCESS | SlotId=42 | DurationMs=123
@@ -384,6 +403,7 @@ var result = await _client.PostAsJsonAsync("/requests/day", request);
 ### Antes (implementación inicial)
 
 **VacationService.cs**:
+
 - Logging mezclado en múltiples lugares
 - Try/catch repetido 3 veces
 - Caché declarada pero no usada
@@ -394,11 +414,13 @@ var result = await _client.PostAsJsonAsync("/requests/day", request);
 ### Después (con decoradores)
 
 **VacationService.cs** (~280 líneas):
+
 - Solo lógica de negocio pura
 - Constructor simple (solo repository)
 - Código limpio y enfocado
 
 **+ 9 Decoradores** (~1,421 líneas total):
+
 - ErrorHandling (82)
 - Validation (253)
 - CircuitBreaker (178)
@@ -410,6 +432,7 @@ var result = await _client.PostAsJsonAsync("/requests/day", request);
 - RateLimiting (149)
 
 **Beneficios**:
+
 - ✅ Lógica de negocio pura en el core
 - ✅ Concerns transversales completamente separados
 - ✅ Fácil de testear (mock de interfaces)
@@ -426,6 +449,7 @@ var result = await _client.PostAsJsonAsync("/requests/day", request);
 ### Dashboard de Grafana recomendado
 
 **Métricas clave**:
+
 1. **Throughput**: `rate(vacation_allocations_total[5m])`
 2. **Latencia P95**: `histogram_quantile(0.95, rate(vacation_allocation_duration_seconds_bucket[5m]))`
 3. **Tasa de errores**: `rate(vacation_allocations_total{status="error"}[5m])`
