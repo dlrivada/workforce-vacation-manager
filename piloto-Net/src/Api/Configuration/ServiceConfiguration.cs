@@ -19,7 +19,7 @@ public static class ServiceConfiguration
 {
     /// <summary>
     /// Registers vacation services with decorator chain for cross-cutting concerns.
-    /// Decorator order: Core → ErrorHandling → Caching → Metrics → Logging
+    /// Decorator order: Core → ErrorHandling → Retry (Polly) → Caching → Metrics → Logging
     /// </summary>
     /// <param name="services">Service collection to configure.</param>
     /// <param name="configuration">Application configuration.</param>
@@ -41,8 +41,9 @@ public static class ServiceConfiguration
         services.AddScoped<IVacationService, VacationService>();
 
         // Decorate with cross-cutting concerns using Scrutor
-        // Decorator order (inside-out): Core → ErrorHandling → Caching → Metrics → Logging
+        // Decorator order (inside-out): Core → ErrorHandling → Retry → Caching → Metrics → Logging
         services.Decorate<IVacationService, ErrorHandlingVacationServiceDecorator>();
+        services.Decorate<IVacationService, RetryVacationServiceDecorator>();
         services.Decorate<IVacationService, CachingVacationServiceDecorator>();
         services.Decorate<IVacationService, MetricsVacationServiceDecorator>();
         services.Decorate<IVacationService, LoggingVacationServiceDecorator>();
