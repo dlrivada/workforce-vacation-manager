@@ -25,6 +25,12 @@ public static class VacationError
     public static Error WeekAllocationFailed => Error.New("WEEK_ALLOCATION_FAILED", "Failed to allocate full week");
 
     /// <summary>
+    /// Gets an error when the service is temporarily unavailable due to circuit breaker being open.
+    /// Indicates that the underlying service (database, cache, etc.) is experiencing issues.
+    /// </summary>
+    public static Error ServiceUnavailable => Error.New("SERVICE_UNAVAILABLE", "Service temporarily unavailable. Please try again later.");
+
+    /// <summary>
     /// Creates a database-related error with a custom message.
     /// </summary>
     /// <param name="message">Details about the database error.</param>

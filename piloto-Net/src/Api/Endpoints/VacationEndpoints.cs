@@ -95,13 +95,19 @@ public static class VacationEndpoints
                 },
                 Left: error =>
                 {
+                    var errorMessage = error.Message;
+
                     // EN: Handle validation errors with BadRequest (400)
                     // ES: Manejar errores de validación con BadRequest (400)
-                    var errorMessage = error.Message;
                     if (errorMessage.StartsWith("INVALID_DATE"))
                         return Results.BadRequest(new DayResponse("INVALID_DATE", request.Day));
                     if (errorMessage.StartsWith("INVALID_ID"))
                         return Results.BadRequest(new DayResponse("INVALID_ID", request.Day));
+
+                    // EN: Handle circuit breaker open (service unavailable) with 503
+                    // ES: Manejar circuit breaker abierto (servicio no disponible) con 503
+                    if (errorMessage.StartsWith("SERVICE_UNAVAILABLE"))
+                        return Results.StatusCode(503); // Service Unavailable
 
                     // EN: All other errors return InternalServerError (500)
                     // ES: Todos los otros errores retornan InternalServerError (500)
@@ -166,13 +172,19 @@ public static class VacationEndpoints
                 },
                 Left: error =>
                 {
+                    var errorMessage = error.Message;
+
                     // EN: Handle validation errors with BadRequest (400)
                     // ES: Manejar errores de validación con BadRequest (400)
-                    var errorMessage = error.Message;
                     if (errorMessage.StartsWith("INVALID_DATE"))
                         return Results.BadRequest(new WeekResponse("INVALID_DATE", request.StartDay));
                     if (errorMessage.StartsWith("INVALID_ID"))
                         return Results.BadRequest(new WeekResponse("INVALID_ID", request.StartDay));
+
+                    // EN: Handle circuit breaker open (service unavailable) with 503
+                    // ES: Manejar circuit breaker abierto (servicio no disponible) con 503
+                    if (errorMessage.StartsWith("SERVICE_UNAVAILABLE"))
+                        return Results.StatusCode(503); // Service Unavailable
 
                     // EN: All other errors return InternalServerError (500)
                     // ES: Todos los otros errores retornan InternalServerError (500)
