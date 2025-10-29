@@ -1,24 +1,47 @@
 using Microsoft.Extensions.Caching.Distributed;
 using VacationApi.Data;
+using VacationApi.Domain.Repositories;
+using VacationApi.Infrastructure.Repositories;
 using VacationApi.Services;
+using VacationApi.Services.Decorators;
 
 namespace VacationApi.Configuration;
 
+/// <summary>
+/// Extension methods for configuring vacation allocation services and dependencies.
+/// Uses Scrutor for decorator pattern implementation.
+/// </summary>
 public static class ServiceConfiguration
 {
+    /// <summary>
+    /// Registers vacation services with decorator chain for cross-cutting concerns.
+    /// Decorator order: Core → ErrorHandling → Caching → Metrics → Logging
+    /// </summary>
+    /// <param name="services">Service collection to configure.</param>
+    /// <param name="configuration">Application configuration.</param>
+    /// <returns>Configured service collection for method chaining.</returns>
     public static IServiceCollection AddVacationServices(this IServiceCollection services, IConfiguration configuration)
     {
         var connectionString = configuration.GetConnectionString("PostgreSQL") ??
             "Host=localhost;Database=vacations;Username=app;Password=app;Maximum Pool Size=100;Minimum Pool Size=10";
 
+        // Register database initializer
         services.AddSingleton<DatabaseInitializer>(provider =>
             new DatabaseInitializer(connectionString, provider.GetRequiredService<ILogger<DatabaseInitializer>>()));
 
-        services.AddScoped<VacationService>(provider =>
-            new VacationService(
-                connectionString,
-                provider.GetRequiredService<IDistributedCache>(),
-                provider.GetRequiredService<ILogger<VacationService>>()));
+        // Register repository with connection string
+        services.AddScoped<IVacationRepository>(provider =>
+            new VacationRepository(connectionString));
+
+        // Register core service with Scrutor - this becomes the implementation
+        services.AddScoped<IVacationService, VacationService>();
+
+        // Decorate with cross-cutting concerns using Scrutor
+        // Decorator order (inside-out): Core → ErrorHandling → Caching → Metrics → Logging
+        services.Decorate<IVacationService, ErrorHandlingVacationServiceDecorator>();
+        services.Decorate<IVacationService, CachingVacationServiceDecorator>();
+        services.Decorate<IVacationService, MetricsVacationServiceDecorator>();
+        services.Decorate<IVacationService, LoggingVacationServiceDecorator>();
 
         services.AddStackExchangeRedisCache(options =>
         {
@@ -52,6 +75,11 @@ public static class ServiceConfiguration
         return services;
     }
 
+    /// <summary>
+    /// Configures performance optimizations for HTTP clients and response compression.
+    /// </summary>
+    /// <param name="services">Service collection to configure.</param>
+    /// <returns>Configured service collection for method chaining.</returns>
     public static IServiceCollection AddPerformanceOptimizations(this IServiceCollection services)
     {
         services.Configure<HostOptions>(options =>

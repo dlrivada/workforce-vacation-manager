@@ -63,28 +63,25 @@ public static class VacationEndpoints
             var traceId = context.Request.Headers["X-Trace-ID"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
             var requestId = context.Request.Headers["X-Request-ID"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
 
-            var result = await service.AllocateDayAsync(request, idempotencyKey, traceId, requestId);
+            var either = await service.AllocateDayAsync(request, idempotencyKey, traceId, requestId);
 
-            // EN: Build response matching Node.js API format
-            // ES: Construir respuesta coincidiendo con formato de API de Node.js
-            var response = new DayResponse(result.Status, request.Day, result.SlotId);
-
-            // EN: Return appropriate HTTP status code based on business result
-            // EN: 200 OK = successful allocation
-            // EN: 409 Conflict = no slots available (matches Node.js)
-            // EN: 400 Bad Request = invalid input
-            // ES: Retornar código de estado HTTP apropiado basado en resultado de negocio
-            // ES: 200 OK = asignación exitosa
-            // ES: 409 Conflict = no hay slots disponibles (coincide con Node.js)
-            // ES: 400 Bad Request = entrada inválida
-            return result.Status switch
-            {
-                "SUCCESS" => Results.Ok(response),
-                "FULL" => Results.Conflict(response),
-                "INVALID_DATE" => Results.BadRequest(new DayResponse("INVALID_DATE", request.Day)),
-                "INVALID_ID" => Results.BadRequest(new DayResponse("INVALID_ID", request.Day)),
-                _ => Results.StatusCode(500)
-            };
+            // EN: Pattern match on Either to handle success/error cases
+            // ES: Pattern matching en Either para manejar casos de éxito/error
+            return either.Match(
+                Right: result =>
+                {
+                    var response = new DayResponse(result.Status, request.Day, result.SlotId);
+                    return result.Status switch
+                    {
+                        "SUCCESS" => Results.Ok(response),
+                        "FULL" => Results.Conflict(response),
+                        "INVALID_DATE" => Results.BadRequest(new DayResponse("INVALID_DATE", request.Day)),
+                        "INVALID_ID" => Results.BadRequest(new DayResponse("INVALID_ID", request.Day)),
+                        _ => Results.StatusCode(500)
+                    };
+                },
+                Left: error => Results.StatusCode(500)
+            );
         }
         catch (Exception ex)
         {
@@ -115,23 +112,26 @@ public static class VacationEndpoints
             var traceId = context.Request.Headers["X-Trace-ID"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
             var requestId = context.Request.Headers["X-Request-ID"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
 
-            var result = await service.AllocateWeekAsync(request, traceId, requestId);
+            var either = await service.AllocateWeekAsync(request, traceId, requestId);
 
-            // EN: Transform internal result to API response format
-            // ES: Transformar resultado interno a formato de respuesta de API
-            var slots = result.Slots?.Select(s => new DaySlotInfo(s.Day, s.SlotId)).ToList();
-            var response = new WeekResponse(result.Status, request.StartDay, slots);
-
-            // EN: Return status matching Node.js API behavior
-            // ES: Retornar estado coincidiendo con comportamiento de API de Node.js
-            return result.Status switch
-            {
-                "SUCCESS" => Results.Ok(response),
-                "FULL" => Results.Conflict(response),
-                "INVALID_DATE" => Results.BadRequest(new WeekResponse("INVALID_DATE", request.StartDay)),
-                "INVALID_ID" => Results.BadRequest(new WeekResponse("INVALID_ID", request.StartDay)),
-                _ => Results.StatusCode(500)
-            };
+            // EN: Pattern match on Either to handle success/error cases
+            // ES: Pattern matching en Either para manejar casos de éxito/error
+            return either.Match(
+                Right: result =>
+                {
+                    var slots = result.Slots?.Select(s => new DaySlotInfo(s.Day, s.SlotId)).ToList();
+                    var response = new WeekResponse(result.Status, request.StartDay, slots);
+                    return result.Status switch
+                    {
+                        "SUCCESS" => Results.Ok(response),
+                        "FULL" => Results.Conflict(response),
+                        "INVALID_DATE" => Results.BadRequest(new WeekResponse("INVALID_DATE", request.StartDay)),
+                        "INVALID_ID" => Results.BadRequest(new WeekResponse("INVALID_ID", request.StartDay)),
+                        _ => Results.StatusCode(500)
+                    };
+                },
+                Left: error => Results.StatusCode(500)
+            );
         }
         catch (Exception ex)
         {

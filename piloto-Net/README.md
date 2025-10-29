@@ -36,12 +36,14 @@
 **Production Status:** ✅ Ready for production deployment - **RECOMMENDED**
 
 **Best For:**
+
 - High-concurrency production environments
 - Multiple concurrent users (>50 concurrent workers)
 - Business-critical applications requiring stable latency
 - Systems where performance under stress is essential
 
 **Proven Performance:**
+
 - 5-10X better latency stability under stress vs Node.js
 - 100-200ms p95 latency maintained under extreme load
 - Efficient multi-core CPU utilization
@@ -84,6 +86,7 @@ open http://localhost:3002
 ```
 
 **Frontend Features:**
+
 - **Blazor WebAssembly** - Modern C# frontend running entirely in the browser
 - **React + Vite (optional)** - Alternative frontend with a fast dev server
 - **Worker Tab**: Request vacation days for employees (single day or full week)
@@ -95,14 +98,14 @@ open http://localhost:3002
 
 ## Frontend Options: React or Blazor
 
-You can use either frontend; both call the same API at http://localhost:5000.
+You can use either frontend; both call the same API at <http://localhost:5000>.
 
 - Blazor WebAssembly (default via docker-compose)
-  - Auto-starts with docker-compose at http://localhost:5173
+  - Auto-starts with docker-compose at <http://localhost:5173>
   - Built in .NET 9 and served as static files by nginx
 - React 18 + Vite 5 (alternative)
   - Run locally from `piloto-Net/front` using the Vite dev server
-  - To run alongside Blazor, use port 5174: `npm run dev -- --host --port 5174` → http://localhost:5174
+  - To run alongside Blazor, use port 5174: `npm run dev -- --host --port 5174` → <http://localhost:5174>
   - Or stop Blazor and use 5173
 
 ---
@@ -178,6 +181,8 @@ Based on comprehensive stress testing with 100 concurrent workers:
 - **Dapper** - High-performance micro-ORM
 - **PostgreSQL 16** - ACID-compliant relational database
 - **Npgsql** - High-performance PostgreSQL driver for .NET
+- **LanguageExt** - Functional programming library (Either, Option, Railway-oriented programming)
+- **Scrutor** - Decorator pattern and assembly scanning for DI
 
 ### Caching & Performance
 
@@ -204,12 +209,12 @@ Based on comprehensive stress testing with 100 concurrent workers:
 
 | Service | Port | Purpose | URL |
 |---------|------|---------|-----|
-| Blazor Frontend | 5173 | Blazor WebAssembly UI (Worker, HR, Admin) | http://localhost:5173 |
-| React Frontend (optional) | 5174 (or 5173) | React/Vite UI (alt to Blazor) | http://localhost:5174 |
-| .NET API | 5000 | Main REST API | http://localhost:5000 |
+| Blazor Frontend | 5173 | Blazor WebAssembly UI (Worker, HR, Admin) | <http://localhost:5173> |
+| React Frontend (optional) | 5174 (or 5173) | React/Vite UI (alt to Blazor) | <http://localhost:5174> |
+| .NET API | 5000 | Main REST API | <http://localhost:5000> |
 | PostgreSQL | 5432 | Primary database | localhost:5432 |
 | Redis | 6379 | Cache & idempotency | localhost:6379 |
-| Grafana | 3002 | Monitoring dashboards | http://localhost:3002 |
+| Grafana | 3002 | Monitoring dashboards | <http://localhost:3002> |
 
 ---
 
@@ -218,15 +223,18 @@ Based on comprehensive stress testing with 100 concurrent workers:
 ### Worker Endpoints
 
 #### POST `/requests/day`
+
 Allocate a single vacation day with idempotency support
 
 **Headers:**
+
 ```
 Content-Type: application/json
 Idempotency-Key: <unique-uuid>
 ```
 
 **Request Body:**
+
 ```json
 {
   "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -237,20 +245,24 @@ Idempotency-Key: <unique-uuid>
 ```
 
 **Responses:**
+
 - `200 OK` - Allocation successful
 - `409 Conflict` - No slots available
 - `400 Bad Request` - Invalid input
 
 #### POST `/requests/week`
+
 Allocate 7 consecutive vacation days atomically
 
 **Headers:**
+
 ```
 Content-Type: application/json
 Idempotency-Key: <unique-uuid>
 ```
 
 **Request Body:**
+
 ```json
 {
   "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -261,6 +273,7 @@ Idempotency-Key: <unique-uuid>
 ```
 
 **Responses:**
+
 - `200 OK` - Week allocated successfully
 - `409 Conflict` - Not all 7 days available
 - `400 Bad Request` - Invalid input
@@ -268,41 +281,52 @@ Idempotency-Key: <unique-uuid>
 ### HR/Admin Endpoints
 
 #### GET `/admin/day-allocations`
+
 View all allocations for a specific day (integrity checking)
 
 **Query Parameters:**
+
 - `day` - Date string (e.g., "2025-12-25")
 - `deptIdHex` - Department ID in hex format
 
 #### GET `/admin/check-duplicates`
+
 Find employees with multiple slots on the same day
 
 **Query Parameters:**
+
 - `deptIdHex` (optional) - Filter by department
 
 #### GET `/admin/audit-trail`
+
 Query audit events for investigation and compliance
 
 **Query Parameters:**
+
 - `correlationId` (optional) - Filter by correlation ID
 - `day` (optional) - Filter by date
 - `limit` (optional, default: 50) - Number of events to return
 
 #### GET `/admin/check-constraints`
+
 Find days violating the 3-slot limit
 
 **Query Parameters:**
+
 - `deptIdHex` (optional) - Filter by department
 
 #### GET `/admin/stats`
+
 System statistics (utilization, audit event count)
 
 ### System Endpoints
 
 #### GET `/health`
+
 Health check endpoint
 
 **Response:**
+
 ```json
 {
   "status": "Healthy",
@@ -331,6 +355,7 @@ dotnet test --filter Category=Integration
 ```
 
 **Test Coverage:**
+
 - 27 integration tests covering all endpoints (100% pass rate)
 - Worker endpoint tests (day/week allocation)
 - Admin endpoint tests (day-allocations, check-duplicates, audit-trail, check-constraints, stats)
@@ -450,21 +475,25 @@ piloto-Net/
 ### Common Development Tasks
 
 **Build the project:**
+
 ```bash
 dotnet build
 ```
 
 **Run with hot reload:**
+
 ```bash
 dotnet watch run
 ```
 
 **Format code:**
+
 ```bash
 dotnet format
 ```
 
 **Generate migration (only if you opt for EF Core instead of the default Dapper):**
+
 ```bash
 dotnet ef migrations add <MigrationName>
 ```
@@ -476,6 +505,7 @@ dotnet ef migrations add <MigrationName>
 ### Common Issues
 
 **PostgreSQL connection fails:**
+
 ```bash
 # Verify PostgreSQL is running
 docker-compose ps postgres
@@ -485,6 +515,7 @@ docker-compose ps postgres
 ```
 
 **Redis connection fails:**
+
 ```bash
 # Verify Redis is running
 docker-compose ps redis
@@ -495,6 +526,7 @@ docker-compose exec redis redis-cli ping
 ```
 
 **Tests fail intermittently:**
+
 - Ensure all Docker services are fully started before running tests
 - Increase timeout values in test configuration if needed
 - Check database initialization completed successfully
@@ -502,17 +534,20 @@ docker-compose exec redis redis-cli ping
 ### Logging and Diagnostics
 
 **View API logs:**
+
 ```bash
 docker-compose logs -f api
 ```
 
 **View structured logs in Grafana:**
+
 ```bash
 open http://localhost:3002
 # Navigate to Explore → Loki → Query logs
 ```
 
 **Enable debug logging:**
+
 ```json
 // appsettings.Development.json
 {
@@ -554,16 +589,19 @@ Logging__LogLevel__Default="Information"
 ### Scalability Recommendations
 
 **Horizontal Scaling:**
+
 - Deploy multiple API instances behind load balancer (nginx/HAProxy)
 - Session-free API design enables stateless scaling
 - Redis for shared cache across instances
 
 **Database Scaling:**
+
 - PostgreSQL read replicas for query load distribution
 - Connection pooling (default: 100 connections per instance)
 - Partitioning for large datasets (by period/department)
 
 **Monitoring:**
+
 - CPU/Memory metrics per instance
 - Database connection pool utilization
 - Redis hit/miss ratios
@@ -587,12 +625,14 @@ Logging__LogLevel__Default="Information"
 | **Best For** | I/O-bound, low-moderate load | CPU-bound, high concurrency |
 
 **Recommendation:** Both are functionally correct and production-ready. Choose .NET for:
+
 - High-concurrency production workloads
 - Latency-sensitive applications
 - Maximum hardware utilization
 - Enterprise environments with .NET expertise
 
 Choose Node.js for:
+
 - I/O-bound workloads with minimal CPU processing
 - Teams with strong JavaScript/TypeScript skills
 - Low to moderate concurrent load (<50 users)
@@ -602,16 +642,21 @@ Choose Node.js for:
 ## Documentation
 
 ### For Developers
+
 - [API Documentation](../docs/en/adr/009-api-contract-design.md) - Endpoint specifications and API design
 - [Database Schema](../docs/en/adr/005-database-selection.md) - Schema design and database choices
 - [Architecture Decisions](../docs/en/adr/README.md) - All architectural decision records
 - [Testing Guide](../docs/en/guides/TESTING.md) - Testing strategies and practices
+- [Scrutor Documentation](./docs/SCRUTOR.md) - Decorator pattern with Scrutor
+- [Pure Functional Architecture](./PURE_FUNCTIONAL_ARCHITECTURE.md) - Functional programming with LanguageExt
 
 ### For Decision Makers
+
 - [Executive Summary](../docs/en/executive/EXECUTIVE_SUMMARY.md) - Business case and recommendations
 - [Performance Analysis](../docs/en/benchmarks/PERFORMANCE_RESULTS.md) - Detailed metrics
 
 ### For Operations
+
 - [Deployment Guide](../docs/en/guides/DEPLOYMENT.md) - Production setup
 - [Monitoring Guide](../docs/en/observability/overview.md) - Observability setup
 - [HTTP/3 Implementation](../docs/en/guides/HTTP3_IMPLEMENTATION.md) - HTTP/3 with QUIC
@@ -667,12 +712,14 @@ This is an **internal pilot project** for technical evaluation.
 **Estado de Producción:** ✅ Listo para despliegue en producción - **RECOMENDADO**
 
 **Mejor Para:**
+
 - Entornos de producción de alta concurrencia
 - Múltiples usuarios concurrentes (>50 workers concurrentes)
 - Aplicaciones críticas de negocio que requieren latencia estable
 - Sistemas donde el rendimiento bajo estrés es esencial
 
 **Rendimiento Probado:**
+
 - Estabilidad de latencia 5-10X mejor bajo estrés vs Node.js
 - Latencia p95 de 100-200ms mantenida bajo carga extrema
 - Utilización eficiente de CPU multi-núcleo
@@ -715,6 +762,7 @@ open http://localhost:3002
 ```
 
 **Características del Frontend:**
+
 - **Blazor WebAssembly** - Frontend moderno en C# ejecutándose completamente en el navegador
 - **React + Vite (opcional)** - Frontend alternativo con servidor de desarrollo rápido
 - **Pestaña Worker**: Solicitar días de vacaciones para empleados (día individual o semana completa)
@@ -726,14 +774,14 @@ open http://localhost:3002
 
 ## Opciones de Frontend: React o Blazor
 
-Puedes usar cualquiera de los dos; ambos consumen la misma API en http://localhost:5000.
+Puedes usar cualquiera de los dos; ambos consumen la misma API en <http://localhost:5000>.
 
 - Blazor WebAssembly (por defecto vía docker-compose)
-  - Se inicia automáticamente con docker-compose en http://localhost:5173
+  - Se inicia automáticamente con docker-compose en <http://localhost:5173>
   - Construido en .NET 9 y servido como archivos estáticos por nginx
 - React 18 + Vite 5 (alternativo)
   - Ejecuta localmente desde `piloto-Net/front` con el servidor de desarrollo de Vite
-  - Para ejecutarlo junto a Blazor, usa el puerto 5174: `npm run dev -- --host --port 5174` → http://localhost:5174
+  - Para ejecutarlo junto a Blazor, usa el puerto 5174: `npm run dev -- --host --port 5174` → <http://localhost:5174>
   - O detén Blazor y usa 5173
 
 ---
@@ -809,6 +857,8 @@ Basado en pruebas de estrés comprehensivas con 100 workers concurrentes:
 - **Dapper** - Micro-ORM de alto rendimiento
 - **PostgreSQL 16** - Base de datos relacional compatible con ACID
 - **Npgsql** - Driver PostgreSQL de alto rendimiento para .NET
+- **LanguageExt** - Biblioteca de programación funcional (Either, Option, Railway-oriented programming)
+- **Scrutor** - Patrón decorador y escaneo de ensamblados para DI
 
 ### Caché y Rendimiento
 
@@ -835,12 +885,12 @@ Basado en pruebas de estrés comprehensivas con 100 workers concurrentes:
 
 | Servicio | Puerto | Propósito | URL |
 |----------|--------|-----------|-----|
-| Frontend Blazor | 5173 | UI Blazor WebAssembly (Worker, HR, Admin) | http://localhost:5173 |
-| Frontend React (opcional) | 5174 (o 5173) | UI React/Vite (alternativa a Blazor) | http://localhost:5174 |
-| API .NET | 5000 | API REST principal | http://localhost:5000 |
+| Frontend Blazor | 5173 | UI Blazor WebAssembly (Worker, HR, Admin) | <http://localhost:5173> |
+| Frontend React (opcional) | 5174 (o 5173) | UI React/Vite (alternativa a Blazor) | <http://localhost:5174> |
+| API .NET | 5000 | API REST principal | <http://localhost:5000> |
 | PostgreSQL | 5432 | Base de datos primaria | localhost:5432 |
 | Redis | 6379 | Caché e idempotencia | localhost:6379 |
-| Grafana | 3002 | Dashboards de monitoreo | http://localhost:3002 |
+| Grafana | 3002 | Dashboards de monitoreo | <http://localhost:3002> |
 
 ---
 
@@ -849,15 +899,18 @@ Basado en pruebas de estrés comprehensivas con 100 workers concurrentes:
 ### Endpoints Worker
 
 #### POST `/requests/day`
+
 Asignar un día de vacaciones individual con soporte de idempotencia
 
 **Headers:**
+
 ```
 Content-Type: application/json
 Idempotency-Key: <uuid-único>
 ```
 
 **Request Body:**
+
 ```json
 {
   "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -868,20 +921,24 @@ Idempotency-Key: <uuid-único>
 ```
 
 **Respuestas:**
+
 - `200 OK` - Asignación exitosa
 - `409 Conflict` - No hay slots disponibles
 - `400 Bad Request` - Entrada inválida
 
 #### POST `/requests/week`
+
 Asignar 7 días consecutivos de vacaciones atómicamente
 
 **Headers:**
+
 ```
 Content-Type: application/json
 Idempotency-Key: <uuid-único>
 ```
 
 **Request Body:**
+
 ```json
 {
   "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -892,6 +949,7 @@ Idempotency-Key: <uuid-único>
 ```
 
 **Respuestas:**
+
 - `200 OK` - Semana asignada exitosamente
 - `409 Conflict` - No todos los 7 días disponibles
 - `400 Bad Request` - Entrada inválida
@@ -899,41 +957,52 @@ Idempotency-Key: <uuid-único>
 ### Endpoints HR/Admin
 
 #### GET `/admin/day-allocations`
+
 Ver todas las asignaciones para un día específico (verificación de integridad)
 
 **Parámetros de Query:**
+
 - `day` - Fecha en formato string (ej: "2025-12-25")
 - `deptIdHex` - ID de departamento en formato hex
 
 #### GET `/admin/check-duplicates`
+
 Encontrar empleados con múltiples slots en el mismo día
 
 **Parámetros de Query:**
+
 - `deptIdHex` (opcional) - Filtrar por departamento
 
 #### GET `/admin/audit-trail`
+
 Consultar eventos de auditoría para investigación y cumplimiento
 
 **Parámetros de Query:**
+
 - `correlationId` (opcional) - Filtrar por ID de correlación
 - `day` (opcional) - Filtrar por fecha
 - `limit` (opcional, default: 50) - Número de eventos a retornar
 
 #### GET `/admin/check-constraints`
+
 Encontrar días que violan el límite de 3 slots
 
 **Parámetros de Query:**
+
 - `deptIdHex` (opcional) - Filtrar por departamento
 
 #### GET `/admin/stats`
+
 Estadísticas del sistema (utilización, conteo de eventos de auditoría)
 
 ### Endpoints Sistema
 
 #### GET `/health`
+
 Endpoint de verificación de salud
 
 **Respuesta:**
+
 ```json
 {
   "status": "Healthy",
@@ -962,6 +1031,7 @@ dotnet test --filter Category=Integration
 ```
 
 **Cobertura de Tests:**
+
 - 27 tests de integración cubriendo todos los endpoints (100% tasa de éxito)
 - Tests de endpoints Worker (asignación día/semana)
 - Tests de endpoints Admin (day-allocations, check-duplicates, audit-trail, check-constraints, stats)
@@ -1081,21 +1151,25 @@ piloto-Net/
 ### Tareas Comunes de Desarrollo
 
 **Compilar el proyecto:**
+
 ```bash
 dotnet build
 ```
 
 **Ejecutar con hot reload:**
+
 ```bash
 dotnet watch run
 ```
 
 **Formatear código:**
+
 ```bash
 dotnet format
 ```
 
 **Generar migración (solo si eliges EF Core en lugar de Dapper por defecto):**
+
 ```bash
 dotnet ef migrations add <NombreMigración>
 ```
@@ -1107,6 +1181,7 @@ dotnet ef migrations add <NombreMigración>
 ### Problemas Comunes
 
 **Falla conexión a PostgreSQL:**
+
 ```bash
 # Verificar que PostgreSQL está ejecutándose
 docker-compose ps postgres
@@ -1116,6 +1191,7 @@ docker-compose ps postgres
 ```
 
 **Falla conexión a Redis:**
+
 ```bash
 # Verificar que Redis está ejecutándose
 docker-compose ps redis
@@ -1126,6 +1202,7 @@ docker-compose exec redis redis-cli ping
 ```
 
 **Pruebas fallan intermitentemente:**
+
 - Asegurar que todos los servicios Docker están completamente iniciados antes de ejecutar pruebas
 - Aumentar valores de timeout en configuración de pruebas si es necesario
 - Verificar que la inicialización de base de datos se completó exitosamente
@@ -1133,17 +1210,20 @@ docker-compose exec redis redis-cli ping
 ### Logging y Diagnósticos
 
 **Ver logs de API:**
+
 ```bash
 docker-compose logs -f api
 ```
 
 **Ver logs estructurados en Grafana:**
+
 ```bash
 open http://localhost:3002
 # Navegar a Explore → Loki → Query logs
 ```
 
 **Habilitar logging de debug:**
+
 ```json
 // appsettings.Development.json
 {
@@ -1185,16 +1265,19 @@ Logging__LogLevel__Default="Information"
 ### Recomendaciones de Escalabilidad
 
 **Escalado Horizontal:**
+
 - Desplegar múltiples instancias de API detrás de load balancer (nginx/HAProxy)
 - Diseño de API sin sesión permite escalado stateless
 - Redis para caché compartido entre instancias
 
 **Escalado de Base de Datos:**
+
 - Réplicas de lectura de PostgreSQL para distribución de carga de consultas
 - Connection pooling (default: 100 conexiones por instancia)
 - Particionamiento para datasets grandes (por periodo/departamento)
 
 **Monitoreo:**
+
 - Métricas de CPU/Memoria por instancia
 - Utilización de connection pool de base de datos
 - Ratios hit/miss de Redis
@@ -1218,12 +1301,14 @@ Logging__LogLevel__Default="Information"
 | **Mejor Para** | I/O-bound, carga baja-moderada | CPU-bound, alta concurrencia |
 
 **Recomendación:** Ambos son funcionalmente correctos y listos para producción. Elija .NET para:
+
 - Cargas de trabajo de producción de alta concurrencia
 - Aplicaciones sensibles a latencia
 - Máxima utilización de hardware
 - Entornos empresariales con experiencia en .NET
 
 Elija Node.js para:
+
 - Cargas de trabajo I/O-bound con procesamiento CPU mínimo
 - Equipos con fuertes habilidades en JavaScript/TypeScript
 - Carga concurrente baja a moderada (<50 usuarios)
@@ -1233,16 +1318,22 @@ Elija Node.js para:
 ## Documentación
 
 ### Para Desarrolladores
+
 - [Documentación de API](../docs/es/adr/009-api-contract-design.md) - Especificaciones de endpoints y diseño de API
 - [Esquema de Base de Datos](../docs/es/adr/005-database-selection.md) - Diseño de esquema y elección de base de datos
 - [Decisiones de Arquitectura](../docs/es/adr/README.md) - Todos los registros de decisiones arquitectónicas
 - [Guía de Testing](../docs/es/guides/TESTING.md) - Estrategias y prácticas de testing
+- [Documentación de Scrutor](./docs/SCRUTOR.md) - Patrón decorador con Scrutor
+- [Arquitectura Funcional Pura](./PURE_FUNCTIONAL_ARCHITECTURE.md) - Programación funcional con LanguageExt
+- [LanguageExt Avanzado](./docs/LANGUAGEEXT_ADVANCED.md) - Características avanzadas (Eff, Reader, TryAsync, Validation)
 
 ### Para Tomadores de Decisiones
+
 - [Resumen Ejecutivo](../docs/es/executive/RESUMEN_EJECUTIVO.md) - Caso de negocio y recomendaciones
 - [Análisis de Rendimiento](../docs/es/benchmarks/RESULTADOS_RENDIMIENTO.md) - Métricas detalladas
 
 ### Para Operaciones
+
 - [Guía de Despliegue](../docs/es/guides/DEPLOYMENT.md) - Configuración de producción
 - [Guía de Monitoreo](../docs/es/observability/overview.md) - Configuración de observabilidad
 - [Implementación HTTP/3](../docs/es/guides/HTTP3_IMPLEMENTATION.md) - HTTP/3 con QUIC

@@ -10,16 +10,8 @@ namespace VacationApi.Data;
 /// ES: Servicio de inicialización de base de datos para creación de schema y bootstrap de datos
 /// ES: Crea tablas con índices y puebla slots de vacaciones iniciales
 /// </summary>
-public class DatabaseInitializer
+public class DatabaseInitializer(string connectionString, ILogger<DatabaseInitializer> logger)
 {
-    private readonly string _connectionString;
-    private readonly ILogger<DatabaseInitializer> _logger;
-
-    public DatabaseInitializer(string connectionString, ILogger<DatabaseInitializer> logger)
-    {
-        _connectionString = connectionString;
-        _logger = logger;
-    }
 
     /// <summary>
     /// EN: Initializes database schema and bootstraps vacation slots
@@ -32,7 +24,7 @@ public class DatabaseInitializer
     {
         try
         {
-            using var connection = new NpgsqlConnection(_connectionString);
+            using var connection = new NpgsqlConnection(connectionString);
             await connection.OpenAsync();
 
             // EN: Create database schema
@@ -43,11 +35,11 @@ public class DatabaseInitializer
             // ES: Bootstrap de slots de vacaciones para año actual y siguiente
             await BootstrapSlotsAsync(connection);
 
-            _logger.LogInformation("Database initialized successfully");
+            logger.LogInformation("Database initialized successfully");
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Failed to initialize database");
+            logger.LogError(ex, "Failed to initialize database");
             throw;
         }
     }
@@ -184,7 +176,7 @@ public class DatabaseInitializer
         var currentYear = DateTime.Now.Year;
         var nextYear = currentYear + 1;
 
-        _logger.LogInformation("Bootstrapping vacation slots for years {CurrentYear} and {NextYear}", currentYear, nextYear);
+        logger.LogInformation("Bootstrapping vacation slots for years {CurrentYear} and {NextYear}", currentYear, nextYear);
 
         // EN: Use transaction for atomic slot creation
         // ES: Usar transacción para creación atómica de slots
@@ -201,7 +193,7 @@ public class DatabaseInitializer
 
             if (existingCount > 0)
             {
-                _logger.LogInformation("Slots already exist for year {Year}, skipping bootstrap", currentYear);
+                logger.LogInformation("Slots already exist for year {Year}, skipping bootstrap", currentYear);
                 await transaction.RollbackAsync();
                 return;
             }
@@ -247,13 +239,13 @@ public class DatabaseInitializer
             await transaction.CommitAsync();
 
             var totalSlots = totalDays * slotsPerDay;
-            _logger.LogInformation("Successfully bootstrapped {TotalSlots} vacation slots for {TotalDays} days ({CurrentYear}-{NextYear})",
+            logger.LogInformation("Successfully bootstrapped {TotalSlots} vacation slots for {TotalDays} days ({CurrentYear}-{NextYear})",
                 totalSlots, totalDays, currentYear, nextYear);
         }
         catch (Exception ex)
         {
             await transaction.RollbackAsync();
-            _logger.LogError(ex, "Failed to bootstrap vacation slots");
+            logger.LogError(ex, "Failed to bootstrap vacation slots");
             throw;
         }
     }

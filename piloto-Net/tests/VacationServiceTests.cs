@@ -8,9 +8,14 @@ using Moq;
 using Xunit;
 using VacationApi.Models;
 using VacationApi.Services;
+using VacationApi.Domain.Repositories;
+using VacationApi.Infrastructure.Repositories;
+using LanguageExt;
+using static LanguageExt.Prelude;
 
 namespace Tests;
 
+[Collection("Database collection")]
 public class VacationServiceTests : IDisposable
 {
     private readonly string _connectionString;
@@ -26,11 +31,10 @@ public class VacationServiceTests : IDisposable
         _cacheMock = new Mock<IDistributedCache>();
         _loggerMock = new Mock<ILogger<VacationService>>();
 
-        _service = new VacationService(
-            _connectionString,
-            _cacheMock.Object,
-            _loggerMock.Object
-        );
+        // EN: Create core service with repository for unit testing (no decorators)
+        // ES: Crear servicio core con repositorio para tests unitarios (sin decoradores)
+        IVacationRepository repository = new VacationRepository(_connectionString);
+        _service = new VacationService(repository);
 
         // Limpiar datos de tests anteriores
         CleanupTestData().Wait();
@@ -43,8 +47,10 @@ public class VacationServiceTests : IDisposable
             using var connection = new NpgsqlConnection(_connectionString);
             await connection.OpenAsync();
 
-            // Limpiar slots de tests
-            await connection.ExecuteAsync("DELETE FROM day_slots WHERE day >= '2025-01-01' AND day < '2025-02-01'");
+            // Limpiar slots de tests (incluyendo 2025 y 2026)
+            await connection.ExecuteAsync("DELETE FROM day_slots WHERE day >= '2025-01-01' AND day < '2027-01-01'");
+            // Limpiar todas las claves de idempotencia de allocations
+            await connection.ExecuteAsync("DELETE FROM idempotency_keys WHERE scope = 'alloc-day'");
             await connection.ExecuteAsync("DELETE FROM idempotency_keys WHERE scope LIKE 'test-%'");
             await connection.ExecuteAsync("DELETE FROM audit_events WHERE type LIKE 'test.%'");
         }
@@ -83,10 +89,14 @@ public class VacationServiceTests : IDisposable
         var request = new DayRequest(periodId, deptId, employeeId, day);
 
         // Act
-        var result = await _service.AllocateDayAsync(request);
+        var either = await _service.AllocateDayAsync(request);
 
         // Assert
-        Assert.True(result.Success);
+        Assert.True(either.IsRight, "Expected Right (success) but got Left (error)");
+        var result = either.Match(
+            Right: r => r,
+            Left: err => throw new Exception($"Unexpected error: {err.Message}")
+        );
         Assert.Equal("SUCCESS", result.Status);
         Assert.NotNull(result.SlotId);
     }
@@ -113,11 +123,14 @@ public class VacationServiceTests : IDisposable
         var request = new DayRequest(periodId, deptId, "44444444444444444444444444444444", day);
 
         // Act
-        var result = await _service.AllocateDayAsync(request);
+        var either = await _service.AllocateDayAsync(request);
 
         // Assert
-        Assert.False(result.Success);
-        Assert.Equal("FULL", result.Status);
+        Assert.True(either.IsLeft, "Expected Left (error) but got Right (success)");
+        either.Match(
+            Right: _ => throw new Exception("Expected FULL error but got success"),
+            Left: err => Assert.Contains("FULL", err.Message)
+        );
     }
 
     [Fact]
@@ -131,11 +144,14 @@ public class VacationServiceTests : IDisposable
             "not-a-date");
 
         // Act
-        var result = await _service.AllocateDayAsync(request);
+        var either = await _service.AllocateDayAsync(request);
 
         // Assert
-        Assert.False(result.Success);
-        Assert.Equal("INVALID_DATE", result.Status);
+        Assert.True(either.IsLeft, "Expected Left (validation error) but got Right (success)");
+        either.Match(
+            Right: _ => throw new Exception("Expected INVALID_DATE error but got success"),
+            Left: err => Assert.Contains("INVALID_DATE", err.Message)
+        );
     }
 
     [Fact]
@@ -149,11 +165,14 @@ public class VacationServiceTests : IDisposable
             "2025-01-15");
 
         // Act
-        var result = await _service.AllocateDayAsync(request);
+        var either = await _service.AllocateDayAsync(request);
 
         // Assert
-        Assert.False(result.Success);
-        Assert.Equal("INVALID_ID", result.Status);
+        Assert.True(either.IsLeft, "Expected Left (validation error) but got Right (success)");
+        either.Match(
+            Right: _ => throw new Exception("Expected INVALID_ID error but got success"),
+            Left: err => Assert.Contains("INVALID_ID", err.Message)
+        );
     }
 
     [Fact]
@@ -167,11 +186,14 @@ public class VacationServiceTests : IDisposable
             "1999-12-31");
 
         // Act
-        var result = await _service.AllocateDayAsync(request);
+        var either = await _service.AllocateDayAsync(request);
 
         // Assert
-        Assert.False(result.Success);
-        Assert.Equal("INVALID_DATE", result.Status);
+        Assert.True(either.IsLeft, "Expected Left (validation error) but got Right (success)");
+        either.Match(
+            Right: _ => throw new Exception("Expected INVALID_DATE error but got success"),
+            Left: err => Assert.Contains("INVALID_DATE", err.Message)
+        );
     }
 
     [Fact]
@@ -185,11 +207,14 @@ public class VacationServiceTests : IDisposable
             "2101-01-01");
 
         // Act
-        var result = await _service.AllocateDayAsync(request);
+        var either = await _service.AllocateDayAsync(request);
 
         // Assert
-        Assert.False(result.Success);
-        Assert.Equal("INVALID_DATE", result.Status);
+        Assert.True(either.IsLeft, "Expected Left (validation error) but got Right (success)");
+        either.Match(
+            Right: _ => throw new Exception("Expected INVALID_DATE error but got success"),
+            Left: err => Assert.Contains("INVALID_DATE", err.Message)
+        );
     }
 
     [Fact]
@@ -207,10 +232,13 @@ public class VacationServiceTests : IDisposable
         var request = new DayRequest(periodId, deptId, employeeId, day);
 
         // Act
-        var result1 = await _service.AllocateDayAsync(request, idempotencyKey);
-        var result2 = await _service.AllocateDayAsync(request, idempotencyKey);
+        var either1 = await _service.AllocateDayAsync(request, idempotencyKey);
+        var either2 = await _service.AllocateDayAsync(request, idempotencyKey);
 
         // Assert
+        Assert.True(either1.IsRight && either2.IsRight, "Both calls should succeed");
+        var result1 = either1.Match(Right: r => r, Left: err => throw new Exception(err.Message));
+        var result2 = either2.Match(Right: r => r, Left: err => throw new Exception(err.Message));
         Assert.Equal(result1.Status, result2.Status);
         Assert.Equal(result1.SlotId, result2.SlotId);
     }
@@ -229,14 +257,15 @@ public class VacationServiceTests : IDisposable
         var request = new DayRequest(periodId, deptId, employeeId, day);
 
         // Act - Primera asignación
-        var result1 = await _service.AllocateDayAsync(request);
+        var either1 = await _service.AllocateDayAsync(request);
 
         // Act - Segunda asignación (mismo empleado, mismo día)
-        var result2 = await _service.AllocateDayAsync(request);
+        var either2 = await _service.AllocateDayAsync(request);
 
         // Assert
-        Assert.True(result1.Success);
-        Assert.True(result2.Success);
+        Assert.True(either1.IsRight && either2.IsRight, "Both allocations should succeed");
+        var result1 = either1.Match(Right: r => r, Left: err => throw new Exception(err.Message));
+        var result2 = either2.Match(Right: r => r, Left: err => throw new Exception(err.Message));
         Assert.Equal(result1.SlotId, result2.SlotId); // Debe devolver el mismo slot
     }
 
@@ -259,10 +288,14 @@ public class VacationServiceTests : IDisposable
         var request = new WeekRequest(periodId, deptId, employeeId, startDay);
 
         // Act
-        var result = await _service.AllocateWeekAsync(request);
+        var either = await _service.AllocateWeekAsync(request);
 
         // Assert
-        Assert.True(result.Success);
+        Assert.True(either.IsRight, "Expected Right (success) but got Left (error)");
+        var result = either.Match(
+            Right: r => r,
+            Left: err => throw new Exception($"Unexpected error: {err.Message}")
+        );
         Assert.Equal("SUCCESS", result.Status);
         Assert.NotNull(result.Slots);
         Assert.Equal(7, result.Slots.Count);
@@ -287,11 +320,14 @@ public class VacationServiceTests : IDisposable
         var request = new WeekRequest(periodId, deptId, employeeId, startDay);
 
         // Act
-        var result = await _service.AllocateWeekAsync(request);
+        var either = await _service.AllocateWeekAsync(request);
 
         // Assert - Debe fallar porque no hay 7 días disponibles
-        Assert.False(result.Success);
-        Assert.Equal("FULL", result.Status);
+        Assert.True(either.IsLeft, "Expected Left (error) but got Right (success)");
+        either.Match(
+            Right: _ => throw new Exception("Expected FULL error but got success"),
+            Left: err => Assert.Contains("FULL", err.Message)
+        );
     }
 
     [Fact]
@@ -306,11 +342,14 @@ public class VacationServiceTests : IDisposable
         );
 
         // Act
-        var result = await _service.AllocateWeekAsync(request);
+        var either = await _service.AllocateWeekAsync(request);
 
         // Assert
-        Assert.False(result.Success);
-        Assert.Equal("INVALID_DATE", result.Status);
+        Assert.True(either.IsLeft, "Expected Left (validation error) but got Right (success)");
+        either.Match(
+            Right: _ => throw new Exception("Expected INVALID_DATE error but got success"),
+            Left: err => Assert.Contains("INVALID_DATE", err.Message)
+        );
     }
 
     [Fact]
@@ -325,11 +364,14 @@ public class VacationServiceTests : IDisposable
         );
 
         // Act
-        var result = await _service.AllocateWeekAsync(request);
+        var either = await _service.AllocateWeekAsync(request);
 
         // Assert
-        Assert.False(result.Success);
-        Assert.Equal("INVALID_ID", result.Status);
+        Assert.True(either.IsLeft, "Expected Left (validation error) but got Right (success)");
+        either.Match(
+            Right: _ => throw new Exception("Expected INVALID_ID error but got success"),
+            Left: err => Assert.Contains("INVALID_ID", err.Message)
+        );
     }
 
     [Fact]
