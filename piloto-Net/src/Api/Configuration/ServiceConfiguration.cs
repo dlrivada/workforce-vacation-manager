@@ -19,7 +19,7 @@ public static class ServiceConfiguration
 {
     /// <summary>
     /// Registers vacation services with decorator chain for cross-cutting concerns.
-    /// Decorator order: Core → ErrorHandling → CircuitBreaker → Retry → Caching → Metrics → Logging
+    /// Decorator order: Core → ErrorHandling → CircuitBreaker → Retry → Caching → Metrics → Logging → RateLimiting
     /// </summary>
     /// <param name="services">Service collection to configure.</param>
     /// <param name="configuration">Application configuration.</param>
@@ -41,13 +41,15 @@ public static class ServiceConfiguration
         services.AddScoped<IVacationService, VacationService>();
 
         // Decorate with cross-cutting concerns using Scrutor
-        // Decorator order (inside-out): Core → ErrorHandling → CircuitBreaker → Retry → Caching → Metrics → Logging
+        // Decorator order (inside-out): Core → ErrorHandling → CircuitBreaker → Retry → Caching → Metrics → Logging → RateLimiting
+        // RateLimiting is outermost to reject excessive requests as early as possible (before logging, metrics, etc.)
         services.Decorate<IVacationService, ErrorHandlingVacationServiceDecorator>();
         services.Decorate<IVacationService, CircuitBreakerVacationServiceDecorator>();
         services.Decorate<IVacationService, RetryVacationServiceDecorator>();
         services.Decorate<IVacationService, CachingVacationServiceDecorator>();
         services.Decorate<IVacationService, MetricsVacationServiceDecorator>();
         services.Decorate<IVacationService, LoggingVacationServiceDecorator>();
+        services.Decorate<IVacationService, RateLimitingVacationServiceDecorator>();
 
         services.AddStackExchangeRedisCache(options =>
         {

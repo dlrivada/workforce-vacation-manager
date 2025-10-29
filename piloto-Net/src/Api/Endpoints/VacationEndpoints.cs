@@ -104,6 +104,11 @@ public static class VacationEndpoints
                     if (errorMessage.StartsWith("INVALID_ID"))
                         return Results.BadRequest(new DayResponse("INVALID_ID", request.Day));
 
+                    // EN: Handle rate limit exceeded with 429 Too Many Requests
+                    // ES: Manejar límite de tasa excedido con 429 Too Many Requests
+                    if (errorMessage.StartsWith("RATE_LIMIT_EXCEEDED"))
+                        return Results.StatusCode(429); // Too Many Requests
+
                     // EN: Handle circuit breaker open (service unavailable) with 503
                     // ES: Manejar circuit breaker abierto (servicio no disponible) con 503
                     if (errorMessage.StartsWith("SERVICE_UNAVAILABLE"))
@@ -180,6 +185,11 @@ public static class VacationEndpoints
                         return Results.BadRequest(new WeekResponse("INVALID_DATE", request.StartDay));
                     if (errorMessage.StartsWith("INVALID_ID"))
                         return Results.BadRequest(new WeekResponse("INVALID_ID", request.StartDay));
+
+                    // EN: Handle rate limit exceeded with 429 Too Many Requests
+                    // ES: Manejar límite de tasa excedido con 429 Too Many Requests
+                    if (errorMessage.StartsWith("RATE_LIMIT_EXCEEDED"))
+                        return Results.StatusCode(429); // Too Many Requests
 
                     // EN: Handle circuit breaker open (service unavailable) with 503
                     // ES: Manejar circuit breaker abierto (servicio no disponible) con 503

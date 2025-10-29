@@ -31,6 +31,12 @@ public static class VacationError
     public static Error ServiceUnavailable => Error.New("SERVICE_UNAVAILABLE", "Service temporarily unavailable. Please try again later.");
 
     /// <summary>
+    /// Gets an error when rate limit is exceeded (too many concurrent requests).
+    /// Client should back off and retry after a short delay.
+    /// </summary>
+    public static Error RateLimitExceeded => Error.New("RATE_LIMIT_EXCEEDED", "Too many requests. Please try again later.");
+
+    /// <summary>
     /// Creates a database-related error with a custom message.
     /// </summary>
     /// <param name="message">Details about the database error.</param>
