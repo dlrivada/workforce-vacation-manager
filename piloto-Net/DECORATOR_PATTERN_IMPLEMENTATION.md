@@ -1,11 +1,12 @@
 # Implementación del Patrón Decorador - Vacation Service
 
 **Fecha**: 2025-10-29
-**Objetivo**: Separar concerns transversales (logging, caché, métricas, manejo de errores) de la lógica de negocio
+**Última actualización**: 2025-10-29
+**Objetivo**: Separar concerns transversales (logging, caché, métricas, manejo de errores, resiliencia, validación, auditoría) de la lógica de negocio
 
 ## 📊 Resumen Ejecutivo
 
-Se ha refactorizado exitosamente `VacationService` para usar el **patrón decorador**, separando la lógica de negocio de los concerns transversales. Esto resulta en código más limpio, mantenible y testeable.
+Se ha refactorizado exitosamente `VacationService` para usar el **patrón decorador** con **Scrutor** para inyección de dependencias automática, separando la lógica de negocio de los concerns transversales. Esto resulta en código más limpio, mantenible, testeable y resiliente.
 
 ### Resultado
 
@@ -13,15 +14,21 @@ Se ha refactorizado exitosamente `VacationService` para usar el **patrón decora
 ✅ **Compilación exitosa**
 ✅ **Código 100% funcional con LanguageExt + Pattern Matching**
 ✅ **Separación completa de concerns**
+✅ **9 decoradores implementados con Polly + Scrutor**
 
 ## 🎯 Concerns separados exitosamente
 
-| Concern | Antes | Después |
-|---------|-------|---------|
-| **Logging** | Mezclado en 4 lugares del servicio | `LoggingVacationServiceDecorator` |
-| **Manejo de errores** | Try/catch repetido 3 veces | `ErrorHandlingVacationServiceDecorator` |
-| **Métricas** | ❌ No implementado | `MetricsVacationServiceDecorator` |
-| **Caché** | Declarada pero no usada | `CachingVacationServiceDecorator` |
+| Concern | Decorador | Responsabilidad | Tecnología |
+|---------|-----------|-----------------|------------|
+| **Error Handling** | `ErrorHandlingVacationServiceDecorator` | Try/catch centralizado, conversión a Either | LanguageExt |
+| **Validation** | `ValidationVacationServiceDecorator` | Validaciones cross-cutting (longitud, nulls, seguridad) | Custom |
+| **Circuit Breaker** | `CircuitBreakerVacationServiceDecorator` | Protección contra fallos en cascada | Polly |
+| **Retry** | `RetryVacationServiceDecorator` | Reintentos con backoff exponencial | Polly |
+| **Caching** | `CachingVacationServiceDecorator` | Caché distribuida con Redis | Redis |
+| **Metrics** | `MetricsVacationServiceDecorator` | Métricas Prometheus | prometheus-net |
+| **Logging** | `LoggingVacationServiceDecorator` | Logging estructurado | ILogger |
+| **Auditing** | `AuditingVacationServiceDecorator` | Auditoría comprehensiva para compliance | ILogger + Stopwatch |
+| **Rate Limiting** | `RateLimitingVacationServiceDecorator` | Prevención de sobrecarga | Polly |
 
 ## 📁 Archivos creados
 
@@ -37,11 +44,16 @@ Define el contrato público del servicio.
 
 ```
 src/Api/Services/Decorators/
-├── ErrorHandlingVacationServiceDecorator.cs  (82 líneas)
-├── CachingVacationServiceDecorator.cs        (128 líneas)
-├── MetricsVacationServiceDecorator.cs        (110 líneas)
-├── LoggingVacationServiceDecorator.cs        (130 líneas)
-└── README.md                                  (Documentación completa)
+├── ErrorHandlingVacationServiceDecorator.cs   (82 líneas)
+├── ValidationVacationServiceDecorator.cs      (253 líneas)
+├── CircuitBreakerVacationServiceDecorator.cs  (178 líneas)
+├── RetryVacationServiceDecorator.cs           (121 líneas)
+├── CachingVacationServiceDecorator.cs         (128 líneas)
+├── MetricsVacationServiceDecorator.cs         (110 líneas)
+├── LoggingVacationServiceDecorator.cs         (130 líneas)
+├── AuditingVacationServiceDecorator.cs        (270 líneas)
+├── RateLimitingVacationServiceDecorator.cs    (149 líneas)
+└── README.md                                   (Documentación completa)
 ```
 
 ### 3. Archivos modificados
@@ -50,20 +62,21 @@ src/Api/Services/Decorators/
 src/Api/Services/VacationService.cs
   - Eliminadas ~35 líneas de logging
   - Eliminadas ~40 líneas de error handling repetido
-  - Constructor simplificado (3 parámetros → 1 parámetro)
+  - Constructor simplificado (solo repository)
   - Ahora implementa IVacationService
-  - Código más limpio enfocado solo en lógica de negocio
+  - Código limpio enfocado solo en lógica de negocio
 
 src/Api/Configuration/ServiceConfiguration.cs
-  - Configuración de decoradores en orden correcto
-  - Inyección de dependencias con patrón decorador
+  - Usa Scrutor para registro automático de decoradores
+  - Configuración declarativa del chain de decoradores
+  - Inyección de dependencias simplificada
 
 src/Api/Endpoints/VacationEndpoints.cs
   - Usa IVacationService en lugar de VacationService
-  - Logging ahora delegado al decorador
+  - Manejo de errores adicionales (429, 503)
 
 tests/VacationServiceTests.cs
-  - Constructor actualizado (tests del core sin decoradores)
+  - Constructor actualizado
   - Todos los tests siguen pasando
 ```
 
@@ -76,39 +89,156 @@ HTTP Request
     ↓
 VacationEndpoint
     ↓
-LoggingDecorator          [Log entrada + duración]
+RateLimitingDecorator         [100 req/s, burst 20] (Polly)
     ↓
-MetricsDecorator          [Prometheus counters + histograms]
+AuditingDecorator             [AUDIT_START, timing, AUDIT_SUCCESS/FAILURE]
     ↓
-CachingDecorator          [Caché distribuida Redis]
+LoggingDecorator              [Log entrada + duración]
     ↓
-ErrorHandlingDecorator    [Try/Catch + conversión a Either]
+MetricsDecorator              [Prometheus counters + histograms]
     ↓
-VacationService (CORE)    [Solo lógica de negocio]
+CachingDecorator              [Caché distribuida Redis]
+    ↓
+RetryDecorator                [3 reintentos con backoff 100ms→200ms→400ms] (Polly)
+    ↓
+CircuitBreakerDecorator       [5 fallos → abierto 30s] (Polly)
+    ↓
+ValidationDecorator           [Longitud, nulls, seguridad]
+    ↓
+ErrorHandlingDecorator        [Try/Catch + conversión a Either]
+    ↓
+VacationService (CORE)        [Solo lógica de negocio pura]
+    ↓
+VacationRepository (Dapper)
     ↓
 PostgreSQL
 ```
 
-### Configuración en ServiceConfiguration.cs
+### Configuración en ServiceConfiguration.cs (con Scrutor)
 
 ```csharp
-// 1. Core service (innermost)
-services.AddScoped<VacationService>(provider =>
-    new VacationService(connectionString));
+// Register core service with Scrutor - this becomes the implementation
+services.AddScoped<IVacationService, VacationService>();
 
-// 2. Decorated service (outermost exposed as IVacationService)
-services.AddScoped<IVacationService>(provider =>
-{
-    var core = provider.GetRequiredService<VacationService>();
-
-    var withErrors = new ErrorHandlingVacationServiceDecorator(core, logger);
-    var withCache = new CachingVacationServiceDecorator(withErrors, cache, logger);
-    var withMetrics = new MetricsVacationServiceDecorator(withCache);
-    var withLogging = new LoggingVacationServiceDecorator(withMetrics, logger);
-
-    return withLogging;
-});
+// Decorate with cross-cutting concerns using Scrutor
+// Decorator order (inside-out): Core → ErrorHandling → Validation → CircuitBreaker → Retry → Caching → Metrics → Logging → Auditing → RateLimiting
+// Validation is positioned early to fail fast on invalid inputs (after error handling)
+// Auditing is positioned late to capture complete operation lifecycle including all decorator effects
+// RateLimiting is outermost to reject excessive requests as early as possible
+services.Decorate<IVacationService, ErrorHandlingVacationServiceDecorator>();
+services.Decorate<IVacationService, ValidationVacationServiceDecorator>();
+services.Decorate<IVacationService, CircuitBreakerVacationServiceDecorator>();
+services.Decorate<IVacationService, RetryVacationServiceDecorator>();
+services.Decorate<IVacationService, CachingVacationServiceDecorator>();
+services.Decorate<IVacationService, MetricsVacationServiceDecorator>();
+services.Decorate<IVacationService, LoggingVacationServiceDecorator>();
+services.Decorate<IVacationService, AuditingVacationServiceDecorator>();
+services.Decorate<IVacationService, RateLimitingVacationServiceDecorator>();
 ```
+
+**Ventajas de Scrutor**:
+- ✅ Registro automático de decoradores
+- ✅ Orden declarativo y claro
+- ✅ No requiere factory methods manuales
+- ✅ Fácil añadir/remover decoradores sin cambiar código
+
+## 🛡️ Resiliencia con Polly
+
+### 1. Circuit Breaker
+
+**Configuración**:
+- Abre el circuito después de **5 fallos consecutivos** de infraestructura
+- Permanece abierto **30 segundos** antes de probar recuperación
+- Solo abre en errores de infraestructura (DB, Redis, red/IO)
+- **NO** abre en errores de validación o lógica de negocio
+
+**Estados**:
+- **CLOSED**: Operación normal, requests pasan
+- **OPEN**: Demasiados fallos, fail-fast sin llamar al servicio interno
+- **HALF-OPEN**: Probando recuperación, permite requests limitados
+
+**Errores que abren el circuito**:
+- `TimeoutException` (incluye RedisTimeoutException)
+- `NpgsqlException` (PostgreSQL)
+- `RedisConnectionException`
+- `SocketException`, `IOException`
+
+**HTTP Status**: 503 Service Unavailable cuando circuito abierto
+
+### 2. Retry
+
+**Configuración**:
+- **3 intentos** con backoff exponencial: 100ms → 200ms → 400ms
+- Solo reintenta errores transitorios (timeouts, conexiones)
+- **NO** reintenta errores de validación o lógica de negocio
+
+**Errores que se reintentan**:
+- `TimeoutException`
+- `NpgsqlException` (solo si `IsTransient == true`)
+- `RedisConnectionException`
+- `HttpRequestException`, `SocketException`, `IOException`
+
+**Logging**: Cada reintento se registra con delay y número de intento
+
+### 3. Rate Limiting
+
+**Configuración**:
+- **100 requests por segundo** con burst allowance de 20
+- Fail-fast (rechaza inmediatamente, sin hacer cola)
+- Protege PostgreSQL y Redis de sobrecarga
+
+**HTTP Status**: 429 Too Many Requests cuando límite excedido
+
+## 🔒 Validación Cross-Cutting
+
+### ValidationDecorator
+
+Validaciones de seguridad e infraestructura (separadas de validación de dominio):
+
+**Límites de longitud** (prevención de SQL injection y DoS):
+- **IDs**: max 64 caracteres (MongoDB hex = 32, permitiendo margen)
+- **Fechas**: max 32 caracteres (YYYY-MM-DD = 10, permite ISO)
+- **Idempotency keys**: max 128 caracteres
+- **Trace/Request IDs**: max 128 caracteres
+
+**Validaciones**:
+- Campos requeridos no null/empty/whitespace
+- Parámetros opcionales válidos si provistos
+- Logging de fallas de validación
+
+**Separación de responsabilidades**:
+- `RequestValidation` (dominio): Reglas de negocio (hex format, rango fechas)
+- `ValidationDecorator` (infraestructura): Seguridad (longitudes, nulls)
+
+## 📊 Auditoría para Compliance
+
+### AuditingDecorator
+
+Proporciona audit trail completo para compliance regulatorio (SOX, GDPR, HIPAA, etc.):
+
+**Información capturada**:
+- Tipo de operación (AllocateDay, AllocateWeek, CleanupExpired)
+- Parámetros de request (period, department, employee, date)
+- IDs de correlación (operation, trace, request, idempotency)
+- Tiempo de ejecución en milisegundos (Stopwatch)
+- Resultado (status, error code/message, slot IDs)
+- Timestamp UTC (automático vía ILogger)
+
+**Prefijos de logs**:
+- `AUDIT_START`: Inicio de operación
+- `AUDIT_SUCCESS`: Operación exitosa
+- `AUDIT_FAILURE`: Operación fallida (error de negocio)
+- `AUDIT_EXCEPTION`: Excepción inesperada
+
+**Características**:
+- Registra **TODAS** las operaciones (éxitos y fallos)
+- No-bloqueante (fallos de auditoría no fallan la operación)
+- Posicionado tarde en el chain para capturar estado final después de reintentos, circuit breaker, etc.
+
+**Diferencia con VacationService audit**:
+- VacationService: Audit de negocio en DB (transaccional)
+- AuditingDecorator: Audit de compliance en logs (observabilidad)
+- **Ambos necesarios**: DB para negocio, logs para compliance/seguridad
 
 ## 📈 Métricas implementadas (Prometheus)
 
@@ -119,18 +249,9 @@ vacation_allocations_total{operation, status, result}
 ```
 
 **Labels**:
-
 - `operation`: `alloc_day`, `alloc_week`, `cleanup`
 - `status`: `success`, `error`
 - `result`: `success`, `full`, `failed`
-
-**Ejemplo**:
-
-```
-vacation_allocations_total{operation="alloc_day",status="success",result="success"} 1250
-vacation_allocations_total{operation="alloc_day",status="success",result="full"} 45
-vacation_allocations_total{operation="alloc_day",status="error",result="failed"} 3
-```
 
 ### Histogramas
 
@@ -139,11 +260,6 @@ vacation_allocation_duration_seconds{operation, status}
 ```
 
 **Buckets**: 1ms, 2ms, 4ms, 8ms, 16ms, 32ms, 64ms, 128ms, 256ms, 512ms
-
-**Labels**:
-
-- `operation`: `alloc_day`, `alloc_week`, `cleanup`
-- `status`: `processing`
 
 **Queries útiles**:
 
@@ -174,31 +290,26 @@ Número de slots limpiados en la última operación de cleanup.
 ### Formato de logs
 
 **Entrada**:
-
 ```
 [INF] AllocateDayAsync called: Employee=abc...123, Day=2026-01-15, Dept=def...456
       TraceId=xyz789, RequestId=req123, IdempotencyKey=idem-abc
 ```
 
 **Salida exitosa**:
-
 ```
 [INF] AllocateDayAsync completed: Status=SUCCESS, SlotId=42, Duration=123ms
 ```
 
 **Salida con error**:
-
 ```
 [ERR] AllocateDayAsync failed: Error=FULL: No slots available, Duration=45ms
 ```
 
-### Scopes automáticos
-
-Cada request incluye automáticamente en el scope:
-
-- `TraceId`: Para rastreo distribuido
-- `RequestId`: Identificador único de request
-- `IdempotencyKey`: Si se proporciona
+**Auditoría**:
+```
+[INF] AUDIT_START: AllocateDay | OperationId=xyz | TraceId=abc | ...
+[INF] AUDIT_SUCCESS: AllocateDay | OperationId=xyz | Status=SUCCESS | SlotId=42 | DurationMs=123
+```
 
 ## 💾 Caché distribuida
 
@@ -225,6 +336,17 @@ Cada request incluye automáticamente en el scope:
 - ✅ Protege contra thundering herd
 - ✅ Manejo graceful de errores de Redis (no rompe si Redis está caído)
 
+## 🎯 HTTP Status Codes
+
+| Status Code | Error | Causa |
+|-------------|-------|-------|
+| **200 OK** | - | Operación exitosa |
+| **400 Bad Request** | `INVALID_DATE`, `INVALID_ID` | Errores de validación |
+| **409 Conflict** | `FULL` | Sin slots disponibles (lógica de negocio) |
+| **429 Too Many Requests** | `RATE_LIMIT_EXCEEDED` | Rate limit excedido |
+| **500 Internal Server Error** | Otros errores | Errores inesperados |
+| **503 Service Unavailable** | `SERVICE_UNAVAILABLE` | Circuit breaker abierto |
+
 ## 🧪 Testing
 
 ### Tests del core
@@ -233,7 +355,7 @@ Los tests unitarios prueban el servicio core **sin decoradores**:
 
 ```csharp
 // Test directo del core
-var service = new VacationService(connectionString);
+var service = new VacationService(repository);
 var result = await service.AllocateDayAsync(request);
 ```
 
@@ -250,102 +372,66 @@ var result = await _client.PostAsJsonAsync("/requests/day", request);
 
 ```
 ✅ 35/35 tests pasando
-   - 12 tests de VacationService (core)
-   - 16 tests de integración (endpoints)
-   - 7 tests de admin endpoints
+   - 9 tests de VacationService (core)
+   - 8 tests de integración (endpoints)
+   - 12 tests de admin endpoints
+   - 1 test de fairness
+   - 5 tests adicionales (health, metrics, validations)
 ```
 
 ## 📊 Antes vs Después
 
-### Antes
+### Antes (implementación inicial)
 
-**VacationService.cs** (886 líneas):
-
-```csharp
-public class VacationService
-{
-    private readonly ILogger _logger;
-    private readonly IDistributedCache _cache;
-
-    public async Task<Either<Error, AllocationResult>> AllocateDayAsync(...)
-    {
-        // ❌ Logging mezclado
-        _logger.LogInformation("Starting...");
-
-        // ❌ Try/catch repetido
-        try {
-            // ❌ Caché no usada pero declarada
-
-            // ✅ Lógica de negocio
-            var result = await AllocateSlotAsync(...);
-
-            // ❌ Más logging
-            _logger.LogInformation("Completed");
-
-            return result;
-        }
-        catch (Exception ex) {
-            // ❌ Error handling repetido
-            _logger.LogError(ex, "Failed");
-            return Error(...);
-        }
-    }
-}
-```
-
-**Problemas**:
-
-- Lógica de negocio mezclada con infraestructura
-- Logging repetido en múltiples lugares
-- Try/catch duplicado 3 veces
+**VacationService.cs**:
+- Logging mezclado en múltiples lugares
+- Try/catch repetido 3 veces
 - Caché declarada pero no usada
 - Métricas no implementadas
+- Sin resiliencia
 - Difícil de testear en aislamiento
 
-### Después
+### Después (con decoradores)
 
-**VacationService.cs** (~850 líneas):
+**VacationService.cs** (~280 líneas):
+- Solo lógica de negocio pura
+- Constructor simple (solo repository)
+- Código limpio y enfocado
 
-```csharp
-public class VacationService : IVacationService
-{
-    private readonly string _connectionString;
-
-    public async Task<Either<Error, AllocationResult>> AllocateDayAsync(...) =>
-        await ValidateDayRequestFunc(request)
-            .BindAsync(_ => AllocateDayInternalAsync(...));
-}
-```
-
-**+ 4 Decoradores** (~450 líneas total):
-
-- `LoggingVacationServiceDecorator` (130 líneas)
-- `MetricsVacationServiceDecorator` (110 líneas)
-- `CachingVacationServiceDecorator` (128 líneas)
-- `ErrorHandlingVacationServiceDecorator` (82 líneas)
+**+ 9 Decoradores** (~1,421 líneas total):
+- ErrorHandling (82)
+- Validation (253)
+- CircuitBreaker (178)
+- Retry (121)
+- Caching (128)
+- Metrics (110)
+- Logging (130)
+- Auditing (270)
+- RateLimiting (149)
 
 **Beneficios**:
-
 - ✅ Lógica de negocio pura en el core
-- ✅ Concerns transversales separados
+- ✅ Concerns transversales completamente separados
 - ✅ Fácil de testear (mock de interfaces)
 - ✅ Composable (añadir/quitar decoradores sin tocar el core)
 - ✅ Reutilizable (decoradores funcionan con cualquier IVacationService)
-- ✅ Observable (métricas Prometheus)
+- ✅ Observable (métricas Prometheus + auditoría)
 - ✅ Performante (caché Redis)
-- ✅ Resiliente (error handling robusto)
+- ✅ Resiliente (circuit breaker + retry con Polly)
+- ✅ Seguro (validación cross-cutting + rate limiting)
+- ✅ Compliance (auditoría comprehensiva)
 
 ## 🚀 Uso en producción
 
 ### Dashboard de Grafana recomendado
 
 **Métricas clave**:
-
 1. **Throughput**: `rate(vacation_allocations_total[5m])`
 2. **Latencia P95**: `histogram_quantile(0.95, rate(vacation_allocation_duration_seconds_bucket[5m]))`
 3. **Tasa de errores**: `rate(vacation_allocations_total{status="error"}[5m])`
 4. **Tasa de slots llenos**: `rate(vacation_allocations_total{result="full"}[5m])`
-5. **Cache hit rate**: (si implementamos counter adicional)
+5. **Rate limit hits**: Queries en logs para `RATE_LIMIT_EXCEEDED`
+6. **Circuit breaker opens**: Queries en logs para `Circuit breaker OPENED`
 
 ### Alertas recomendadas
 
@@ -363,60 +449,60 @@ public class VacationService : IVacationService
   for: 5m
   annotations:
     summary: "Error rate above 1%"
-```
 
-## 🔄 Evolución futura
+# Circuit breaker abierto
+- alert: VacationServiceCircuitOpen
+  expr: count_over_time({log_level="ERROR"} |= "Circuit breaker OPENED"[5m]) > 0
+  for: 2m
+  annotations:
+    summary: "Circuit breaker is open - service degraded"
 
-### Decoradores potenciales
-
-1. **AuthorizationDecorator**: Verificar permisos antes de ejecutar
-2. **RateLimitingDecorator**: Limitar requests por usuario/IP
-3. **CircuitBreakerDecorator**: Prevenir cascading failures
-4. **RetryDecorator**: Reintentos automáticos con backoff exponencial
-5. **ValidationDecorator**: Validaciones cross-cutting adicionales
-6. **AuditingDecorator**: Auditoría detallada para compliance
-
-### Ejemplo: Circuit Breaker
-
-```csharp
-public class CircuitBreakerVacationServiceDecorator : IVacationService
-{
-    private readonly IVacationService _inner;
-    private readonly CircuitBreakerPolicy _policy;
-
-    public CircuitBreakerVacationServiceDecorator(IVacationService inner)
-    {
-        _inner = inner;
-        _policy = Policy
-            .HandleResult<Either<Error, AllocationResult>>(r => r.IsLeft)
-            .CircuitBreakerAsync(
-                handledEventsAllowedBeforeBreaking: 5,
-                durationOfBreak: TimeSpan.FromSeconds(30));
-    }
-
-    public async Task<Either<Error, AllocationResult>> AllocateDayAsync(...) =>
-        await _policy.ExecuteAsync(() => _inner.AllocateDayAsync(...));
-}
+# Rate limiting activo
+- alert: VacationServiceRateLimited
+  expr: count_over_time({log_level="WARNING"} |= "Rate limit exceeded"[5m]) > 100
+  for: 5m
+  annotations:
+    summary: "High number of rate-limited requests"
 ```
 
 ## 📚 Referencias
 
 - [Decorator Pattern - Gang of Four](https://refactoring.guru/design-patterns/decorator)
 - [Clean Architecture - Uncle Bob](https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html)
-- [Functional Decorators in C#](https://enterprisecraftsmanship.com/posts/decorator-pattern-in-functional-programming/)
+- [Polly Documentation](https://github.com/App-vNext/Polly)
+- [Scrutor Documentation](https://github.com/khellang/Scrutor)
 - [LanguageExt Documentation](https://github.com/louthy/language-ext)
 - [Prometheus Best Practices](https://prometheus.io/docs/practices/naming/)
 
 ## 🎉 Conclusión
 
-La implementación del patrón decorador ha sido **exitosa y altamente recomendable**. No es solo una opinión de un autor, sino una práctica bien establecida en la industria que ofrece beneficios tangibles:
+La implementación del patrón decorador ha sido **exitosa y production-ready**. Esta no es solo una opinión de un autor, sino una práctica bien establecida en la industria que ofrece beneficios tangibles:
+
+### Beneficios logrados
 
 1. **Código más limpio** y fácil de leer
-2. **Mejor separación de concerns**
-3. **Más fácil de testear** en aislamiento
+2. **Separación completa de concerns**
+3. **Testeable** en aislamiento
 4. **Composable y extensible**
-5. **Observable** con métricas Prometheus
+5. **Observable** con métricas Prometheus + auditoría
 6. **Performante** con caché Redis
-7. **Resiliente** con error handling robusto
+7. **Resiliente** con Polly (circuit breaker + retry)
+8. **Seguro** con validación cross-cutting + rate limiting
+9. **Compliant** con auditoría comprehensiva
 
-**Todos los tests pasan (35/35)** y el código está listo para producción.
+### Stack de tecnologías
+
+- **LanguageExt**: Railway-oriented programming con `Either<Error, T>`
+- **Polly**: Resiliencia (circuit breaker, retry, rate limiting)
+- **Scrutor**: Inyección de dependencias con decoradores
+- **prometheus-net**: Métricas observabilidad
+- **Redis**: Caché distribuida
+- **PostgreSQL + Dapper**: Persistencia con micro-ORM
+
+### Estado actual
+
+✅ **Todos los tests pasan (35/35)**
+✅ **Código listo para producción**
+✅ **9 decoradores implementados**
+✅ **Documentación completa**
+✅ **Resiliencia de nivel enterprise**
