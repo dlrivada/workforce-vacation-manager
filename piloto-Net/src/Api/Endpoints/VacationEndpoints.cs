@@ -1,6 +1,10 @@
 using Microsoft.AspNetCore.Mvc;
 using VacationApi.Models;
 using VacationApi.Services;
+using VacationApi.CQRS;
+using VacationApi.CQRS.Commands;
+using LanguageExt;
+using LanguageExt.Common;
 
 namespace VacationApi.Endpoints;
 
@@ -49,7 +53,7 @@ public static class VacationEndpoints
     /// </summary>
     private static async Task<IResult> AllocateDay(
         [FromBody] DayRequest request,
-        VacationService service,
+        ICommandHandler<AllocateDayCommand, Either<Error, AllocationResult>> handler,
         ILogger<VacationService> logger,
         HttpContext context)
     {
@@ -63,7 +67,18 @@ public static class VacationEndpoints
             var traceId = context.Request.Headers["X-Trace-ID"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
             var requestId = context.Request.Headers["X-Request-ID"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
 
-            var either = await service.AllocateDayAsync(request, idempotencyKey, traceId, requestId);
+            // EN: Create command from request
+            // ES: Crear comando desde la solicitud
+            var command = new AllocateDayCommand(
+                request.PeriodIdHex,
+                request.DeptIdHex,
+                request.EmployeeIdHex,
+                request.Day,
+                idempotencyKey,
+                traceId,
+                requestId);
+
+            var either = await handler.HandleAsync(command);
 
             // EN: Pattern match on Either to handle success/error cases
             // ES: Pattern matching en Either para manejar casos de éxito/error
@@ -75,12 +90,23 @@ public static class VacationEndpoints
                     {
                         "SUCCESS" => Results.Ok(response),
                         "FULL" => Results.Conflict(response),
-                        "INVALID_DATE" => Results.BadRequest(new DayResponse("INVALID_DATE", request.Day)),
-                        "INVALID_ID" => Results.BadRequest(new DayResponse("INVALID_ID", request.Day)),
                         _ => Results.StatusCode(500)
                     };
                 },
-                Left: error => Results.StatusCode(500)
+                Left: error =>
+                {
+                    // EN: Handle validation errors with BadRequest (400)
+                    // ES: Manejar errores de validación con BadRequest (400)
+                    var errorMessage = error.Message;
+                    if (errorMessage.StartsWith("INVALID_DATE"))
+                        return Results.BadRequest(new DayResponse("INVALID_DATE", request.Day));
+                    if (errorMessage.StartsWith("INVALID_ID"))
+                        return Results.BadRequest(new DayResponse("INVALID_ID", request.Day));
+
+                    // EN: All other errors return InternalServerError (500)
+                    // ES: Todos los otros errores retornan InternalServerError (500)
+                    return Results.StatusCode(500);
+                }
             );
         }
         catch (Exception ex)
@@ -101,7 +127,7 @@ public static class VacationEndpoints
     /// </summary>
     private static async Task<IResult> AllocateWeek(
         [FromBody] WeekRequest request,
-        VacationService service,
+        ICommandHandler<AllocateWeekCommand, Either<Error, WeekAllocationResult>> handler,
         ILogger<VacationService> logger,
         HttpContext context)
     {
@@ -112,7 +138,17 @@ public static class VacationEndpoints
             var traceId = context.Request.Headers["X-Trace-ID"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
             var requestId = context.Request.Headers["X-Request-ID"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
 
-            var either = await service.AllocateWeekAsync(request, traceId, requestId);
+            // EN: Create command from request
+            // ES: Crear comando desde la solicitud
+            var command = new AllocateWeekCommand(
+                request.PeriodIdHex,
+                request.DeptIdHex,
+                request.EmployeeIdHex,
+                request.StartDay,
+                traceId,
+                requestId);
+
+            var either = await handler.HandleAsync(command);
 
             // EN: Pattern match on Either to handle success/error cases
             // ES: Pattern matching en Either para manejar casos de éxito/error
@@ -125,12 +161,23 @@ public static class VacationEndpoints
                     {
                         "SUCCESS" => Results.Ok(response),
                         "FULL" => Results.Conflict(response),
-                        "INVALID_DATE" => Results.BadRequest(new WeekResponse("INVALID_DATE", request.StartDay)),
-                        "INVALID_ID" => Results.BadRequest(new WeekResponse("INVALID_ID", request.StartDay)),
                         _ => Results.StatusCode(500)
                     };
                 },
-                Left: error => Results.StatusCode(500)
+                Left: error =>
+                {
+                    // EN: Handle validation errors with BadRequest (400)
+                    // ES: Manejar errores de validación con BadRequest (400)
+                    var errorMessage = error.Message;
+                    if (errorMessage.StartsWith("INVALID_DATE"))
+                        return Results.BadRequest(new WeekResponse("INVALID_DATE", request.StartDay));
+                    if (errorMessage.StartsWith("INVALID_ID"))
+                        return Results.BadRequest(new WeekResponse("INVALID_ID", request.StartDay));
+
+                    // EN: All other errors return InternalServerError (500)
+                    // ES: Todos los otros errores retornan InternalServerError (500)
+                    return Results.StatusCode(500);
+                }
             );
         }
         catch (Exception ex)
@@ -150,12 +197,13 @@ public static class VacationEndpoints
     /// ES: Debe ser llamado periódicamente (ej. vía cron job o tarea programada)
     /// </summary>
     private static async Task<IResult> CleanupExpired(
-        VacationService service,
+        ICommandHandler<CleanupExpiredSlotsCommand, int> handler,
         ILogger<VacationService> logger)
     {
         try
         {
-            var count = await service.CleanupExpiredAsync();
+            var command = new CleanupExpiredSlotsCommand();
+            var count = await handler.HandleAsync(command);
             var response = new CleanupResponse(count);
 
             logger.LogInformation("Cleanup completed: {Count} records removed", count);

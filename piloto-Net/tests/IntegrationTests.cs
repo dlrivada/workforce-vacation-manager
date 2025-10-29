@@ -104,10 +104,12 @@ public class VacationApiIntegrationTests : IClassFixture<WebApplicationFactory<P
         var response = await _client.PostAsJsonAsync("/requests/day", request);
 
         // Assert
-        // Puede ser 200 con status INVALID_DATE o 400 dependiendo de la implementación
-        var result = await response.Content.ReadFromJsonAsync<AllocationResult>();
+        // Validation errors should return BadRequest (400)
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var result = await response.Content.ReadFromJsonAsync<DayResponse>();
         Assert.NotNull(result);
-        Assert.False(result.Success);
+        Assert.Equal("INVALID_DATE", result.Status);
     }
 
     [Fact]
@@ -172,9 +174,12 @@ public class VacationApiIntegrationTests : IClassFixture<WebApplicationFactory<P
         var response = await _client.PostAsJsonAsync("/requests/week", request);
 
         // Assert
-        var result = await response.Content.ReadFromJsonAsync<AllocationResult>();
+        // Validation errors should return BadRequest (400)
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+
+        var result = await response.Content.ReadFromJsonAsync<WeekResponse>();
         Assert.NotNull(result);
-        Assert.False(result.Success);
+        Assert.Equal("INVALID_DATE", result.Status);
     }
 
     [Fact]

@@ -4,6 +4,10 @@ using VacationApi.Domain.Repositories;
 using VacationApi.Infrastructure.Repositories;
 using VacationApi.Services;
 using VacationApi.Services.Decorators;
+using VacationApi.CQRS;
+using VacationApi.CQRS.Commands;
+using VacationApi.CQRS.Handlers;
+using VacationApi.Models;
 
 namespace VacationApi.Configuration;
 
@@ -71,6 +75,34 @@ public static class ServiceConfiguration
             builder.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
             builder.AddFilter("System.Net.Http", LogLevel.Warning);
         });
+
+        // Register CQRS handlers with Scrutor auto-registration
+        services.AddCqrsHandlers();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers all CQRS command and query handlers using Scrutor assembly scanning.
+    /// Automatically discovers and registers all ICommandHandler and IQueryHandler implementations.
+    /// </summary>
+    /// <param name="services">Service collection to configure.</param>
+    /// <returns>Configured service collection for method chaining.</returns>
+    private static IServiceCollection AddCqrsHandlers(this IServiceCollection services)
+    {
+        // Auto-register all command handlers
+        services.Scan(scan => scan
+            .FromAssemblyOf<ICommand<object>>()
+            .AddClasses(classes => classes.AssignableTo(typeof(ICommandHandler<,>)))
+            .AsImplementedInterfaces()
+            .WithScopedLifetime());
+
+        // Auto-register all query handlers
+        services.Scan(scan => scan
+            .FromAssemblyOf<IQuery<object>>()
+            .AddClasses(classes => classes.AssignableTo(typeof(IQueryHandler<,>)))
+            .AsImplementedInterfaces()
+            .WithScopedLifetime());
 
         return services;
     }
