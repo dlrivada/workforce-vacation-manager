@@ -1,0 +1,40 @@
+﻿[
+  {
+    State: IsRight,
+    Right: {
+      Success: true,
+      Status: SUCCESS,
+      StartDay: 2026-01-15,
+      Slots: [
+        {
+          Day: 2026-01-15,
+          SlotId: 101
+        },
+        {
+          Day: 2026-01-16,
+          SlotId: 102
+        },
+        {
+          Day: 2026-01-17,
+          SlotId: 103
+        },
+        {
+          Day: 2026-01-18,
+          SlotId: 104
+        },
+        {
+          Day: 2026-01-19,
+          SlotId: 105
+        },
+        {
+          Day: 2026-01-20,
+          SlotId: 106
+        },
+        {
+          Day: 2026-01-21,
+          SlotId: 107
+        }
+      ]
+    }
+  }
+]

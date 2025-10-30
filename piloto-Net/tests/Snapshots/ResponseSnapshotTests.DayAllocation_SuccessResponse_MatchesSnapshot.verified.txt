@@ -1,0 +1,10 @@
+﻿[
+  {
+    State: IsRight,
+    Right: {
+      Success: true,
+      Status: SUCCESS,
+      SlotId: 12345
+    }
+  }
+]
