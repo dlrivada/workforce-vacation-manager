@@ -1,8 +1,8 @@
 # Documentation Map - Vacation Allocation Pilot Project
 
-Last Updated: October 13, 2025
+Last Updated: October 30, 2025
 Language: English
-Version: 2.1
+Version: 2.2
 
 This document provides a complete map of all available documentation for the Vacation Allocation Pilot Project.
 
@@ -55,6 +55,10 @@ Location: `/docs/en/architecture/`
 | [STACK_EVOLUTION.md](../architecture/STACK_EVOLUTION.md) | Technology stack evolution and Tech Lead decision-making | MEAN→TypeScript→.NET progression, Team maturation, ROI analysis |
 | [PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) | Problems found in Pilot-0 and solutions | Race conditions, Idempotency, Atomicity, Audit trail |
 | [PARALLELISM_VS_CONCURRENCY.md](../architecture/PARALLELISM_VS_CONCURRENCY.md) | Clarifies .NET parallelism vs Node concurrency | ThreadPool, Event loop, Hardware utilization |
+| [PURE_FUNCTIONAL_ARCHITECTURE.md](../architecture/PURE_FUNCTIONAL_ARCHITECTURE.md) | Pure functional architecture with LanguageExt (.NET) | Functional Core/Imperative Shell, Railway-oriented programming, Decorator pattern |
+| [FUNCTIONAL_TESTING_ADVANCED.md](../architecture/FUNCTIONAL_TESTING_ADVANCED.md) | Advanced functional testing techniques (.NET) | Mutation testing, Snapshot testing, Integration benchmarks, Property-based testing |
+| [DECORATOR_PATTERN.md](../architecture/DECORATOR_PATTERN.md) | Decorator pattern implementation (.NET) | 11 decorators for cross-cutting concerns, Dependency injection with Scrutor |
+| [CQRS_PATTERN.md](../architecture/CQRS_PATTERN.md) | CQRS pattern implementation (.NET) | Command/Query separation, Handlers, Validation pipeline |
 
 What you'll learn:
 
@@ -85,6 +89,8 @@ File: [DEPLOYMENT.md](../guides/DEPLOYMENT.md)
 
 File: [TESTING.md](../guides/TESTING.md)
 
+Covers: Unit testing, Integration testing, Load testing, Test results storage, Mutation testing with Stryker.NET, Snapshot testing with Verify
+
 ### Performance Testing Guide
 
 File: [performance-testing.md](../guides/performance-testing.md)
@@ -96,6 +102,18 @@ File: [HTTP3_IMPLEMENTATION.md](../guides/HTTP3_IMPLEMENTATION.md)
 ### Security in CI Guide
 
 File: [SECURITY_CI.md](../guides/SECURITY_CI.md)
+
+### Advanced LanguageExt Guide
+
+File: [LANGUAGEEXT_ADVANCED.md](../guides/LANGUAGEEXT_ADVANCED.md)
+
+Covers: Either, Option, Try, Validation, Railway-oriented programming, TryAsync, Eff, Reader monad, Memoization
+
+### Dependency Injection with Scrutor
+
+File: [DEPENDENCY_INJECTION_SCRUTOR.md](../guides/DEPENDENCY_INJECTION_SCRUTOR.md)
+
+Covers: Automatic decorator registration, Assembly scanning, Decorator ordering, Migration from manual DI
 
 ---
 

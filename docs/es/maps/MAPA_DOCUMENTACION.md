@@ -1,8 +1,8 @@
 # Mapa de Documentación - Proyecto Piloto de Asignación de Vacaciones
 
-**Última Actualización:** 13 de octubre de 2025
+**Última Actualización:** 30 de octubre de 2025
 **Idioma:** Español
-**Versión:** 2.1
+**Versión:** 2.2
 
 Este documento proporciona un mapa completo de toda la documentación disponible para el Proyecto Piloto de Asignación de Vacaciones.
 
@@ -57,6 +57,10 @@ mindmap
 | [STACK_EVOLUTION.md](../architecture/STACK_EVOLUTION.md) | Evolución del stack tecnológico y toma de decisiones del Tech Lead | Progresión MEAN→TypeScript→.NET, Maduración del equipo, Análisis ROI |
 | [PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) | Problemas encontrados en Pilot-0 y soluciones | Condiciones de carrera, Idempotencia, Atomicidad, Registro de auditoría |
 | [PARALELISMO_VS_CONCURRENCIA.md](../architecture/PARALELISMO_VS_CONCURRENCIA.md) | Aclara paralelismo en .NET vs concurrencia en Node | ThreadPool, Event loop, Uso de hardware |
+| [ARQUITECTURA_FUNCIONAL_PURA.md](../architecture/ARQUITECTURA_FUNCIONAL_PURA.md) | Arquitectura funcional pura con LanguageExt (.NET) | Functional Core/Imperative Shell, Railway-oriented programming, Patrón decorador |
+| [TESTING_FUNCIONAL_AVANZADO.md](../architecture/TESTING_FUNCIONAL_AVANZADO.md) | Técnicas avanzadas de testing funcional (.NET) | Mutation testing, Snapshot testing, Integration benchmarks, Property-based testing |
+| [PATRON_DECORADOR.md](../architecture/PATRON_DECORADOR.md) | Implementación del patrón decorador (.NET) | 11 decoradores para cross-cutting concerns, Inyección de dependencias con Scrutor |
+| [PATRON_CQRS.md](../architecture/PATRON_CQRS.md) | Implementación del patrón CQRS (.NET) | Separación Command/Query, Handlers, Pipeline de validación |
 
 **Lo que Aprenderás:**
 - Cómo el bloqueo pesimista previene las condiciones de carrera
@@ -83,6 +87,8 @@ mindmap
 ### Guía de Pruebas
 **Archivo:** [../guides/TESTING.md](../guides/TESTING.md)
 
+**Cubre:** Tests unitarios, Tests de integración, Tests de carga, Almacenamiento de resultados, Mutation testing con Stryker.NET, Snapshot testing con Verify
+
 ### Guía de Pruebas de Rendimiento
 **Archivo:** [../guides/performance-testing.md](../guides/performance-testing.md)
 
@@ -91,6 +97,16 @@ mindmap
 
 ### Guía de Seguridad en CI
 **Archivo:** [../guides/SECURITY_CI.md](../guides/SECURITY_CI.md)
+
+### Guía Avanzada de LanguageExt
+**Archivo:** [../guides/LANGUAGEEXT_AVANZADO.md](../guides/LANGUAGEEXT_AVANZADO.md)
+
+**Cubre:** Either, Option, Try, Validation, Railway-oriented programming, TryAsync, Eff, Reader monad, Memoization
+
+### Inyección de Dependencias con Scrutor
+**Archivo:** [../guides/INYECCION_DEPENDENCIAS_SCRUTOR.md](../guides/INYECCION_DEPENDENCIAS_SCRUTOR.md)
+
+**Cubre:** Registro automático de decoradores, Escaneo de ensamblados, Orden de decoradores, Migración desde DI manual
 
 ---
 

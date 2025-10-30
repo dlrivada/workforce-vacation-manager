@@ -1,53 +1,54 @@
-# LanguageExt - Programación Funcional Avanzada en C#
+# LanguageExt - Advanced Functional Programming in C#
 
-Last Updated: 2025-10-29
+Last Updated: 2025-10-30
 
-## ¿Qué es LanguageExt?
+## What is LanguageExt?
 
-LanguageExt es una biblioteca que trae programación funcional de F# y Haskell a C#:
+LanguageExt is a library that brings functional programming from F# and Haskell to C#:
 
-- **Either<L, R>**: Railway-oriented programming para manejo de errores
-- **Option<T>**: Null-safety funcional
-- **TryAsync<T>**: Composición de operaciones async con manejo de excepciones
-- **Eff<RT>**: Sistema de efectos para operaciones componibles
-- **Reader<E, A>**: Inyección de dependencias funcional
-- **Validation<E, A>**: Acumulación de errores de validación
-- **Seq<T>**: Colecciones inmutables con operaciones LINQ funcionales
+- **Either<L, R>**: Railway-oriented programming for error handling
+- **Option<T>**: Functional null-safety
+- **TryAsync<T>**: Async operations composition with exception handling
+- **Eff<RT>**: Effects system for composable operations
+- **Reader<E, A>**: Functional dependency injection
+- **Validation<E, A>**: Validation error accumulation
+- **Seq<T>**: Immutable collections with functional LINQ operations
 
-**Documentación oficial**: https://github.com/louthy/language-ext
+**Official documentation**: <https://github.com/louthy/language-ext>
 
-## Uso Actual en piloto-Net
+## Current Usage in piloto-Net
 
-### Nivel Básico (Ya Implementado)
+### Basic Level (Already Implemented)
 
 #### Either<Error, T> - Railway-Oriented Programming
 
 ```csharp
-// Todos los métodos retornan Either<Error, T>
+// All methods return Either<Error, T>
 public async Task<Either<Error, AllocationResult>> AllocateDayAsync(...)
 {
     var validationResult = RequestValidation.ValidateDayRequest(request);
     if (validationResult.IsLeft)
         return validationResult.Map(_ => new AllocationResult(false, "INVALID"));
 
-    // ... lógica de negocio
+    // ... business logic
 
     return Right<Error, AllocationResult>(result);
 }
 ```
 
-**Ventajas**:
-- No usar try-catch para flow control
-- Errores explícitos en el tipo de retorno
-- Composición con `Bind`, `Map`, `Match`
+**Advantages**:
+
+- No try-catch for flow control
+- Explicit errors in return type
+- Composition with `Bind`, `Map`, `Match`
 
 #### Option<T> - Null Safety
 
 ```csharp
-// En lugar de valores nullable
+// Instead of nullable values
 Task<Option<Slot>> FindExistingAllocationAsync(...);
 
-// Uso con pattern matching
+// Usage with pattern matching
 var decision = existingAllocation.Match(
     Some: slot => AllocationDecision.AlreadyAllocated.Create(slot.SlotId),
     None: () => slotsAvailable
@@ -55,12 +56,13 @@ var decision = existingAllocation.Match(
         : AllocationDecision.NoSlotsAvailable.Instance);
 ```
 
-**Ventajas**:
-- No más `NullReferenceException`
-- Fuerza al programador a manejar el caso None
-- Composición con LINQ
+**Advantages**:
 
-#### Match - Pattern Matching Funcional
+- No more `NullReferenceException`
+- Forces programmer to handle None case
+- LINQ composition
+
+#### Match - Functional Pattern Matching
 
 ```csharp
 return result.Match(
@@ -73,14 +75,14 @@ return result.Match(
     });
 ```
 
-## Características Avanzadas
+## Advanced Features
 
-### 1. TryAsync<T> - Composición Async con Excepciones
+### 1. TryAsync<T> - Async Composition with Exceptions
 
-#### Problema que Resuelve
+#### Problem It Solves
 
 ```csharp
-// Código tradicional con try-catch anidados
+// Traditional code with nested try-catch
 public async Task<AllocationResult> AllocateAsync(DayRequest request)
 {
     try
@@ -96,22 +98,22 @@ public async Task<AllocationResult> AllocateAsync(DayRequest request)
             }
             catch (AuditException ex)
             {
-                // Manejar error de auditoría
+                // Handle audit error
             }
         }
         catch (AllocationException ex)
         {
-            // Manejar error de asignación
+            // Handle allocation error
         }
     }
     catch (ValidationException ex)
     {
-        // Manejar error de validación
+        // Handle validation error
     }
 }
 ```
 
-#### Solución con TryAsync
+#### Solution with TryAsync
 
 ```csharp
 public TryAsync<AllocationResult> AllocateAsync(DayRequest request) =>
@@ -120,22 +122,23 @@ public TryAsync<AllocationResult> AllocateAsync(DayRequest request) =>
     from audited in TryAsync(() => AuditAsync(allocated))
     select allocated;
 
-// Ejecutar con manejo de errores
+// Execute with error handling
 var result = await AllocateAsync(request).Match(
     Succ: allocation => Ok(allocation),
     Fail: ex => StatusCode(500, new { error = ex.Message }));
 ```
 
-**Ventajas**:
-- Composición limpia de operaciones async
-- Manejo automático de excepciones
-- Fácil testear (lazy evaluation)
-- Recuperación de errores con `Match`
+**Advantages**:
 
-#### Ejemplo Real en piloto-Net
+- Clean async operations composition
+- Automatic exception handling
+- Easy to test (lazy evaluation)
+- Error recovery with `Match`
+
+#### Real Example in piloto-Net
 
 ```csharp
-// ErrorHandlingVacationServiceDecorator.cs (línea 22)
+// ErrorHandlingVacationServiceDecorator.cs (line 22)
 return await TryAsync(async () =>
     await inner.AllocateDayAsync(request, idempotencyKey, traceId, requestId))
 .Match(
@@ -147,12 +150,12 @@ return await TryAsync(async () =>
     });
 ```
 
-### 2. Eff<RT> - Sistema de Efectos con Runtime
+### 2. Eff<RT> - Effects System with Runtime
 
-#### Problema que Resuelve
+#### Problem It Solves
 
 ```csharp
-// Código tradicional: dependencias ocultas, difícil de testear
+// Traditional code: hidden dependencies, hard to test
 public class VacationService
 {
     private readonly IVacationRepository _repo;
@@ -160,24 +163,24 @@ public class VacationService
 
     public async Task<AllocationResult> AllocateAsync(DayRequest request)
     {
-        // Dependencias inyectadas en constructor (hidden dependencies)
-        // Difícil mockear para tests
-        // No es obvio qué side effects ocurren
+        // Dependencies injected in constructor (hidden dependencies)
+        // Hard to mock for tests
+        // Not obvious what side effects occur
     }
 }
 ```
 
-#### Solución con Eff<RT>
+#### Solution with Eff<RT>
 
 ```csharp
-// Runtime define todas las dependencias explícitamente
+// Runtime defines all dependencies explicitly
 public interface IVacationRuntime
 {
     IVacationRepository Repository { get; }
     ILogger<VacationServiceEff> Logger { get; }
 }
 
-// Eff<RT> hace explícitos los efectos en el tipo
+// Eff<RT> makes effects explicit in the type
 public static Eff<IVacationRuntime, Either<Error, AllocationResult>> AllocateDayEff(
     DayRequest request,
     string? idempotencyKey = null)
@@ -188,34 +191,37 @@ public static Eff<IVacationRuntime, Either<Error, AllocationResult>> AllocateDay
            select result;
 }
 
-// Ejecutar con runtime específico
+// Execute with specific runtime
 var effect = AllocateDayEff(request, idempotencyKey);
 var result = await effect.Run(productionRuntime);
 ```
 
-**Ventajas**:
-- Dependencias explícitas en el tipo
-- Lazy evaluation (no ejecuta hasta `.Run()`)
-- Fácil testear con runtime mock
-- Composición de efectos con LINQ
-- Separación total entre definición y ejecución
+**Advantages**:
 
-#### Cuándo Usar Eff<RT>
+- Explicit dependencies in the type
+- Lazy evaluation (doesn't execute until `.Run()`)
+- Easy to test with mock runtime
+- Effects composition with LINQ
+- Total separation between definition and execution
 
-✅ **Usar cuando**:
-- Necesitas testear lógica compleja sin mocks
-- Quieres composición de efectos
-- Necesitas múltiples implementaciones del runtime
-- Quieres lazy evaluation explícita
+#### When to Use Eff<RT>
 
-❌ **NO usar cuando**:
-- Código simple que no necesita composición
-- Equipo no familiarizado con programación funcional
-- Performance crítica (Eff añade overhead mínimo)
+✅ **Use when**:
 
-### 3. Reader<E, A> - Inyección de Dependencias Funcional
+- You need to test complex logic without mocks
+- You want effects composition
+- You need multiple runtime implementations
+- You want explicit lazy evaluation
 
-#### Problema que Resuelve
+❌ **DON'T use when**:
+
+- Simple code that doesn't need composition
+- Team not familiar with functional programming
+- Critical performance (Eff adds minimal overhead)
+
+### 3. Reader<E, A> - Functional Dependency Injection
+
+#### Problem It Solves
 
 ```csharp
 // Service Locator anti-pattern
@@ -230,7 +236,7 @@ public class VacationService
 }
 ```
 
-#### Solución con Reader
+#### Solution with Reader
 
 ```csharp
 public interface IAllocationContext
@@ -240,7 +246,7 @@ public interface IAllocationContext
     string CorrelationId { get; }
 }
 
-// Reader hace la dependencia explícita
+// Reader makes the dependency explicit
 public static Reader<IAllocationContext, Task<Either<Error, AllocationResult>>>
     AllocateDayWithReader(DayRequest request)
 {
@@ -252,24 +258,25 @@ public static Reader<IAllocationContext, Task<Either<Error, AllocationResult>>>
                requestId: context.CorrelationId);
 }
 
-// Ejecutar con contexto específico
+// Execute with specific context
 var reader = AllocateDayWithReader(request);
 var task = reader.Run(productionContext);
 var result = await task;
 ```
 
-**Ventajas**:
+**Advantages**:
+
 - No service locator
-- Composición de operaciones que necesitan mismo contexto
-- Fácil cambiar implementación del contexto
-- Thread-safe por inmutabilidad
+- Operations composition that need same context
+- Easy to change context implementation
+- Thread-safe by immutability
 
-### 4. Validation<E, A> - Acumulación de Errores
+### 4. Validation<E, A> - Error Accumulation
 
-#### Problema que Resuelve
+#### Problem It Solves
 
 ```csharp
-// Fail-fast: solo reporta el primer error
+// Fail-fast: only reports first error
 public Either<Error, DayRequest> ValidateRequest(string periodId, string deptId, string day)
 {
     if (string.IsNullOrEmpty(periodId))
@@ -278,11 +285,11 @@ public Either<Error, DayRequest> ValidateRequest(string periodId, string deptId,
     if (string.IsNullOrEmpty(deptId))
         return Left(Error.New("INVALID_DEPT", "Department is required"));
 
-    // Usuario solo ve el primer error, debe corregir y reintentar
+    // User only sees first error, must correct and retry
 }
 ```
 
-#### Solución con Validation (Applicative)
+#### Solution with Validation (Applicative)
 
 ```csharp
 public Validation<Error, DayRequest> ValidateRequestApplicative(
@@ -304,29 +311,30 @@ public Validation<Error, DayRequest> ValidateRequestApplicative(
         ? Fail<Error, string>(Error.New("INVALID_DAY", "Day is required"))
         : Success<Error, string>(day);
 
-    // Combina todas las validaciones - retorna TODOS los errores
+    // Combine all validations - returns ALL errors
     return (validatePeriod, validateDept, validateEmployee, validateDay)
         .Apply((p, d, e, dy) => new DayRequest(p, d, e, dy));
 }
 
-// Uso
+// Usage
 var validation = ValidateRequestApplicative(periodId, deptId, employeeId, day);
 validation.Match(
     Succ: request => Ok(request),
-    Fail: errors => BadRequest(new { errors = errors.ToSeq() })); // Lista de TODOS los errores
+    Fail: errors => BadRequest(new { errors = errors.ToSeq() })); // List of ALL errors
 ```
 
-**Ventajas**:
-- Usuario ve todos los errores de una vez
-- Mejor UX en formularios
-- Validaciones independientes se ejecutan en paralelo
+**Advantages**:
 
-### 5. Seq<T> - Colecciones Inmutables Funcionales
+- User sees all errors at once
+- Better UX in forms
+- Independent validations execute in parallel
 
-#### Problema que Resuelve
+### 5. Seq<T> - Functional Immutable Collections
+
+#### Problem It Solves
 
 ```csharp
-// Lista mutable con efectos secundarios
+// Mutable list with side effects
 public List<string> ProcessResults(List<AllocationResult> results)
 {
     var slotIds = new List<string>();
@@ -338,11 +346,11 @@ public List<string> ProcessResults(List<AllocationResult> results)
         }
     }
     slotIds.Sort();
-    return slotIds.Distinct().ToList(); // Mutación inplace
+    return slotIds.Distinct().ToList(); // Inplace mutation
 }
 ```
 
-#### Solución con Seq
+#### Solution with Seq
 
 ```csharp
 public Seq<string> ProcessResults(Seq<AllocationResult> results) =>
@@ -353,39 +361,40 @@ public Seq<string> ProcessResults(Seq<AllocationResult> results) =>
         .OrderBy(id => id);
 ```
 
-**Ventajas**:
-- Inmutable (thread-safe)
-- Composición funcional clara
-- Lazy evaluation (no ejecuta hasta iterar)
-- Operaciones optimizadas
+**Advantages**:
 
-### 6. Memoization - Caché Funcional
+- Immutable (thread-safe)
+- Clear functional composition
+- Lazy evaluation (doesn't execute until iterated)
+- Optimized operations
+
+### 6. Memoization - Functional Cache
 
 ```csharp
-// Sin memoization: cálculo repetido
+// Without memoization: repeated calculation
 public string ValidateDay(string day)
 {
-    Thread.Sleep(100); // Operación costosa
+    Thread.Sleep(100); // Expensive operation
     return DateTime.TryParse(day, out _) ? "VALID" : "INVALID";
 }
 
-// Con memoization: resultado cacheado automáticamente
+// With memoization: result cached automatically
 var validator = memo<string, string>(day =>
 {
-    Thread.Sleep(100); // Solo se ejecuta una vez por input
+    Thread.Sleep(100); // Only executes once per input
     return DateTime.TryParse(day, out _) ? "VALID" : "INVALID";
 });
 
-// Llamadas subsecuentes son instantáneas
-var result1 = validator("2026-12-25"); // Tarda 100ms
-var result2 = validator("2026-12-25"); // Instantáneo (cached)
+// Subsequent calls are instantaneous
+var result1 = validator("2026-12-25"); // Takes 100ms
+var result2 = validator("2026-12-25"); // Instantaneous (cached)
 ```
 
-## Comparación: Imperativo vs Funcional
+## Comparison: Imperative vs Functional
 
-### Ejemplo: Pipeline de Asignación
+### Example: Allocation Pipeline
 
-#### Código Imperativo Tradicional
+#### Traditional Imperative Code
 
 ```csharp
 public async Task<string> AllocateAndNotify(DayRequest request)
@@ -422,7 +431,7 @@ public async Task<string> AllocateAndNotify(DayRequest request)
 }
 ```
 
-#### Código Funcional con LanguageExt
+#### Functional Code with LanguageExt
 
 ```csharp
 public async Task<Either<Error, string>> AllocateAndNotify(DayRequest request) =>
@@ -432,26 +441,27 @@ public async Task<Either<Error, string>> AllocateAndNotify(DayRequest request) =
         .MapAsync(allocation => $"Successfully allocated slot: {allocation.SlotId}");
 ```
 
-**Ventajas del enfoque funcional**:
-- 15 líneas → 5 líneas
-- No try-catch anidados
-- Errores manejados automáticamente por Either
-- Composición clara del flujo
-- Railway-oriented programming: éxito por la derecha, error por la izquierda
+**Functional approach advantages**:
 
-## Migración Incremental
+- 15 lines → 5 lines
+- No nested try-catch
+- Errors handled automatically by Either
+- Clear flow composition
+- Railway-oriented programming: success on right, error on left
 
-### Paso 1: Usar Either en lugar de Excepciones
+## Incremental Migration
+
+### Step 1: Use Either Instead of Exceptions
 
 ```csharp
-// Antes
+// Before
 public async Task<AllocationResult> AllocateAsync(DayRequest request)
 {
     if (invalid) throw new ValidationException("...");
     return result;
 }
 
-// Después
+// After
 public async Task<Either<Error, AllocationResult>> AllocateAsync(DayRequest request)
 {
     if (invalid) return VacationError.InvalidDate;
@@ -459,38 +469,39 @@ public async Task<Either<Error, AllocationResult>> AllocateAsync(DayRequest requ
 }
 ```
 
-### Paso 2: Usar Option en lugar de null
+### Step 2: Use Option Instead of null
 
 ```csharp
-// Antes
+// Before
 public async Task<Slot?> FindSlotAsync(string id) => ...;
 
-// Después
+// After
 public async Task<Option<Slot>> FindSlotAsync(string id) => ...;
 ```
 
-### Paso 3: Usar TryAsync para operaciones con excepciones
+### Step 3: Use TryAsync for Exception Operations
 
 ```csharp
-// Antes
+// Before
 try { var result = await Operation(); }
 catch (Exception ex) { /* handle */ }
 
-// Después
+// After
 await TryAsync(() => Operation())
     .Match(Succ: result => ..., Fail: ex => ...);
 ```
 
-### Paso 4: Considerar Eff<RT> para lógica compleja
+### Step 4: Consider Eff<RT> for Complex Logic
 
-Solo si:
-- La lógica necesita múltiples mocks para testear
-- Necesitas composición avanzada
-- Quieres separar definición de ejecución
+Only if:
 
-## Tests con LanguageExt
+- Logic needs multiple mocks to test
+- You need advanced composition
+- You want to separate definition from execution
 
-### Test de Either
+## Tests with LanguageExt
+
+### Either Test
 
 ```csharp
 [Fact]
@@ -504,7 +515,7 @@ public async Task AllocateDay_InvalidRequest_ReturnsLeft()
 }
 ```
 
-### Test de TryAsync
+### TryAsync Test
 
 ```csharp
 [Fact]
@@ -525,13 +536,13 @@ public async Task AllocateDay_ThrowsException_CapturedInFail()
 }
 ```
 
-### Test de Eff<RT>
+### Eff<RT> Test
 
 ```csharp
 [Fact]
 public async Task AllocateDayEff_WithMockRuntime_ReturnsExpected()
 {
-    // Arrange: Mock runtime (no necesitas Moq)
+    // Arrange: Mock runtime (no Moq needed)
     var mockRuntime = new TestVacationRuntime
     {
         Repository = new InMemoryVacationRepository(),
@@ -540,7 +551,7 @@ public async Task AllocateDayEff_WithMockRuntime_ReturnsExpected()
 
     var request = new DayRequest("aaa", "bbb", "ccc", "2026-12-25");
 
-    // Act: Run effect con mock runtime
+    // Act: Run effect with mock runtime
     var effect = VacationServiceEff.AllocateDayEff(request, "test-key");
     var result = await effect.Run(mockRuntime);
 
@@ -550,17 +561,17 @@ public async Task AllocateDayEff_WithMockRuntime_ReturnsExpected()
 }
 ```
 
-## Recursos
+## Resources
 
-- **LanguageExt GitHub**: https://github.com/louthy/language-ext
-- **Wiki oficial**: https://github.com/louthy/language-ext/wiki
-- **Railway-Oriented Programming**: https://fsharpforfunandprofit.com/rop/
-- **Functional C# with LanguageExt**: https://blog.ploeh.dk/2016/02/10/types-properties-software-designing-with-types/
-- **Código de ejemplo en piloto-Net**:
+- **LanguageExt GitHub**: <https://github.com/louthy/language-ext>
+- **Official Wiki**: <https://github.com/louthy/language-ext/wiki>
+- **Railway-Oriented Programming**: <https://fsharpforfunandprofit.com/rop/>
+- **Functional C# with LanguageExt**: <https://blog.ploeh.dk/2016/02/10/types-properties-software-designing-with-types/>
+- **Example code in piloto-Net**:
   - `Services/FunctionalEffects/VacationServiceEff.cs`
   - `Services/FunctionalEffects/LanguageExtAdvancedExamples.cs`
   - `Services/Decorators/ErrorHandlingVacationServiceDecorator.cs`
 
 ## Changelog
 
-- **2025-10-29**: Documentación inicial de características avanzadas (Eff, Reader, TryAsync, Validation)
+- **2025-10-30**: Initial documentation of advanced features (Eff, Reader, TryAsync, Validation)

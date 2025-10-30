@@ -1,17 +1,17 @@
-# Scrutor - Dependency Injection con Decoradores
+# Scrutor - Inyección de Dependencias con Decoradores
 
-Last Updated: 2025-10-29
+Última actualización: 2025-10-30
 
 ## ¿Qué es Scrutor?
 
-Scrutor es una biblioteca que extiende el contenedor de DI de .NET con características avanzadas:
+Scrutor es una biblioteca que extiende el contenedor DI de .NET con características avanzadas:
 
-- **Escaneo de ensamblados**: Registro automático por convención
+- **Escaneo de ensamblados**: Registro automático basado en convenciones
 - **Decoradores**: Patrón decorador sin código boilerplate
-- **Registro por atributos**: Anotaciones para auto-registro
-- **Forwarding**: Múltiples interfaces en un mismo servicio
+- **Registro basado en atributos**: Anotaciones para auto-registro
+- **Forwarding**: Múltiples interfaces en el mismo servicio
 
-**Documentación oficial**: https://github.com/khellang/Scrutor
+**Documentación oficial**: <https://github.com/khellang/Scrutor>
 
 ## Uso en piloto-Net
 
@@ -47,36 +47,58 @@ services.AddScoped<IVacationService>(provider =>
 #### Después (con Scrutor) - 8 líneas declarativas
 
 ```csharp
-// Register core service
+// Registrar servicio core
 services.AddScoped<IVacationService, VacationService>();
 
-// Decorate with cross-cutting concerns
+// Decorar con cross-cutting concerns
 services.Decorate<IVacationService, ErrorHandlingVacationServiceDecorator>();
 services.Decorate<IVacationService, CachingVacationServiceDecorator>();
 services.Decorate<IVacationService, MetricsVacationServiceDecorator>();
 services.Decorate<IVacationService, LoggingVacationServiceDecorator>();
 ```
 
-### Ventajas del Enfoque con Scrutor
+### Ventajas del Enfoque Scrutor
 
 1. **Claridad**: El orden de decoradores es explícito y fácil de leer
-2. **Mantenibilidad**: Agregar/quitar decoradores es trivial
-3. **Sin boilerplate**: No necesitas factory methods ni resolución manual
+2. **Mantenibilidad**: Añadir/eliminar decoradores es trivial
+3. **Sin boilerplate**: No se necesitan métodos factory o resolución manual
 4. **Testeable**: Fácil inyectar mocks en tests unitarios
 5. **Convención sobre configuración**: El orden de llamada define el orden de ejecución
 
-### Orden de Decoradores (Inside-Out)
+### Orden de Decoradores (De Dentro Hacia Afuera)
 
-```
-Request → Logging → Metrics → Caching → ErrorHandling → Core Service
-                                                             ↓
-Response ← Logging ← Metrics ← Caching ← ErrorHandling ← Core Service
+```mermaid
+graph LR
+    Request[🌐 Request] --> Logging[📝 Logging]
+    Logging --> Metrics[📊 Metrics]
+    Metrics --> Caching[💾 Caching]
+    Caching --> ErrorHandling[⚠️ Error Handling]
+    ErrorHandling --> Core[⚙️ Core Service]
+
+    Core --> ErrorHandling2[⚠️ Error Handling]
+    ErrorHandling2 --> Caching2[💾 Caching]
+    Caching2 --> Metrics2[📊 Metrics]
+    Metrics2 --> Logging2[📝 Logging]
+    Logging2 --> Response[🌐 Response]
+
+    style Request fill:#e1f5ff,stroke:#0078d4,stroke-width:2px
+    style Response fill:#e1f5ff,stroke:#0078d4,stroke-width:2px
+    style Core fill:#d4edda,stroke:#28a745,stroke-width:3px
+    style Logging fill:#fff3cd,stroke:#ffc107,stroke-width:2px
+    style Logging2 fill:#fff3cd,stroke:#ffc107,stroke-width:2px
+    style Metrics fill:#f8d7da,stroke:#dc3545,stroke-width:2px
+    style Metrics2 fill:#f8d7da,stroke:#dc3545,stroke-width:2px
+    style Caching fill:#d1ecf1,stroke:#17a2b8,stroke-width:2px
+    style Caching2 fill:#d1ecf1,stroke:#17a2b8,stroke-width:2px
+    style ErrorHandling fill:#f5c6cb,stroke:#dc3545,stroke-width:2px
+    style ErrorHandling2 fill:#f5c6cb,stroke:#dc3545,stroke-width:2px
 ```
 
-**Inside-out significa**:
-- El primer `Decorate` registrado envuelve al core
-- Cada `Decorate` subsecuente envuelve al anterior
-- El último `Decorate` es el decorador más externo (el primero en ejecutarse)
+**De dentro hacia afuera significa**:
+
+- El primer `Decorate` registrado envuelve el core
+- Cada `Decorate` subsecuente envuelve el anterior
+- El último `Decorate` es el decorador más externo (primero en ejecutarse)
 
 ## Características Avanzadas (No usadas actualmente)
 
@@ -94,7 +116,7 @@ services.Scan(scan => scan
 ### 2. Registro por Convención de Nombres
 
 ```csharp
-// Registrar servicios cuyo nombre termine en "Service"
+// Registrar servicios cuyo nombre termina en "Service"
 services.Scan(scan => scan
     .FromAssemblyOf<VacationService>()
     .AddClasses(classes => classes.Where(type => type.Name.EndsWith("Service")))
@@ -105,7 +127,7 @@ services.Scan(scan => scan
 ### 3. Decoradores Condicionales
 
 ```csharp
-// Solo decorar en ambientes de desarrollo
+// Solo decorar en entornos de desarrollo
 if (env.IsDevelopment())
 {
     services.Decorate<IVacationService, DebugLoggingDecorator>();
@@ -121,7 +143,7 @@ services.AddScoped<MyService>()
     .Forward<IServiceB, MyService>();
 ```
 
-## Requisitos de los Decoradores
+## Requisitos de Decoradores
 
 Para que Scrutor funcione, los decoradores deben:
 
@@ -157,7 +179,7 @@ public class LoggingVacationServiceDecorator : IVacationService
 
 ## Tests con Decoradores
 
-### Test del Core Service (sin decoradores)
+### Test del Servicio Core (sin decoradores)
 
 ```csharp
 [Fact]
@@ -201,7 +223,7 @@ public async Task LoggingDecorator_LogsOperations()
 }
 ```
 
-### Test de Cadena Completa (integration test)
+### Test de Cadena Completa (test de integración)
 
 ```csharp
 [Fact]
@@ -232,29 +254,31 @@ public async Task DecoratorChain_WorksEndToEnd()
 Si tienes código con factory manual:
 
 1. ✅ Identificar el servicio core y su interfaz
-2. ✅ Cambiar `AddScoped<IService>(provider => ...)` por `AddScoped<IService, ServiceImpl>()`
-3. ✅ Reemplazar construcción manual de decoradores por `services.Decorate<IService, Decorator>()`
-4. ✅ Verificar que el orden de `Decorate` es correcto (inside-out)
+2. ✅ Cambiar `AddScoped<IService>(provider => ...)` a `AddScoped<IService, ServiceImpl>()`
+3. ✅ Reemplazar construcción manual de decoradores con `services.Decorate<IService, Decorator>()`
+4. ✅ Verificar que el orden de `Decorate` sea correcto (de dentro hacia afuera)
 5. ✅ Eliminar código de factory manual
 6. ✅ Ejecutar tests para verificar que nada se rompió
 
-## Troubleshooting
+## Solución de Problemas
 
 ### Error: "No service for type 'IVacationService' has been registered"
 
 **Causa**: Olvidaste registrar el servicio core antes de decorar
 
 **Solución**:
+
 ```csharp
 services.AddScoped<IVacationService, VacationService>(); // ← ANTES de decorar
 services.Decorate<IVacationService, SomeDecorator>();
 ```
 
-### Error: Constructor con demasiados parámetros no resuelve
+### Error: Constructor con demasiados parámetros no se resuelve
 
 **Causa**: El decorador tiene dependencias que no están registradas en DI
 
 **Solución**: Registrar todas las dependencias:
+
 ```csharp
 services.AddLogging();
 services.AddDistributedMemoryCache();
@@ -263,31 +287,32 @@ services.AddScoped<IVacationRepository, VacationRepository>();
 
 ### Los decoradores están en orden incorrecto
 
-**Causa**: El orden de `Decorate` define la ejecución (inside-out)
+**Causa**: El orden de `Decorate` define la ejecución (de dentro hacia afuera)
 
 **Solución**: Reordenar las llamadas a `Decorate`:
+
 ```csharp
-// Incorrecto: Logging antes que ErrorHandling
+// Incorrecto: Logging antes de ErrorHandling
 services.Decorate<IVacationService, LoggingDecorator>();
 services.Decorate<IVacationService, ErrorHandlingDecorator>();
 
-// Correcto: ErrorHandling captura excepciones antes del logging
+// Correcto: ErrorHandling captura excepciones antes de logging
 services.Decorate<IVacationService, ErrorHandlingDecorator>();
 services.Decorate<IVacationService, LoggingDecorator>();
 ```
 
 ## Referencias
 
-- **Scrutor GitHub**: https://github.com/khellang/Scrutor
-- **Decorator Pattern**: https://refactoring.guru/design-patterns/decorator
-- **.NET DI Documentation**: https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection
-- **Blog Post sobre Scrutor**: https://andrewlock.net/adding-decorated-classes-to-the-asp.net-core-di-container-using-scrutor/
+- **Scrutor GitHub**: <https://github.com/khellang/Scrutor>
+- **Patrón Decorator**: <https://refactoring.guru/design-patterns/decorator>
+- **Documentación DI de .NET**: <https://learn.microsoft.com/en-us/dotnet/core/extensions/dependency-injection>
+- **Blog Post sobre Scrutor**: <https://andrewlock.net/adding-decorated-classes-to-the-asp.net-core-di-container-using-scrutor/>
 
 ## Características Avanzadas - Ejemplos de Código
 
 Los siguientes ejemplos muestran capacidades avanzadas de Scrutor más allá del uso básico de decoradores:
 
-### 1. Assembly Scanning - Auto-registro por Convención
+### 1. Escaneo de Ensamblados - Auto-registro Basado en Convenciones
 
 ```csharp
 services.Scan(scan => scan
@@ -300,22 +325,23 @@ services.Scan(scan => scan
 ```
 
 **Cuándo usar**:
-- Muchos servicios que siguen convención de nombres
-- Evitar registros manuales repetitivos
-- Convention over configuration
 
-### 2. Decoradores Condicionales por Ambiente
+- Muchos servicios siguiendo convenciones de nombres
+- Evitar registros manuales repetitivos
+- Convención sobre configuración
+
+### 2. Decoradores Condicionales por Entorno
 
 ```csharp
 services.AddScoped<IVacationService, VacationService>();
 
-// Cache solo en Production
+// Cache solo en Producción
 if (env.IsProduction())
 {
     services.Decorate<IVacationService, CachingVacationServiceDecorator>();
 }
 
-// Logging verbose solo en Development
+// Logging verboso solo en Desarrollo
 if (env.IsDevelopment())
 {
     services.Decorate<IVacationService, LoggingVacationServiceDecorator>();
@@ -323,9 +349,10 @@ if (env.IsDevelopment())
 ```
 
 **Cuándo usar**:
-- Comportamiento diferente por ambiente
-- Debug decorators solo en Development
-- Performance optimizations solo en Production
+
+- Comportamiento diferente por entorno
+- Decoradores de debug solo en Desarrollo
+- Optimizaciones de rendimiento solo en Producción
 
 ### 3. Decoradores con Predicados (Feature Flags)
 
@@ -342,13 +369,14 @@ services.Decorate<IVacationService>((inner, provider) =>
         return new CachingVacationServiceDecorator(inner, cache, logger);
     }
 
-    return inner; // No decoration si feature deshabilitado
+    return inner; // Sin decoración si la característica está deshabilitada
 });
 ```
 
 **Cuándo usar**:
+
 - Feature flags para habilitar/deshabilitar decoradores
-- A/B testing de decoradores
+- Pruebas A/B de decoradores
 - Configuración dinámica
 
 ### 4. Auto-registro con Lifetime por Convención
@@ -357,17 +385,17 @@ services.Decorate<IVacationService>((inner, provider) =>
 services.Scan(scan => scan
     .FromAssemblyOf<VacationService>()
 
-    // Services ending in "Repository" → Scoped
+    // Servicios que terminan en "Repository" → Scoped
     .AddClasses(classes => classes.Where(t => t.Name.EndsWith("Repository")))
     .AsImplementedInterfaces()
     .WithScopedLifetime()
 
-    // Services ending in "Factory" → Transient
+    // Servicios que terminan en "Factory" → Transient
     .AddClasses(classes => classes.Where(t => t.Name.EndsWith("Factory")))
     .AsImplementedInterfaces()
     .WithTransientLifetime()
 
-    // Services ending in "Cache" or "Manager" → Singleton
+    // Servicios que terminan en "Cache" o "Manager" → Singleton
     .AddClasses(classes => classes.Where(t =>
         t.Name.EndsWith("Cache") || t.Name.EndsWith("Manager")))
     .AsImplementedInterfaces()
@@ -375,11 +403,12 @@ services.Scan(scan => scan
 ```
 
 **Cuándo usar**:
+
 - Muchos servicios con lifetimes predecibles
 - Convención de nombres para lifetime
 - Reduce código de registro manual
 
-### 5. Multiple Interface Forwarding
+### 5. Forwarding de Múltiples Interfaces
 
 ```csharp
 // Si un servicio implementa múltiples interfaces
@@ -391,6 +420,7 @@ services.AddScoped<VacationService>()
 ```
 
 **Cuándo usar**:
+
 - Un servicio implementa múltiples interfaces públicas
 - Quieres que DI resuelva la misma instancia por cualquier interfaz
 - Evitar registros duplicados
@@ -398,15 +428,17 @@ services.AddScoped<VacationService>()
 ## Cuándo NO Usar Scrutor
 
 ❌ **Evitar Scrutor cuando**:
+
 - El proyecto tiene pocos servicios (< 10)
-- No usas decoradores ni convenciones
+- No usas decoradores o convenciones
 - El equipo no está familiarizado con Scrutor
-- Necesitas control muy granular sobre construcción de objetos
+- Necesitas control muy granular sobre la construcción de objetos
 
 ✅ **Usar Scrutor cuando**:
+
 - Usas patrón decorador (simplifica enormemente)
 - Tienes muchos servicios con convenciones de nombres
-- Quieres auto-registro por scanning
+- Quieres auto-registro por escaneo
 - Necesitas decoradores condicionales
 
 ## Comparación con Otras Bibliotecas
@@ -416,25 +448,25 @@ services.AddScoped<VacationService>()
 | Característica | Scrutor | Autofac |
 |----------------|---------|---------|
 | Decoradores | ✅ Excelente | ✅ Excelente |
-| Assembly scanning | ✅ Sí | ✅ Sí |
+| Escaneo de ensamblados | ✅ Sí | ✅ Sí |
 | Peso | Ligero (30 KB) | Pesado (500 KB+) |
 | Complejidad | Baja | Media-Alta |
-| Integración .NET DI | Nativa | Reemplaza contenedor |
+| Integración DI de .NET | Nativa | Reemplaza contenedor |
 
-**Recomendación**: Usar Scrutor si solo necesitas decoradores y scanning. Usar Autofac si necesitas features avanzadas (modules, lifetime scopes personalizados, etc.).
+**Recomendación**: Usar Scrutor si solo necesitas decoradores y escaneo. Usar Autofac si necesitas características avanzadas (módulos, custom lifetime scopes, etc.).
 
 ### Scrutor vs Lamar
 
 | Característica | Scrutor | Lamar |
 |----------------|---------|-------|
 | Decoradores | ✅ Excelente | ✅ Excelente |
-| Performance | Excelente | Muy buena |
+| Rendimiento | Excelente | Muy bueno |
 | Madurez | Estable | Estable |
-| Integración .NET DI | Extiende | Reemplaza contenedor |
+| Integración DI de .NET | Extiende | Reemplaza contenedor |
 
-**Recomendación**: Usar Scrutor para simplicidad, Lamar para features avanzadas de StructureMap.
+**Recomendación**: Usar Scrutor por simplicidad, Lamar para características avanzadas de StructureMap.
 
 ## Changelog
 
-- **2025-10-29**: Migración inicial de factory manual a Scrutor decorators
-- **2025-10-29**: Añadidos ejemplos avanzados (scanning, condicionales, predicados)
+- **2025-10-30**: Migración inicial desde factory manual a decoradores Scrutor
+- **2025-10-30**: Añadidos ejemplos avanzados (escaneo, condicionales, predicados)

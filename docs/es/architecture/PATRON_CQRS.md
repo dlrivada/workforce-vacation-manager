@@ -1,6 +1,6 @@
-# CQRS Pattern - Implementación y Análisis
+# Patrón CQRS - Implementación y Análisis
 
-**Última actualización**: 2025-10-29
+**Última actualización**: 2025-10-30
 **Estado**: Documentación de implementación intentada
 **Piloto**: piloto-Net (.NET 9 + LanguageExt)
 
@@ -12,11 +12,11 @@ Este documento describe el patrón CQRS (Command Query Responsibility Segregatio
 2. **Análisis post-mortem** de los desafíos encontrados
 3. **Hoja de ruta** para una futura implementación exitosa
 
-## Índice
+## Tabla de Contenidos
 
 - [¿Qué es CQRS?](#qué-es-cqrs)
 - [Beneficios del Patrón](#beneficios-del-patrón)
-- [CQRS + Functional Programming](#cqrs--functional-programming)
+- [CQRS + Programación Funcional](#cqrs--programación-funcional)
 - [Arquitectura Propuesta](#arquitectura-propuesta)
 - [Implementación Intentada](#implementación-intentada)
 - [Desafíos Encontrados](#desafíos-encontrados)
@@ -31,25 +31,26 @@ Este documento describe el patrón CQRS (Command Query Responsibility Segregatio
 
 ### Principios Fundamentales
 
-1. **Commands (Comandos)**
+1. **Commands**
    - Representan intenciones de modificar el estado del sistema
    - Pueden fallar (validaciones, reglas de negocio)
-   - Retornan resultado de éxito/error, no datos
+   - Devuelven resultado de éxito/error, no datos
    - Ejemplos: `AllocateDayCommand`, `AllocateWeekCommand`
 
-2. **Queries (Consultas)**
-   - Representan solicitudes de información
-   - No modifican el estado del sistema (side-effect free)
-   - Siempre retornan datos
+2. **Queries**
+   - Representan peticiones de información
+   - No modifican el estado del sistema (sin efectos secundarios)
+   - Siempre devuelven datos
    - Ejemplos: `GetDayAllocationsQuery`, `GetAuditTrailQuery`
 
 ### Diferencia con CQS
 
 CQRS extiende el principio CQS (Command-Query Separation) de Bertrand Meyer:
-- **CQS**: Métodos que retornan valores no deben tener side effects
-- **CQRS**: Modelos de datos separados para lectura y escritura
 
-En nuestra implementación, usamos CQRS a nivel de separación de responsabilidades, sin llegar a tener modelos de datos completamente separados.
+- **CQS**: Los métodos que devuelven valores no deben tener efectos secundarios
+- **CQRS**: Modelos de datos separados para lecturas y escrituras
+
+En nuestra implementación, usamos CQRS a nivel de separación de responsabilidades, sin modelos de datos completamente separados.
 
 ---
 
@@ -57,27 +58,34 @@ En nuestra implementación, usamos CQRS a nivel de separación de responsabilida
 
 ### 1. Separación de Responsabilidades
 
-```
-┌─────────────────┐         ┌──────────────────┐
-│   Commands      │         │    Queries       │
-│  (Write Model)  │         │  (Read Model)    │
-├─────────────────┤         ├──────────────────┤
-│ • Validations   │         │ • No validations │
-│ • Business      │         │ • Direct DB      │
-│   rules         │         │   access         │
-│ • Side effects  │         │ • Projections    │
-│ • Audit trail   │         │ • Fast reads     │
-└─────────────────┘         └──────────────────┘
+```mermaid
+graph LR
+    subgraph Commands["Commands (Modelo de Escritura)"]
+        CV["• Validaciones"]
+        CB["• Reglas de negocio"]
+        CS["• Efectos secundarios"]
+        CA["• Pista de auditoría"]
+    end
+
+    subgraph Queries["Queries (Modelo de Lectura)"]
+        QN["• Sin validaciones"]
+        QD["• Acceso directo a BD"]
+        QP["• Proyecciones"]
+        QF["• Lecturas rápidas"]
+    end
+
+    style Commands fill:#ffebee,stroke:#c62828,stroke-width:3px
+    style Queries fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
 ```
 
 ### 2. Optimización Independiente
 
 - **Commands**: Pueden usar transacciones complejas, validaciones, lógica de negocio pesada
-- **Queries**: Pueden optimizarse con índices, caché, vistas materializadas
+- **Queries**: Pueden optimizar con índices, caché, vistas materializadas
 
 ### 3. Escalabilidad
 
-- Lectura y escritura pueden escalar independientemente
+- Lecturas y escrituras pueden escalar independientemente
 - Queries pueden usar réplicas de solo lectura
 - Commands pueden tener diferentes estrategias de persistencia
 
@@ -99,9 +107,9 @@ var result = await handler.HandleAsync(new AllocateDayCommand(...));
 
 ---
 
-## CQRS + Functional Programming
+## CQRS + Programación Funcional
 
-La combinación de CQRS con programación funcional (LanguageExt) potencia ambos paradigmas:
+Combinar CQRS con programación funcional (LanguageExt) potencia ambos paradigmas:
 
 ### Commands Funcionales
 
@@ -116,6 +124,7 @@ public record AllocateDayCommand(
 ```
 
 **Ventajas**:
+
 - Inmutabilidad garantizada (record)
 - Tipo de retorno explícito con manejo de errores (`Either<Error, T>`)
 - Composición funcional natural
@@ -130,7 +139,8 @@ public record GetDayAllocationsQuery(
 ```
 
 **Ventajas**:
-- Sin side effects (lectura pura)
+
+- Sin efectos secundarios (lectura pura)
 - Cacheable por diseño
 - Composable con LINQ y LanguageExt
 
@@ -155,8 +165,8 @@ src/Api/
 ├── CQRS/
 │   ├── ICommand.cs              # Interfaz marcador para commands
 │   ├── IQuery.cs                # Interfaz marcador para queries
-│   ├── ICommandHandler.cs       # Handler de commands
-│   ├── IQueryHandler.cs         # Handler de queries
+│   ├── ICommandHandler.cs       # Handler de command
+│   ├── IQueryHandler.cs         # Handler de query
 │   │
 │   ├── Commands/
 │   │   ├── AllocateDayCommand.cs
@@ -184,16 +194,16 @@ src/Api/
 ### Interfaces Base
 
 ```csharp
-// Marker interface para commands
+// Interfaz marcador para commands
 public interface ICommand<TResult>
 {
-    // Vacío intencionalmente - solo para type safety
+    // Intencionalmente vacía - solo para type safety
 }
 
-// Marker interface para queries
+// Interfaz marcador para queries
 public interface IQuery<TResult>
 {
-    // Vacío intencionalmente - solo para type safety
+    // Intencionalmente vacía - solo para type safety
 }
 
 // Handler para ejecutar commands
@@ -272,14 +282,14 @@ public static class CqrsConfiguration
 {
     public static IServiceCollection AddCqrs(this IServiceCollection services)
     {
-        // Auto-register all command handlers
+        // Auto-registrar todos los command handlers
         services.Scan(scan => scan
             .FromAssemblyOf<ICommand<object>>()
             .AddClasses(classes => classes.AssignableTo(typeof(ICommandHandler<,>)))
             .AsImplementedInterfaces()
             .WithScopedLifetime());
 
-        // Auto-register all query handlers
+        // Auto-registrar todos los query handlers
         services.Scan(scan => scan
             .FromAssemblyOf<IQuery<object>>()
             .AddClasses(classes => classes.AssignableTo(typeof(IQueryHandler<,>)))
@@ -341,13 +351,14 @@ private static async Task<IResult> AllocateDay(
 ### Código Creado
 
 Se crearon 17 archivos:
+
 - 4 interfaces base
 - 3 commands
 - 5 queries
 - 8 handlers
-- 1 configuración de DI
+- 1 configuración DI
 
-**Total de líneas de código**: ~500 LOC
+**Total líneas de código**: ~500 LOC
 
 ---
 
@@ -355,52 +366,53 @@ Se crearon 17 archivos:
 
 ### 1. Errores de Compilación (32 errores)
 
-#### Error Tipo 1: Falta de `using LanguageExt`
+#### Tipo de Error 1: Falta `using LanguageExt`
 
 ```
-error CS0246: El nombre del tipo o del espacio de nombres 'Either<,>' no se encontró
+error CS0246: The type or namespace name 'Either<,>' could not be found
 ```
 
 **Archivos afectados**: Commands y Handlers
-**Causa**: Olvido de incluir `using LanguageExt;` y `using LanguageExt.Common;`
+**Causa**: Se olvidó incluir `using LanguageExt;` y `using LanguageExt.Common;`
 
-#### Error Tipo 2: Tipos de modelo no encontrados
+#### Tipo de Error 2: Tipos de modelo no encontrados
 
 ```
-error CS0246: El nombre del tipo o del espacio de nombres 'DayAllocation' no se encontró
+error CS0246: The type or namespace name 'DayAllocation' could not be found
 ```
 
 **Archivos afectados**: Queries y Handlers
-**Causa**: Falta de `using VacationApi.Models;` en archivos de Queries
+**Causa**: Falta `using VacationApi.Models;` en archivos Query
 
-#### Error Tipo 3: Violaciones de constraints genéricos
-
-```
-error CS0311: El tipo 'AllocateDayCommand' no se puede usar como parámetro de tipo 'TCommand'
-```
-
-**Causa**: Inconsistencia entre la definición de `ICommand<TResult>` y su uso en handlers
-
-#### Error Tipo 4: Parámetros opcionales mal ordenados
+#### Tipo de Error 3: Violaciones de constraint genérico
 
 ```
-error CS1737: Los parámetros opcionales deben aparecer después de todos los parámetros necesarios
+error CS0311: The type 'AllocateDayCommand' cannot be used as parameter type 'TCommand'
+```
+
+**Causa**: Inconsistencia entre definición de `ICommand<TResult>` y su uso en handlers
+
+#### Tipo de Error 4: Parámetros opcionales mal ordenados
+
+```
+error CS1737: Optional parameters must appear after all required parameters
 ```
 
 **Ubicación**: `AdminHREndpoints.GetAuditTrail`
-**Causa**: Parámetro opcional `IConfiguration configuration = null!` antes que otros parámetros
+**Causa**: Parámetro opcional `IConfiguration configuration = null!` antes de otros parámetros
 
 ### 2. Complejidad de Dependencias
 
-La implementación requería:
+La implementación requirió:
+
 - Importar correctamente todos los namespaces en 17 archivos
 - Definir tipos de resultado para cada Query
-- Mantener coherencia entre Commands, Handlers y Service layer existente
+- Mantener coherencia entre Commands, Handlers y capa de Service existente
 
 ### 3. Falta de Verificación Incremental
 
 **Error de proceso**: Se implementaron todos los archivos antes de verificar compilación
-**Consecuencia**: 32 errores acumulados difíciles de resolver en conjunto
+**Consecuencia**: 32 errores acumulados difíciles de resolver juntos
 
 ---
 
@@ -409,11 +421,13 @@ La implementación requería:
 ### Enfoque Incremental
 
 #### Fase 0: Preparación
+
 - [ ] Definir todos los tipos de resultado necesarios (`DayAllocation`, `AuditEvent`, etc.)
-- [ ] Crear template con todos los `using` necesarios
+- [ ] Crear template con todos los `using` statements necesarios
 - [ ] Configurar análisis estático (Roslyn analyzers)
 
 #### Fase 1: Interfaces Core (✅ Compilación)
+
 - [ ] Crear `ICommand<TResult>`
 - [ ] Crear `IQuery<TResult>`
 - [ ] Crear `ICommandHandler<TCommand, TResult>`
@@ -421,36 +435,42 @@ La implementación requería:
 - [ ] **Checkpoint**: `dotnet build` debe pasar
 
 #### Fase 2: Un Command de Prueba (✅ Compilación + Tests)
+
 - [ ] Implementar `AllocateDayCommand`
 - [ ] Implementar `AllocateDayCommandHandler`
-- [ ] Registrar en DI manualmente (sin Scrutor aún)
+- [ ] Registrar en DI manualmente (sin Scrutor todavía)
 - [ ] Refactorizar endpoint `/requests/day`
 - [ ] **Checkpoint**: `dotnet build && dotnet test` debe pasar
 
 #### Fase 3: Resto de Commands (✅ Compilación + Tests)
+
 - [ ] Implementar `AllocateWeekCommand` + Handler
 - [ ] Implementar `CleanupExpiredSlotsCommand` + Handler
 - [ ] Refactorizar endpoints correspondientes
 - [ ] **Checkpoint**: `dotnet build && dotnet test` debe pasar
 
 #### Fase 4: Una Query de Prueba (✅ Compilación + Tests)
+
 - [ ] Implementar `GetDayAllocationsQuery`
 - [ ] Implementar `GetDayAllocationsQueryHandler`
 - [ ] Refactorizar endpoint `/admin/day-allocations`
 - [ ] **Checkpoint**: `dotnet build && dotnet test` debe pasar
 
 #### Fase 5: Resto de Queries (✅ Compilación + Tests)
+
 - [ ] Implementar queries restantes + handlers
-- [ ] Refactorizar endpoints de admin
+- [ ] Refactorizar admin endpoints
 - [ ] **Checkpoint**: `dotnet build && dotnet test` debe pasar
 
 #### Fase 6: Auto-registro con Scrutor
+
 - [ ] Crear `CqrsConfiguration.AddCqrs()`
 - [ ] Reemplazar registros manuales
 - [ ] Verificar que DI resuelve correctamente
 - [ ] **Checkpoint**: `dotnet build && dotnet test` debe pasar
 
 #### Fase 7: Documentación y ADR
+
 - [ ] Crear ADR documentando decisión de adoptar CQRS
 - [ ] Actualizar documentación de arquitectura
 - [ ] Ejemplos de uso para el equipo
@@ -460,7 +480,7 @@ La implementación requería:
 - Fase 0: 1 hora (preparación)
 - Fase 1: 30 minutos (interfaces)
 - Fase 2: 2 horas (primer command completo con tests)
-- Fase 3: 1 hora (comandos restantes)
+- Fase 3: 1 hora (commands restantes)
 - Fase 4: 1.5 horas (primera query con tests)
 - Fase 5: 2 horas (queries restantes)
 - Fase 6: 1 hora (Scrutor)
@@ -471,21 +491,23 @@ La implementación requería:
 ### Herramientas Recomendadas
 
 1. **Roslyn Analyzers**
+
    ```xml
    <PackageReference Include="SonarAnalyzer.CSharp" Version="9.x" />
    ```
 
-2. **File Templates** (.NET Templates)
+2. **Templates de Archivos** (.NET Templates)
    - Template para Commands
    - Template para Queries
    - Template para Handlers
 
 3. **Scripts de Verificación**
+
    ```bash
    # verify-cqrs.sh
    dotnet build src/Api/Api.csproj && \
    dotnet test tests/Tests.csproj && \
-   echo "✅ CQRS phase checkpoint passed"
+   echo "✅ Checkpoint de fase CQRS pasado"
    ```
 
 ---
@@ -495,7 +517,7 @@ La implementación requería:
 ### ❌ Qué NO hacer
 
 1. **No implementar todo de golpe** sin verificar compilación
-2. **No asumir** que todos los `using` están correctos
+2. **No asumir** que todos los `using` statements son correctos
 3. **No saltarse** la fase de diseño de tipos de resultado
 4. **No refactorizar** múltiples endpoints simultáneamente
 
@@ -513,77 +535,67 @@ La implementación requería:
 
 ### Arquitectura Actual (Sin CQRS)
 
-```
-┌─────────────┐
-│  Endpoint   │
-├─────────────┤
-│ Validation  │
-│ Mapping     │
-│ Logging     │
-└──────┬──────┘
-       │
-       ▼
-┌─────────────┐
-│  Service    │
-├─────────────┤
-│ Business    │
-│ Logic       │
-│ Validation  │
-│ Repository  │
-└──────┬──────┘
-       │
-       ▼
-┌─────────────┐
-│ Repository  │
-├─────────────┤
-│ DB Access   │
-│ Mapping     │
-└─────────────┘
+```mermaid
+graph TD
+    Endpoint["Endpoint<br/>• Validación<br/>• Mapeo<br/>• Logging"]
+    Service["Service<br/>• Lógica de Negocio<br/>• Validación<br/>• Repositorio"]
+    Repository["Repository<br/>• Acceso a BD<br/>• Mapeo"]
+
+    Endpoint --> Service
+    Service --> Repository
+
+    style Endpoint fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px
+    style Service fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px
+    style Repository fill:#ffebee,stroke:#c62828,stroke-width:2px
 ```
 
 **Características**:
+
 - ✅ Simple y directo
 - ✅ Menos archivos
 - ❌ Service hace demasiado (violación SRP)
-- ❌ Difícil de testear en aislamiento
-- ❌ Reads y writes mezclados
+- ❌ Difícil testear en aislamiento
+- ❌ Lecturas y escrituras mezcladas
 
 ### Arquitectura con CQRS
 
-```
-WRITES (Commands)              READS (Queries)
-┌─────────────┐               ┌─────────────┐
-│  Endpoint   │               │  Endpoint   │
-└──────┬──────┘               └──────┬──────┘
-       │                              │
-       ▼                              ▼
-┌─────────────────┐           ┌─────────────────┐
-│ Command Handler │           │  Query Handler  │
-├─────────────────┤           ├─────────────────┤
-│ Delegates to    │           │ Direct DB       │
-│ Service         │           │ Access          │
-└────────┬────────┘           └────────┬────────┘
-         │                              │
-         ▼                              ▼
-┌─────────────┐               ┌─────────────┐
-│  Service    │               │ Repository  │
-├─────────────┤               └─────────────┘
-│ Pure        │
-│ Business    │
-│ Logic       │
-└──────┬──────┘
-       │
-       ▼
-┌─────────────┐
-│ Repository  │
-└─────────────┘
+```mermaid
+graph TD
+    subgraph Writes["ESCRITURAS (Commands)"]
+        WEndpoint["Endpoint"]
+        WHandler["Command Handler<br/>• Delega a Service"]
+        WService["Service<br/>• Lógica de Negocio Pura"]
+        WRepo["Repository"]
+
+        WEndpoint --> WHandler
+        WHandler --> WService
+        WService --> WRepo
+    end
+
+    subgraph Reads["LECTURAS (Queries)"]
+        REndpoint["Endpoint"]
+        RHandler["Query Handler<br/>• Acceso Directo a BD"]
+        RRepo["Repository"]
+
+        REndpoint --> RHandler
+        RHandler --> RRepo
+    end
+
+    style Writes fill:#ffebee,stroke:#c62828,stroke-width:3px
+    style Reads fill:#e3f2fd,stroke:#1976d2,stroke-width:3px
+    style WEndpoint fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px
+    style REndpoint fill:#e8eaf6,stroke:#3f51b5,stroke-width:2px
+    style WHandler fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    style RHandler fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    style WService fill:#f3e5f5,stroke:#6a1b9a,stroke-width:2px
 ```
 
 **Características**:
-- ✅ Separación clara de responsabilidades
+
+- ✅ Clara separación de responsabilidades
 - ✅ Queries optimizadas (sin pasar por Service)
 - ✅ Commands mantienen toda la lógica de negocio
-- ✅ Fácil de testear cada handler independientemente
+- ✅ Fácil testear cada handler independientemente
 - ✅ Escalabilidad independiente
 - ❌ Más archivos y código boilerplate
 - ❌ Curva de aprendizaje inicial
@@ -593,31 +605,36 @@ WRITES (Commands)              READS (Queries)
 ## Referencias
 
 ### Libros
-- **"Implementing Domain-Driven Design"** - Vaughn Vernon (CQRS Chapter)
+
+- **"Implementing Domain-Driven Design"** - Vaughn Vernon (Capítulo CQRS)
 - **"Patterns, Principles, and Practices of Domain-Driven Design"** - Scott Millett
 - **"Functional Programming in C#"** - Enrico Buonanno (LanguageExt)
 
 ### Artículos
+
 - [CQRS - Martin Fowler](https://martinfowler.com/bliki/CQRS.html)
 - [CQRS Journey - Microsoft](https://docs.microsoft.com/en-us/previous-versions/msp-n-p/jj554200(v=pandp.10))
 - [LanguageExt Wiki](https://github.com/louthy/language-ext/wiki)
 
 ### Ejemplos de Código
-- [CQRS with MediatR](https://github.com/jbogard/MediatR/wiki)
+
+- [CQRS con MediatR](https://github.com/jbogard/MediatR/wiki)
 - [Clean Architecture Template](https://github.com/jasontaylordev/CleanArchitecture)
 
 ### Herramientas
-- **Scrutor**: https://github.com/khellang/Scrutor
-- **LanguageExt**: https://github.com/louthy/language-ext
-- **MediatR** (alternativa): https://github.com/jbogard/MediatR
+
+- **Scrutor**: <https://github.com/khellang/Scrutor>
+- **LanguageExt**: <https://github.com/louthy/language-ext>
+- **MediatR** (alternativa): <https://github.com/jbogard/MediatR>
 
 ---
 
 ## Conclusión
 
-El patrón CQRS es una excelente adición a una arquitectura funcional con LanguageExt. Aunque la primera implementación encontró desafíos técnicos, estos son completamente solucionables siguiendo un enfoque incremental.
+El patrón CQRS es una excelente adición a una arquitectura funcional con LanguageExt. Aunque la primera implementación encontró desafíos técnicos, estos son completamente resolubles siguiendo un enfoque incremental.
 
 **Próximos pasos**:
+
 1. Revisar y aprobar esta documentación
 2. Decidir si implementar CQRS siguiendo la estrategia recomendada
 3. Crear ADR (Architecture Decision Record) si se aprueba
