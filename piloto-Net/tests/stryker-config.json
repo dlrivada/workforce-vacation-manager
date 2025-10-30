@@ -1,0 +1,36 @@
+{
+  "$schema": "https://raw.githubusercontent.com/stryker-mutator/stryker-net/master/src/Stryker.CLI/Stryker.CLI/schema.json",
+  "stryker-config": {
+    "project": "Tests.csproj",
+    "solution": "../VacationApi.sln",
+    "test-projects": [
+      "Tests.csproj"
+    ],
+    "mutate": [
+      "!**/Program.cs",
+      "!**/Startup.cs",
+      "!**/ServiceConfiguration.cs",
+      "!**/Endpoints/**/*.cs",
+      "!**/Infrastructure/**/*.cs",
+      "!**/Data/**/*.cs",
+      "!**/Services/VacationService.cs",
+      "!**/Services/Decorators/**/*.cs",
+      "**/Domain/Logic/**/*.cs",
+      "**/Domain/Validation/**/*.cs"
+    ],
+    "thresholds": {
+      "high": 90,
+      "low": 70,
+      "break": 60
+    },
+    "reporters": [
+      "html",
+      "json",
+      "progress",
+      "cleartext"
+    ],
+    "concurrency": 4,
+    "additional-timeout": 10000,
+    "verbosity": "info"
+  }
+}
