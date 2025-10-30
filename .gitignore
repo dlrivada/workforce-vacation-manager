@@ -44,9 +44,14 @@ coveragereport-local/
 .nyc_output/
 TestResults/
 test-report/
+coverage-report/
 **/TestResults/
 **/test-report/
+**/coverage-report/
 **/lcov-report/
+
+# Allow coverage summary files for tracking
+!**/coverage-report/Summary.txt
 
 # Temporary files
 tmp/
