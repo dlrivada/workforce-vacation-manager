@@ -145,12 +145,27 @@ Based on comprehensive stress testing with 100 concurrent workers:
 
 ## Architecture
 
-```
-🎨 Frontend (.NET Blazor optional)  ↔  🚀 API (.NET 9 Minimal API)  ↔  🗄️ PostgreSQL 16
-                                              ↓                           ↓
-                                        📦 Redis Cache              🔍 Structured Logs
-                                              ↓
-                                    ⚙️ ThreadPool (10-50+ threads)
+```mermaid
+graph TB
+    Frontend[🎨 Frontend<br/>Blazor WebAssembly<br/>or React + Vite]
+    API[🚀 API<br/>.NET 9 Minimal API]
+    PostgreSQL[(🗄️ PostgreSQL 16<br/>ACID Transactions)]
+    Redis[(📦 Redis 7<br/>Cache & Idempotency)]
+    Logs[🔍 Structured Logs<br/>Serilog]
+    ThreadPool[⚙️ ThreadPool<br/>10-50+ threads]
+
+    Frontend <--> API
+    API <--> PostgreSQL
+    API --> Redis
+    API --> Logs
+    API --> ThreadPool
+
+    style Frontend fill:#e1f5ff,stroke:#0078d4,stroke-width:2px
+    style API fill:#d4edda,stroke:#28a745,stroke-width:3px
+    style PostgreSQL fill:#d1ecf1,stroke:#336791,stroke-width:2px
+    style Redis fill:#f8d7da,stroke:#dc382d,stroke-width:2px
+    style Logs fill:#fff3cd,stroke:#ffc107,stroke-width:2px
+    style ThreadPool fill:#e2e3e5,stroke:#6c757d,stroke-width:2px
 ```
 
 ### Key Architectural Decisions
@@ -821,12 +836,27 @@ Basado en pruebas de estrés comprehensivas con 100 workers concurrentes:
 
 ## Arquitectura
 
-```
-🎨 Frontend (.NET Blazor opcional)  ↔  🚀 API (.NET 9 Minimal API)  ↔  🗄️ PostgreSQL 16
-                                              ↓                           ↓
-                                        📦 Redis Cache              🔍 Logs Estructurados
-                                              ↓
-                                    ⚙️ ThreadPool (10-50+ hilos)
+```mermaid
+graph TB
+    Frontend[🎨 Frontend<br/>Blazor WebAssembly<br/>o React + Vite]
+    API[🚀 API<br/>.NET 9 Minimal API]
+    PostgreSQL[(🗄️ PostgreSQL 16<br/>Transacciones ACID)]
+    Redis[(📦 Redis 7<br/>Caché e Idempotencia)]
+    Logs[🔍 Logs Estructurados<br/>Serilog]
+    ThreadPool[⚙️ ThreadPool<br/>10-50+ hilos]
+
+    Frontend <--> API
+    API <--> PostgreSQL
+    API --> Redis
+    API --> Logs
+    API --> ThreadPool
+
+    style Frontend fill:#e1f5ff,stroke:#0078d4,stroke-width:2px
+    style API fill:#d4edda,stroke:#28a745,stroke-width:3px
+    style PostgreSQL fill:#d1ecf1,stroke:#336791,stroke-width:2px
+    style Redis fill:#f8d7da,stroke:#dc382d,stroke-width:2px
+    style Logs fill:#fff3cd,stroke:#ffc107,stroke-width:2px
+    style ThreadPool fill:#e2e3e5,stroke:#6c757d,stroke-width:2px
 ```
 
 ### Decisiones Arquitectónicas Clave

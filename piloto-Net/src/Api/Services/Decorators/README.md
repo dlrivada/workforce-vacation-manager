@@ -240,7 +240,23 @@ builder.Services.AddScoped<IVacationService>(sp =>
 
 ## 📊 Orden recomendado y razones
 
-### Orden: Logging → Metrics → Cache → ErrorHandling → Core
+### Orden de Decoradores
+
+```mermaid
+graph LR
+    Request[🌐 Request] --> Logging[📝 Logging<br/>más externo]
+    Logging --> Metrics[📊 Metrics<br/>mide TODO]
+    Metrics --> Cache[💾 Cache<br/>optimiza]
+    Cache --> ErrorHandling[⚠️ Error Handling<br/>convierte excepciones]
+    ErrorHandling --> Core[⚙️ Core Service<br/>lógica de negocio]
+
+    style Request fill:#e1f5ff,stroke:#0078d4,stroke-width:2px
+    style Logging fill:#fff3cd,stroke:#ffc107,stroke-width:3px
+    style Metrics fill:#f8d7da,stroke:#dc3545,stroke-width:2px
+    style Cache fill:#d1ecf1,stroke:#17a2b8,stroke-width:2px
+    style ErrorHandling fill:#f5c6cb,stroke:#dc3545,stroke-width:2px
+    style Core fill:#d4edda,stroke:#28a745,stroke-width:3px
+```
 
 **Razones**:
 
