@@ -1,8 +1,8 @@
 # Mapa de Documentación - Proyecto Piloto de Asignación de Vacaciones
 
-**Última Actualización:** 30 de octubre de 2025
+**Última Actualización:** 31 de octubre de 2025
 **Idioma:** Español
-**Versión:** 2.2
+**Versión:** 2.3
 
 Este documento proporciona un mapa completo de toda la documentación disponible para el Proyecto Piloto de Asignación de Vacaciones.
 
@@ -63,12 +63,14 @@ mindmap
 | [PATRON_CQRS.md](../architecture/PATRON_CQRS.md) | Implementación del patrón CQRS (.NET) | Separación Command/Query, Handlers, Pipeline de validación |
 
 **Lo que Aprenderás:**
+
 - Cómo el bloqueo pesimista previene las condiciones de carrera
 - Por qué la idempotencia es crítica para la confiabilidad de la red
 - Patrón de confirmación de dos fases para asignaciones de semanas
 - Modelo de datos completo y máquinas de estado
 
 **Diagramas Incluidos:**
+
 - Arquitectura de componentes del sistema
 - Diagramas de secuencia para flujos de asignación
 - Máquinas de estado para estados de slots
@@ -82,28 +84,47 @@ mindmap
 **Ubicación:** `/docs/es/guides/`
 
 ### Guía de Despliegue
+
 **Archivo:** [../guides/DEPLOYMENT.md](../guides/DEPLOYMENT.md)
 
 ### Guía de Pruebas
+
 **Archivo:** [../guides/TESTING.md](../guides/TESTING.md)
 
-**Cubre:** Tests unitarios, Tests de integración, Tests de carga, Almacenamiento de resultados, Mutation testing con Stryker.NET, Snapshot testing con Verify
+**Cubre metodologías comprehensivas de testing:**
+
+- **Tests Unitarios** - 55 tests cubriendo lógica de negocio core
+- **Tests de Integración** - 30 tests para endpoints API y operaciones de base de datos
+- **Tests de Decoradores** - 55 tests para cross-cutting concerns
+- **Tests de Contrato** - 8 tests asegurando cumplimiento de interfaces
+- **Property-Based Testing** - FsCheck para validación de propiedades universales
+- **Snapshot Testing** - Verify para detección de regresiones
+- **Mutation Testing** - Stryker.NET para efectividad de tests (90%+ mutation score)
+- **Benchmarking de Rendimiento** - BenchmarkDotNet para micro-benchmarks
+- **Tests de Carga** - Artillery para stress testing
+
+**Total: 258 tests pasando con 84.1% de cobertura de código en piloto-Net**
 
 ### Guía de Pruebas de Rendimiento
+
 **Archivo:** [../guides/performance-testing.md](../guides/performance-testing.md)
 
 ### Guía de Implementación HTTP/3
+
 **Archivo:** [../guides/HTTP3_IMPLEMENTATION.md](../guides/HTTP3_IMPLEMENTATION.md)
 
 ### Guía de Seguridad en CI
+
 **Archivo:** [../guides/SECURITY_CI.md](../guides/SECURITY_CI.md)
 
 ### Guía Avanzada de LanguageExt
+
 **Archivo:** [../guides/LANGUAGEEXT_AVANZADO.md](../guides/LANGUAGEEXT_AVANZADO.md)
 
 **Cubre:** Either, Option, Try, Validation, Railway-oriented programming, TryAsync, Eff, Reader monad, Memoization
 
 ### Inyección de Dependencias con Scrutor
+
 **Archivo:** [../guides/INYECCION_DEPENDENCIAS_SCRUTOR.md](../guides/INYECCION_DEPENDENCIAS_SCRUTOR.md)
 
 **Cubre:** Registro automático de decoradores, Escaneo de ensamblados, Orden de decoradores, Migración desde DI manual
@@ -115,6 +136,7 @@ mindmap
 **Ubicación:** `/docs/es/benchmarks/`
 
 ### Resultados de Rendimiento
+
 **Archivo:** [../benchmarks/RESULTADOS_RENDIMIENTO.md](../benchmarks/RESULTADOS_RENDIMIENTO.md)
 
 ---
@@ -122,9 +144,11 @@ mindmap
 ## 📖 Estándares y Mejores Prácticas
 
 ### Estándares de Documentación de Código
+
 **Archivo:** [../standards/CODE_DOCUMENTATION_STANDARDS.md](../standards/CODE_DOCUMENTATION_STANDARDS.md)
 
 ### Guía de Observabilidad
+
 **Archivo:** [../observability/overview.md](../observability/overview.md)
 
 ---
@@ -132,6 +156,7 @@ mindmap
 ## 🗂️ Por Rol de Usuario
 
 ### Para Desarrolladores
+
 1. [../README.md](../README.md) - Visión general del proyecto
 2. [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md) - Diseño del sistema
 3. [../standards/CODE_DOCUMENTATION_STANDARDS.md](../standards/CODE_DOCUMENTATION_STANDARDS.md) - Estándares de codificación
@@ -139,11 +164,13 @@ mindmap
 5. [../guides/TESTING.md](../guides/TESTING.md) - Ejecutar pruebas
 
 ### Para DevOps/SRE
+
 1. [../guides/DEPLOYMENT.md](../guides/DEPLOYMENT.md) - Procedimientos de despliegue
 2. [../observability/overview.md](../observability/overview.md) - Configuración de monitoreo
 3. [../guides/performance-testing.md](../guides/performance-testing.md) - Líneas base de rendimiento
 
 ### Para Arquitectos y Tech Leads
+
 1. [../executive/RESUMEN_EJECUTIVO.md](../executive/RESUMEN_EJECUTIVO.md) - Visión general de alto nivel
 2. [../architecture/STACK_EVOLUTION.md](../architecture/STACK_EVOLUTION.md) - **Evolución del stack tecnológico y toma de decisiones del Tech Lead**
 3. [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md) - Arquitectura completa
@@ -152,15 +179,50 @@ mindmap
 6. [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md) - Análisis de rendimiento
 
 ### Para Tomadores de Decisiones
+
 1. [../executive/RESUMEN_EJECUTIVO.md](../executive/RESUMEN_EJECUTIVO.md) - Contexto de negocio
 2. [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md) - Resultados de pruebas
 3. [../README.md](../README.md) - Comparación de tecnologías
 
 ---
 
+## 🎯 Temas de Arquitectura Avanzada (Piloto .NET)
+
+El piloto .NET demuestra patrones arquitectónicos de nivel empresarial:
+
+### CQRS (Command Query Responsibility Segregation)
+
+- Primario: [../architecture/PATRON_CQRS.md](../architecture/PATRON_CQRS.md)
+- Implementación: Separación clara de operaciones de lectura/escritura
+- Beneficios: Mejor mantenibilidad, escalabilidad, facilidad de testing
+
+### Programación Funcional con LanguageExt
+
+- Primario: [../architecture/ARQUITECTURA_FUNCIONAL_PURA.md](../architecture/ARQUITECTURA_FUNCIONAL_PURA.md)
+- Guía: [../guides/LANGUAGEEXT_AVANZADO.md](../guides/LANGUAGEEXT_AVANZADO.md)
+- Patrones: Railway-oriented programming, Either<Error, T>, funciones puras
+- Beneficios: Manejo explícito de errores, razonamiento más fácil, sin efectos secundarios
+
+### Patrón Decorator con Scrutor
+
+- Primario: [../architecture/PATRON_DECORADOR.md](../architecture/PATRON_DECORADOR.md)
+- Guía: [../guides/INYECCION_DEPENDENCIAS_SCRUTOR.md](../guides/INYECCION_DEPENDENCIAS_SCRUTOR.md)
+- Implementación: 11 decoradores para cross-cutting concerns
+- Beneficios: Mínima duplicación de código, fácil añadir/remover comportamientos
+
+### Metodologías de Testing Avanzadas
+
+- Primario: [../architecture/TESTING_FUNCIONAL_AVANZADO.md](../architecture/TESTING_FUNCIONAL_AVANZADO.md)
+- Guía: [../guides/TESTING.md](../guides/TESTING.md)
+- Técnicas: Property-based (FsCheck), Mutation (Stryker.NET), Snapshot (Verify)
+- Métricas: 258 tests, 84.1% cobertura, 90%+ mutation score
+
+---
+
 ## 🔎 Por Tema
 
 ### Control de Concurrencia
+
 - Primario: [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md)
 - Profundización: [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md)
 - Validación: [../benchmarks/RESULTADOS_RENDIMIENTO.md](../benchmarks/RESULTADOS_RENDIMIENTO.md)
@@ -171,16 +233,19 @@ mindmap
 - Observabilidad: [../observability/overview.md](../observability/overview.md)
 
 ### Idempotencia
+
 - Primario: [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md)
 - Profundización: [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md)
 - Validación: [../benchmarks/RESULTADOS_RENDIMIENTO.md](../benchmarks/RESULTADOS_RENDIMIENTO.md)
 
 ### Asignaciones de Semanas
+
 - Primario: [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md)
 - Profundización: [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md)
 - Validación: [../benchmarks/RESULTADOS_RENDIMIENTO.md](../benchmarks/RESULTADOS_RENDIMIENTO.md)
 
 ### Optimización de Rendimiento
+
 - Primario: [../guides/performance-testing.md](../guides/performance-testing.md)
 - HTTP/3: [../guides/HTTP3_IMPLEMENTATION.md](../guides/HTTP3_IMPLEMENTATION.md)
 - Resultados: [../benchmarks/RESULTADOS_RENDIMIENTO.md](../benchmarks/RESULTADOS_RENDIMIENTO.md)

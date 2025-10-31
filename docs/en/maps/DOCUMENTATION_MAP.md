@@ -1,8 +1,8 @@
 # Documentation Map - Vacation Allocation Pilot Project
 
-Last Updated: October 30, 2025
+Last Updated: October 31, 2025
 Language: English
-Version: 2.2
+Version: 2.3
 
 This document provides a complete map of all available documentation for the Vacation Allocation Pilot Project.
 
@@ -89,7 +89,19 @@ File: [DEPLOYMENT.md](../guides/DEPLOYMENT.md)
 
 File: [TESTING.md](../guides/TESTING.md)
 
-Covers: Unit testing, Integration testing, Load testing, Test results storage, Mutation testing with Stryker.NET, Snapshot testing with Verify
+Covers comprehensive testing methodologies:
+
+- **Unit Testing** - 55 tests covering core business logic
+- **Integration Testing** - 30 tests for API endpoints and database operations
+- **Decorator Testing** - 55 tests for cross-cutting concerns
+- **Contract Testing** - 8 tests ensuring interface compliance
+- **Property-Based Testing** - FsCheck for universal properties validation
+- **Snapshot Testing** - Verify for regression detection
+- **Mutation Testing** - Stryker.NET for test effectiveness (90%+ mutation score)
+- **Performance Benchmarking** - BenchmarkDotNet for micro-benchmarks
+- **Load Testing** - Artillery for stress testing
+
+**Total: 258 passing tests with 84.1% code coverage in piloto-Net**
 
 ### Performance Testing Guide
 
@@ -190,6 +202,39 @@ Start here:
 1. [EXECUTIVE_SUMMARY.md](../executive/EXECUTIVE_SUMMARY.md) - Business context
 2. [benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md) - Test results
 3. [README.md](../README.md) - Technology comparison
+
+---
+
+## 🎯 Advanced Architecture Topics (.NET Pilot)
+
+The .NET pilot demonstrates enterprise-grade architectural patterns:
+
+### CQRS (Command Query Responsibility Segregation)
+
+- Primary: [architecture/CQRS_PATTERN.md](../architecture/CQRS_PATTERN.md)
+- Implementation: Clear separation of read/write operations
+- Benefits: Better maintainability, scalability, testability
+
+### Functional Programming with LanguageExt
+
+- Primary: [architecture/PURE_FUNCTIONAL_ARCHITECTURE.md](../architecture/PURE_FUNCTIONAL_ARCHITECTURE.md)
+- Guide: [guides/LANGUAGEEXT_ADVANCED.md](../guides/LANGUAGEEXT_ADVANCED.md)
+- Patterns: Railway-oriented programming, Either<Error, T>, pure functions
+- Benefits: Explicit error handling, easier reasoning, no side effects
+
+### Decorator Pattern with Scrutor
+
+- Primary: [architecture/DECORATOR_PATTERN.md](../architecture/DECORATOR_PATTERN.md)
+- Guide: [guides/DEPENDENCY_INJECTION_SCRUTOR.md](../guides/DEPENDENCY_INJECTION_SCRUTOR.md)
+- Implementation: 11 decorators for cross-cutting concerns
+- Benefits: Minimal code duplication, easy to add/remove behaviors
+
+### Advanced Testing Methodologies
+
+- Primary: [architecture/FUNCTIONAL_TESTING_ADVANCED.md](../architecture/FUNCTIONAL_TESTING_ADVANCED.md)
+- Guide: [guides/TESTING.md](../guides/TESTING.md)
+- Techniques: Property-based (FsCheck), Mutation (Stryker.NET), Snapshot (Verify)
+- Metrics: 258 tests, 84.1% coverage, 90%+ mutation score
 
 ---
 

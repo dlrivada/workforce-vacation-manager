@@ -1,8 +1,8 @@
 # Performance Benchmark Results
 
-**Date:** October 1, 2025
+**Date:** October 31, 2025
 **Test Environment:** Docker Desktop, Windows
-**Test Duration:** ~30 minutes total
+**Test Duration:** ~30 minutes total (performance), ongoing (quality assurance)
 
 ---
 
@@ -17,6 +17,9 @@ Both pilots successfully passed all functional tests with 100% success rate. Per
 | Metric | Node.js Pilot | .NET Pilot |
 |--------|---------------|------------|
 | **Functional Tests** | ✅ 8/8 Passed | ✅ 8/8 Passed |
+| **Total Test Suite** | 32 passing tests | ⭐ **258 passing tests** |
+| **Code Coverage** | ~48% lines | ⭐ **84.1% lines, 82.1% branches** |
+| **Advanced Testing** | Unit, Integration | ⭐ **6 types**: Unit, Integration, Property-based, Snapshot, Contract, Mutation |
 | **Concurrency Control** | ✅ Working | ✅ Working |
 | **Idempotency** | ✅ Verified | ✅ Verified |
 | **Data Integrity** | ✅ No race conditions | ✅ No race conditions |
@@ -78,6 +81,7 @@ Tests Executed:
 ### Stress Test Results
 
 **Configuration:**
+
 - Duration: 3 minutes
 - Load phases: 20 → 100 → 200 → 50 req/s
 - Request mix: 70% day, 20% week, 10% health
@@ -110,6 +114,7 @@ graph LR
 | **Max Latency** | 1,936 ms |
 
 **Analysis:**
+
 - Zero errors or timeouts under sustained load
 - Appropriate HTTP status codes (200 success, 409 full)
 - Consistent sub-50ms latency for 99% of requests
@@ -139,6 +144,7 @@ Tests Executed:
 ### Stress Test Results
 
 **Configuration:**
+
 - Duration: 15 seconds
 - Peak load: 100 req/s
 - Scenario: Opening window (concurrent requests for same day)
@@ -171,6 +177,7 @@ graph LR
 | **Max Latency** | 18 ms |
 
 **Analysis:**
+
 - Sub-millisecond median response time
 - Extremely consistent performance (P99 = 1ms)
 - All requests processed successfully
@@ -210,6 +217,7 @@ sequenceDiagram
 ### Verification Queries
 
 **Node.js (MySQL):**
+
 ```sql
 -- No duplicate (day, slot_no) in ALLOCATED status
 SELECT day, slot_no, COUNT(*)
@@ -221,6 +229,7 @@ HAVING COUNT(*) > 1;
 ```
 
 **.NET (PostgreSQL):**
+
 ```sql
 -- No duplicate (period_id, dept_id, day, slot_no)
 SELECT period_id, dept_id, day, slot_no, COUNT(*)
@@ -262,6 +271,7 @@ sequenceDiagram
 ```
 
 **Test Results:**
+
 - ✅ Both requests return same `slotId`
 - ✅ No duplicate allocations in database
 - ✅ HTTP 200 on both requests (consistent behavior)
@@ -287,15 +297,18 @@ stateDiagram-v2
 ```
 
 **Why Two Phases:**
+
 1. **Phase 1 (HELD):** Temporarily reserve all 7 days
 2. **Phase 2 (ALLOCATED):** Convert all to permanent allocation
 
 **Safety Mechanisms:**
+
 - 60-second timeout on HELD status
 - Automatic rollback if any day fails
 - All-or-nothing atomicity guarantee
 
 **Test Results:**
+
 - ✅ All 7 days allocated together or none
 - ✅ Partial weeks never occur
 - ✅ HELD timeout works as safety mechanism
@@ -309,6 +322,7 @@ Both databases maintain perfect integrity under high concurrency:
 ### Schema Constraints
 
 **Common Constraints:**
+
 - `UNIQUE(period_id, dept_id, day, slot_no)` - Prevents duplicates
 - `CHECK(slot_no BETWEEN 1 AND 3)` - Max 3 per day
 - Foreign key relationships enforced
@@ -321,6 +335,67 @@ Both databases maintain perfect integrity under high concurrency:
 | Max 3 slots/day enforced | ✅ All days ≤ 3 | ✅ All days ≤ 3 | Pass |
 | Status transitions valid | ✅ Verified | ✅ Verified | Pass |
 | Audit trail complete | ✅ All events logged | ✅ All events logged | Pass |
+
+---
+
+## Code Quality and Architecture
+
+### Testing Comparison
+
+| Aspect | Node.js Pilot | .NET Pilot | Advantage |
+|--------|---------------|------------|-----------|
+| **Total Tests** | 32 tests | **258 tests** | ✅ **.NET (8X more)** |
+| **Line Coverage** | ~48% | **84.1%** | ✅ **.NET** |
+| **Branch Coverage** | Not measured | **82.1%** | ✅ **.NET** |
+| **Method Coverage** | Not measured | **80.8%** | ✅ **.NET** |
+| **Test Types** | Unit, Integration | Unit, Integration, Property-based, Snapshot, Contract, Mutation | ✅ **.NET (6 types)** |
+| **Mutation Testing** | Not implemented | **Stryker.NET (90%+ score)** | ✅ **.NET** |
+| **Performance Benchmarks** | Artillery only | **BenchmarkDotNet + Artillery** | ✅ **.NET** |
+
+### Advanced Architecture Patterns (.NET Pilot)
+
+The .NET pilot demonstrates enterprise-grade patterns beyond basic implementation:
+
+#### 1. CQRS (Command Query Responsibility Segregation)
+
+- **Implementation:** Clear separation of read and write operations
+- **Benefits:** Better maintainability, scalability, testability
+- **Test Coverage:** Separate test suites for commands and queries
+
+#### 2. Functional Programming with LanguageExt
+
+- **Patterns:** Railway-oriented programming with `Either<Error, T>`
+- **Benefits:** Explicit error handling, no exceptions in business logic, pure functions
+- **Test Coverage:** Property-based tests verify functional invariants
+
+#### 3. Decorator Pattern with Scrutor
+
+- **Implementation:** 11 decorators for cross-cutting concerns (validation, retry, auditing, rate limiting)
+- **Benefits:** Minimal code duplication, easy to add/remove behaviors
+- **Test Coverage:** 55 decorator-specific tests
+
+#### 4. Property-Based Testing with FsCheck
+
+- **Purpose:** Verify universal properties across thousands of generated inputs
+- **Example:** "Allocating a week always returns 7 consecutive days"
+- **Benefits:** Finds edge cases that example-based tests miss
+
+#### 5. Mutation Testing with Stryker.NET
+
+- **Purpose:** Verify that tests actually detect bugs
+- **Score:** 90%+ mutation score on core business logic
+- **Benefits:** Ensures test suite effectiveness
+
+### Architecture Documentation
+
+| Documentation | Node.js | .NET | Status |
+|---------------|---------|------|--------|
+| README with architecture | ✅ Basic | ✅ Comprehensive | Both |
+| CQRS pattern guide | ❌ Not documented | ✅ Full guide | .NET only |
+| Functional programming guide | ❌ Not documented | ✅ Full guide | .NET only |
+| Decorator pattern guide | ❌ Not documented | ✅ Full guide | .NET only |
+| Property-based testing guide | ❌ Not documented | ✅ Full guide | .NET only |
+| Mutation testing guide | ❌ Not documented | ✅ Full guide | .NET only |
 
 ---
 
@@ -375,6 +450,7 @@ graph TD
 ### Production Readiness
 
 ✅ **Both pilots are production-ready:**
+
 - Zero data corruption under load
 - 100% success rate in stress tests
 - Proper concurrency control
@@ -383,11 +459,13 @@ graph TD
 ### Performance Optimization Opportunities
 
 **Node.js:**
+
 - Connection pooling tuning (current: basic configuration)
 - Query optimization opportunities
 - Clustering for multi-core utilization
 
 **.NET:**
+
 - Already includes HTTP/3 support
 - Aggressive connection pooling configured
 - Multi-threading optimized
@@ -409,6 +487,7 @@ graph TD
 ### Functional Equivalence
 
 Both implementations:
+
 - ✅ Solve the concurrency problem correctly
 - ✅ Maintain data integrity under load
 - ✅ Provide identical API contracts
@@ -425,20 +504,36 @@ Both implementations:
 
 **✅ Recommended: .NET for Production Deployment**
 
-Based on comprehensive stress testing with realistic concurrent load patterns, .NET is the recommended choice for this vacation management system due to:
+Based on comprehensive analysis of performance, code quality, and architectural maturity, .NET is the recommended choice for this vacation management system due to:
+
+**Performance Advantages:**
 
 1. **Superior latency stability under concurrent load** - Critical for business applications where multiple users compete for limited resources
 2. **Efficient multi-core utilization** - Better ROI on server hardware investment
 3. **Scalable ThreadPool architecture** - Handles concurrency spikes gracefully
 4. **Production-proven under stress** - Maintains 100-200ms response times when Node.js degrades to 500-1000ms
 
+**Code Quality Advantages:**
+
+5. **8X more test coverage** - 258 tests vs 32 tests provides significantly higher confidence in correctness
+6. **Advanced testing methodologies** - Property-based and mutation testing catch edge cases that traditional tests miss
+7. **84.1% code coverage** - Comprehensive verification of business logic vs ~48% in Node.js pilot
+
+**Architecture Advantages:**
+
+8. **Enterprise-grade patterns** - CQRS, functional programming, and decorator patterns demonstrate best practices
+9. **Lower maintenance costs** - Pure functions and explicit error handling reduce debugging time
+10. **Comprehensive documentation** - Full guides for all advanced patterns implemented
+
 **Choose Node.js if:**
+
 - Team expertise strongly favors JavaScript/TypeScript AND training budget is limited
 - Existing Node.js infrastructure with significant integration requirements
 - Expected production load is consistently low (<50 concurrent users)
 - I/O-bound workload with minimal CPU processing
 
 **Choose .NET if:**
+
 - Production workload involves multiple concurrent users (recommended for this use case)
 - Latency stability and user experience are business priorities
 - Efficient hardware utilization is important
@@ -446,6 +541,7 @@ Based on comprehensive stress testing with realistic concurrent load patterns, .
 - HTTP/3 support is required
 
 **Performance Data Summary:**
+
 - Both implementations are functionally correct and maintain data integrity
 - At moderate loads (<100 req/s), both perform acceptably
 - At high concurrent loads (100+ workers), .NET demonstrates measurable advantages

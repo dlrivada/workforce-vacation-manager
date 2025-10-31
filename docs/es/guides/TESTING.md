@@ -1,16 +1,32 @@
 # Guía de Testing
 
-Esta guía cubre los procedimientos de testing para ambos pilotos de asignación de vacaciones Node.js y .NET.
+Última Actualización: 2025-10-31
+
+Esta guía cubre procedimientos de testing comprehensivos para todos los pilotos de asignación de vacaciones, con especial énfasis en las técnicas avanzadas de testing implementadas en el piloto .NET.
 
 ---
+
+## Resumen
+
+El proyecto demuestra las mejores prácticas modernas de testing a través de tres implementaciones:
+
+- **piloto-0** (Base): 14 tests pasando, 2 pendientes - demuestra enfoques de testing pre-modernos
+- **piloto-NodeJs**: 32 tests pasando, ~48% cobertura - testing convencional con Jest
+- **piloto-Net**: ⭐ **258 tests pasando, 84.1% cobertura** - testing comprehensivo con técnicas avanzadas
 
 ## Tabla de Contenidos
 
 - [Prerequisitos](#prerequisitos)
 - [Tests Unitarios](#tests-unitarios)
 - [Tests de Integración](#tests-de-integración)
+- [Tests Basados en Propiedades con FsCheck](#tests-basados-en-propiedades-con-fscheck)
+- [Snapshot Testing con Verify](#snapshot-testing-con-verify)
+- [Tests de Contrato](#tests-de-contrato)
+- [Mutation Testing con Stryker.NET](#mutation-testing-con-strykernet)
+- [Benchmarking de Rendimiento con BenchmarkDotNet](#benchmarking-de-rendimiento-con-benchmarkdotnet)
 - [Tests de Carga](#tests-de-carga)
 - [Testing Manual](#testing-manual)
+- [Almacenamiento y Reporte de Resultados de Tests](#almacenamiento-y-reporte-de-resultados-de-tests)
 
 ---
 
@@ -105,6 +121,289 @@ export CONNECTIONSTRINGS__DEFAULTCONNECTION="Host=localhost;Database=vacations_t
 # Ejecutar tests de integración
 dotnet test --filter Category=Integration
 ```
+
+---
+
+## Tests Basados en Propiedades con FsCheck
+
+### Resumen
+
+El testing basado en propiedades verifica que su código satisface propiedades universales a través de un amplio rango de entradas, en lugar de probar ejemplos específicos.
+
+**Objetivo**: Encontrar casos extremos que los tests basados en ejemplos pierden.
+
+### ¿Qué es el Testing Basado en Propiedades?
+
+En lugar de escribir:
+
+```csharp
+// Test basado en ejemplos
+[Fact]
+public void CalculateWeekDays_Returns7Days()
+{
+    var result = AllocationLogic.CalculateWeekDays(new DateOnly(2026, 1, 15));
+    Assert.Equal(7, result.Count);
+}
+```
+
+Escribes:
+
+```csharp
+// Test basado en propiedades
+[Property]
+public Property CalculateWeekDays_Always7Days()
+{
+    return Prop.ForAll(ValidDateOnly(), startDay =>
+    {
+        var result = AllocationLogic.CalculateWeekDays(startDay);
+        return result.Count == 7;  // Propiedad que SIEMPRE debe mantenerse
+    });
+}
+```
+
+FsCheck genera cientos de valores aleatorios de `startDay` y verifica que la propiedad se mantiene para TODOS ellos.
+
+### Ejecutar Tests de Propiedades
+
+```bash
+cd tests
+dotnet test --filter "Category=Property"
+```
+
+### Beneficios
+
+1. **Encuentra casos extremos**: Prueba con fechas aleatorias, años 1-9999, años bisiestos, etc.
+2. **Documenta invariantes**: Las propiedades describen qué debe ser SIEMPRE verdadero
+3. **Mayor confianza**: 100 casos aleatorios > 3 ejemplos seleccionados manualmente
+4. **Detección de regresiones**: Captura bugs que pasan desapercibidos en tests basados en ejemplos
+
+### Propiedades de Ejemplo
+
+**AllocationLogic**:
+
+```csharp
+[Property]
+public Property CalculateWeekDays_ConsecutiveDays()
+{
+    return Prop.ForAll(ValidDateOnly(), startDay =>
+    {
+        var result = AllocationLogic.CalculateWeekDays(startDay);
+        return result.Zip(result.Skip(1)).All(pair =>
+            pair.First.AddDays(1) == pair.Second);
+    });
+}
+
+[Property]
+public Property IsDayFull_ReturnsFalseForLessThan3()
+{
+    return Prop.ForAll(
+        Gen.Choose(0, 2),  // Genera 0, 1, o 2
+        usedSlots => AllocationLogic.IsDayFull(usedSlots) == false
+    );
+}
+```
+
+**RequestValidation**:
+
+```csharp
+[Property]
+public Property ValidDay_AcceptsCurrentAndFutureYears()
+{
+    return Prop.ForAll(FutureDateOnly(), day =>
+    {
+        var result = RequestValidation.ValidateDay(day);
+        return result.IsRight;  // Debe tener éxito para todas las fechas futuras
+    });
+}
+```
+
+### Generadores Personalizados
+
+```csharp
+public static Arbitrary<DateOnly> ValidDateOnly() =>
+    Arb.From(Gen.Choose(1, 3000).SelectMany(year =>
+        Gen.Choose(1, 12).SelectMany(month =>
+            Gen.Choose(1, DateTime.DaysInMonth(year, month)).Select(day =>
+                new DateOnly(year, month, day)))));
+
+public static Arbitrary<DateOnly> FutureDateOnly() =>
+    Arb.From(Gen.Choose(2026, 2099).SelectMany(year =>
+        Gen.Choose(1, 12).SelectMany(month =>
+            Gen.Choose(1, DateTime.DaysInMonth(year, month)).Select(day =>
+                new DateOnly(year, month, day)))));
+```
+
+### Shrinking
+
+Cuando FsCheck encuentra un caso de test fallido, automáticamente **reduce** la entrada al ejemplo fallido más simple:
+
+```
+Fallo inicial: CalculateWeekDays(DateOnly(2047, 8, 23)) falló
+Reduciendo...
+Caso fallido mínimo: CalculateWeekDays(DateOnly(2026, 1, 1)) falló
+```
+
+Esto facilita mucho la depuración.
+
+### Mejores Prácticas
+
+1. **Probar invariantes, no ejemplos**: ¿Qué debe ser SIEMPRE verdadero?
+2. **Usar generadores personalizados**: Generar solo valores de dominio válidos
+3. **Empezar simple**: Comenzar con propiedades básicas, añadir complejas después
+4. **Combinar con tests unitarios**: Las propiedades encuentran casos extremos, los tests unitarios documentan ejemplos específicos
+
+### Referencias
+
+- [Documentación FsCheck](https://fscheck.github.io/FsCheck/)
+- [Guía de Testing Basado en Propiedades](https://fsharpforfunandprofit.com/posts/property-based-testing/)
+
+---
+
+## Tests de Contrato
+
+### Resumen
+
+Los tests de contrato verifican que todas las implementaciones de una interfaz se comporten de manera consistente y correcta.
+
+**Objetivo**: Asegurar que decoradores e implementaciones honran el mismo contrato.
+
+### Ejemplo de Test de Contrato
+
+```csharp
+[Fact]
+public async Task AllDecorators_HonorIVacationServiceContract()
+{
+    var implementations = new List<IVacationService>
+    {
+        _realService,
+        _auditingDecorator,
+        _validationDecorator,
+        _retryDecorator
+    };
+
+    foreach (var service in implementations)
+    {
+        // Contrato: Solicitud válida debe tener éxito
+        var result = await service.AllocateDayAsync(validRequest);
+        Assert.True(result.IsRight);
+
+        // Contrato: Solicitud inválida debe retornar Left(Error)
+        var invalidResult = await service.AllocateDayAsync(invalidRequest);
+        Assert.True(invalidResult.IsLeft);
+    }
+}
+```
+
+### Beneficios
+
+- Captura bugs en decoradores que violan contratos de interfaz
+- Asegura comportamiento consistente a través de todas las implementaciones
+- Documenta el comportamiento esperado de la interfaz
+
+---
+
+## Benchmarking de Rendimiento con BenchmarkDotNet
+
+### Resumen
+
+BenchmarkDotNet proporciona mediciones de rendimiento precisas y estadísticamente válidas de su código.
+
+**Objetivo**: Medir rendimiento, detectar regresiones, optimizar rutas críticas.
+
+### Ejecutar Benchmarks
+
+```bash
+cd Benchmarks
+dotnet run -c Release
+```
+
+**IMPORTANTE**: Siempre ejecutar benchmarks en modo Release (`-c Release`). El modo Debug tiene características de rendimiento diferentes.
+
+### Ejemplo de Benchmark
+
+```csharp
+[MemoryDiagnoser]
+[MarkdownExporter]
+public class AllocationLogicBenchmarks
+{
+    private DateOnly _testDate;
+
+    [GlobalSetup]
+    public void Setup()
+    {
+        _testDate = new DateOnly(2026, 1, 15);
+    }
+
+    [Benchmark]
+    public IReadOnlyList<DateOnly> CalculateWeekDays()
+    {
+        return AllocationLogic.CalculateWeekDays(_testDate);
+    }
+
+    [Benchmark]
+    public bool IsDayFull()
+    {
+        return AllocationLogic.IsDayFull(2);
+    }
+}
+```
+
+### Resultados de Benchmark
+
+```
+| Method            | Mean     | Error    | StdDev   | Allocated |
+|------------------ |---------:|---------:|---------:|----------:|
+| CalculateWeekDays | 45.23 ns | 0.123 ns | 0.098 ns |     176 B |
+| IsDayFull         |  1.04 ns | 0.008 ns | 0.007 ns |       0 B |
+```
+
+### Interpretar Resultados
+
+- **Mean**: Tiempo promedio de ejecución (más bajo es mejor)
+- **Error/StdDev**: Confianza estadística (más bajo es mejor)
+- **Allocated**: Asignaciones de memoria (más bajo es mejor)
+
+### Casos de Uso
+
+1. **Validación de optimización**: Confirmar que las optimizaciones realmente mejoran el rendimiento
+2. **Detección de regresiones**: Detectar degradaciones de rendimiento en CI
+3. **Comparación**: Comparar diferentes enfoques de implementación
+4. **Planificación de capacidad**: Entender límites de throughput
+
+### Categorías de Benchmarks
+
+**Benchmarks de Funciones Puras**:
+
+- `AllocationLogicBenchmarks.cs` - Rendimiento de lógica de dominio
+- `RequestValidationBenchmarks.cs` - Rendimiento de validación
+
+**Benchmarks de Integración**:
+
+- `IntegrationBenchmarks.cs` - Operaciones de base de datos, rendimiento de caché
+- `DecoratorOverheadBenchmarks.cs` - Overhead del patrón decorator
+
+### Mejores Prácticas
+
+1. **Ejecutar en modo Release**: Builds de Debug son 10-100X más lentas
+2. **Iteraciones de calentamiento**: BenchmarkDotNet maneja esto automáticamente
+3. **Entorno estable**: Cerrar otras aplicaciones, desactivar ahorro de energía
+4. **Múltiples ejecuciones**: BenchmarkDotNet ejecuta cada benchmark muchas veces para validez estadística
+5. **Diagnósticos de memoria**: Usar `[MemoryDiagnoser]` para rastrear asignaciones
+
+### Integración CI
+
+```bash
+# Ejecutar benchmarks y exportar resultados
+dotnet run -c Release --exporters json html markdown
+
+# Verificar regresiones (comparar contra baseline)
+dotnet run -c Release --filter "*" --baseline my-baseline
+```
+
+### Referencias
+
+- [Documentación BenchmarkDotNet](https://benchmarkdotnet.org/)
+- [Mejores Prácticas de Testing de Rendimiento](https://benchmarkdotnet.org/articles/guides/good-practices.html)
 
 ---
 

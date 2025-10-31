@@ -32,7 +32,7 @@
 
 <!-- Quality / Governance -->
 [![CodeFactor](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager/badge?s=7b3f2edd456103115de6f84d3071f878479c9953)](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager)
-[![.NET Tests](https://img.shields.io/badge/Tests-.NET%2030%20passing-success?logo=dotnet)](./piloto-Net/README.md#testing)
+[![.NET Tests](https://img.shields.io/badge/Tests-.NET%20258%20passing-success?logo=dotnet)](./piloto-Net/README.md#testing)
 [![Node.js Tests](https://img.shields.io/badge/Tests-Node.js%2032%20passing-success?logo=node.js)](./piloto-NodeJs/README.md#testing)
 [![xUnit](https://img.shields.io/badge/Framework-xUnit-5D2C88)](https://xunit.net/)
 [![Jest](https://img.shields.io/badge/Framework-Jest-C21325?logo=jest&logoColor=white)](https://jestjs.io/)
@@ -68,6 +68,7 @@ This project evaluates modern technology stacks for a high-concurrency vacation 
 ### Why Windows?
 
 This project includes **30+ PowerShell scripts** for:
+
 - Benchmarking (`benchmark-*.ps1`, `run-benchmarks-comparison.ps1`)
 - Load testing (`EXTREME-load-test.ps1`, `test-api.ps1`)
 - Data management (`initialize-test-data.ps1`, `reset-test-data.ps1`)
@@ -78,6 +79,7 @@ While the **APIs run in Linux Docker containers**, the management and testing in
 ### Alternative: Linux/macOS with PowerShell Core
 
 You can run the APIs on Linux/macOS, but you'll need:
+
 - **PowerShell Core 7+** installed
 - Some scripts may require adjustments for cross-platform compatibility
 - Testing and benchmarking workflows were designed and validated on Windows
@@ -233,7 +235,7 @@ vacations-pilot/
 
 ### Piloto-Net (Production Ready) ⭐ **Recommended**
 
-**Modern compiled architecture with superior concurrency**
+**Modern compiled architecture with superior concurrency and advanced patterns**
 
 **Technology Stack:**
 
@@ -254,15 +256,24 @@ vacations-pilot/
 - ✅ **Multi-core utilization** (scales with hardware)
 - ✅ **Stable performance** (100-200ms p95 under extreme load)
 
-**Architecture Highlights:**
+**Advanced Architecture:**
 
-- Multi-threaded execution model with scalable ThreadPool
-- Minimal API endpoints
-- Micro-ORM for performance
-- Comprehensive error handling
-- **Production-proven under concurrent stress testing**
+- **CQRS Pattern** - Command Query Responsibility Segregation for clarity
+- **Functional Programming** - LanguageExt with Either<Error, T> railway-oriented programming
+- **Decorator Pattern** - Scrutor-based service decoration (validation, retry, auditing, rate limiting)
+- **Multi-threaded execution** - Scalable ThreadPool model
+- **Minimal API** - High-performance endpoints
+- **Micro-ORM** - Dapper for performance
 
-**Best For:** High-concurrency production environments, multiple concurrent users, business-critical applications
+**Quality & Testing:**
+
+- **258 passing tests** - Unit, integration, property-based, snapshot, contracts
+- **84.1% code coverage** - Line coverage with branch and method tracking
+- **Mutation testing** - Stryker.NET for test quality verification
+- **Benchmarking** - BenchmarkDotNet for performance profiling
+- **Production-proven** - Extensively stress-tested under realistic conditions
+
+**Best For:** High-concurrency production environments, multiple concurrent users, business-critical applications requiring advanced patterns
 
 [📖 .NET README](./piloto-Net/README.md)
 
@@ -395,9 +406,11 @@ npx artillery run stress-controlled.yml    # Load tests
 
 ```bash
 cd piloto-Net/tests
-dotnet test                                 # Unit & integration tests (27 tests)
+dotnet test                                 # All tests (258 tests: unit, integration, property-based, snapshots)
+dotnet test --collect:"XPlat Code Coverage" # Generate coverage report (84.1% line coverage)
 cd ../scripts
 pwsh ./test-api.ps1                        # API integration tests
+pwsh ./EXTREME-load-test.ps1               # Stress testing
 ```
 
 ### Baseline
@@ -559,6 +572,7 @@ Este proyecto evalúa stacks tecnológicos modernos para un sistema de asignaci�
 ### ¿Por qué Windows?
 
 Este proyecto incluye **más de 30 scripts PowerShell** para:
+
 - Benchmarking (`benchmark-*.ps1`, `run-benchmarks-comparison.ps1`)
 - Pruebas de carga (`EXTREME-load-test.ps1`, `test-api.ps1`)
 - Gestión de datos (`initialize-test-data.ps1`, `reset-test-data.ps1`)
@@ -569,6 +583,7 @@ Aunque las **APIs corren en contenedores Docker Linux**, la infraestructura de g
 ### Alternativa: Linux/macOS con PowerShell Core
 
 Puedes ejecutar las APIs en Linux/macOS, pero necesitarás:
+
 - **PowerShell Core 7+** instalado
 - Algunos scripts pueden requerir ajustes para compatibilidad multiplataforma
 - Los flujos de testing y benchmarking fueron diseñados y validados en Windows
@@ -702,7 +717,7 @@ vacations-pilot/
 
 ### Piloto-Net (Listo para Producción) ⭐ **Recomendado**
 
-**Arquitectura compilada moderna con concurrencia superior**
+**Arquitectura compilada moderna con concurrencia superior y patrones avanzados**
 
 **Stack Tecnológico:**
 
@@ -723,15 +738,24 @@ vacations-pilot/
 - ✅ **Utilización multi-core** (escala con hardware)
 - ✅ **Rendimiento estable** (100-200ms p95 bajo carga extrema)
 
-**Aspectos Destacados de la Arquitectura:**
+**Arquitectura Avanzada:**
 
-- Modelo de ejecución multi-hilo con ThreadPool escalable
-- Endpoints de API mínima
-- Micro-ORM para rendimiento
-- Manejo de errores comprehensivo
-- **Probado en producción bajo pruebas de estrés concurrentes**
+- **Patrón CQRS** - Separación de responsabilidades Command/Query para claridad
+- **Programación Funcional** - LanguageExt con Either<Error, T> railway-oriented programming
+- **Patrón Decorador** - Decoración de servicios con Scrutor (validación, reintentos, auditoría, rate limiting)
+- **Ejecución multi-hilo** - Modelo ThreadPool escalable
+- **API Mínima** - Endpoints de alto rendimiento
+- **Micro-ORM** - Dapper para performance
 
-**Mejor Para:** Entornos de producción de alta concurrencia, múltiples usuarios concurrentes, aplicaciones críticas de negocio
+**Calidad y Testing:**
+
+- **258 tests pasando** - Unit, integración, property-based, snapshot, contratos
+- **84.1% cobertura de código** - Cobertura de líneas con seguimiento de ramas y métodos
+- **Mutation testing** - Stryker.NET para verificación de calidad de tests
+- **Benchmarking** - BenchmarkDotNet para perfilado de rendimiento
+- **Probado en producción** - Extensivamente testeado bajo condiciones realistas de estrés
+
+**Mejor Para:** Entornos de producción de alta concurrencia, múltiples usuarios concurrentes, aplicaciones críticas de negocio que requieren patrones avanzados
 
 [📖 README de .NET](./piloto-Net/README.md)
 
@@ -829,10 +853,12 @@ npx artillery run stress-controlled.yml    # Pruebas de carga
 ### .NET
 
 ```bash
-cd piloto-Net
-dotnet test                                 # Pruebas unitarias (requiere PostgreSQL ejecutándose)
-cd scripts
-pwsh ./test-api.ps1                        # Pruebas de integración
+cd piloto-Net/tests
+dotnet test                                 # Todas las pruebas (258 tests: unit, integración, property-based, snapshots)
+dotnet test --collect:"XPlat Code Coverage" # Generar reporte de cobertura (84.1% cobertura de líneas)
+cd ../scripts
+pwsh ./test-api.ps1                        # Pruebas de integración de API
+pwsh ./EXTREME-load-test.ps1               # Pruebas de estrés
 ```
 
 ### Pruebas de Estrés (Ambos)

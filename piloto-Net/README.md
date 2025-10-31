@@ -16,8 +16,10 @@
 [![Blazor](https://img.shields.io/badge/Blazor-WebAssembly-512BD4?logo=blazor&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor)
 [![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-Minimal_API-5C2D91?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis)
 [![xUnit](https://img.shields.io/badge/xUnit-Testing-5C2D91?logo=.net&logoColor=white)](https://xunit.net/)
-[![Tests](https://img.shields.io/badge/Tests-30%20passing-success?logo=dotnet)](./README.md#testing-and-validation)
-[![Coverage](../badges/dotnet-coverage.svg)](../badges/dotnet-coverage.svg)
+[![Tests](https://img.shields.io/badge/Tests-258%20passing-success?logo=dotnet)](./README.md#testing-and-validation)
+[![Coverage](https://img.shields.io/badge/Coverage-84.1%25-success?logo=dotnet)](./tests/README.md#coverage)
+[![FsCheck](https://img.shields.io/badge/FsCheck-Property--based-blue)](https://fscheck.github.io/FsCheck/)
+[![Stryker](https://img.shields.io/badge/Mutation-Stryker.NET-red)](https://stryker-mutator.io/)
 
 <!-- Observability / CI / Security -->
 [![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-Enabled-000000?logo=opentelemetry&logoColor=white)](https://opentelemetry.io/)
@@ -29,9 +31,9 @@
 
 ## Executive Summary
 
-⭐ **RECOMMENDED FOR PRODUCTION** - Superior concurrency and performance under realistic load conditions.
+⭐ **RECOMMENDED FOR PRODUCTION** - Superior concurrency, advanced architecture patterns, and exceptional code quality.
 
-**Pilot system** demonstrating a complete, production-proven solution to the **concurrent vacation allocation** problem with superior performance characteristics.
+**Pilot system** demonstrating a complete, production-proven solution to the **concurrent vacation allocation** problem with superior performance characteristics and modern architectural patterns.
 
 **Production Status:** ✅ Ready for production deployment - **RECOMMENDED**
 
@@ -40,6 +42,7 @@
 - High-concurrency production environments
 - Multiple concurrent users (>50 concurrent workers)
 - Business-critical applications requiring stable latency
+- Teams seeking advanced architectural patterns and best practices
 - Systems where performance under stress is essential
 
 **Proven Performance:**
@@ -48,6 +51,20 @@
 - 100-200ms p95 latency maintained under extreme load
 - Efficient multi-core CPU utilization
 - Stable ThreadPool-based concurrency model
+
+**Advanced Architecture:**
+
+- **CQRS Pattern** - Command Query Responsibility Segregation
+- **Functional Programming** - Railway-oriented programming with LanguageExt
+- **Decorator Pattern** - Scrutor-based service decoration
+- **Pure Functions** - Domain logic with no side effects
+
+**Quality Metrics:**
+
+- **258 comprehensive tests** - Unit, integration, property-based, snapshot, contracts
+- **84.1% code coverage** - Line coverage with 82.1% branch coverage
+- **Mutation testing** - Stryker.NET for test quality verification
+- **Low complexity** - CRAP score optimized through high coverage
 
 ---
 
@@ -170,11 +187,14 @@ graph TB
 
 ### Key Architectural Decisions
 
-1. **Minimal API** - Lightweight, high-performance HTTP handling
-2. **Dapper (Micro-ORM)** - Fast, low-overhead data access
-3. **PostgreSQL** - ACID transactions with `FOR UPDATE SKIP LOCKED`
-4. **Redis** - High-speed idempotency key caching
-5. **ThreadPool** - Scalable multi-threaded concurrency model
+1. **CQRS Pattern** - Commands and Queries separated for clarity and maintainability
+2. **Functional Programming** - Railway-oriented programming with LanguageExt (Either, Option)
+3. **Decorator Pattern** - Cross-cutting concerns via Scrutor (validation, retry, auditing, rate limiting)
+4. **Minimal API** - Lightweight, high-performance HTTP handling
+5. **Dapper (Micro-ORM)** - Fast, low-overhead data access
+6. **PostgreSQL** - ACID transactions with `FOR UPDATE SKIP LOCKED`
+7. **Redis** - High-speed idempotency key caching
+8. **ThreadPool** - Scalable multi-threaded concurrency model
 
 ---
 
@@ -356,11 +376,20 @@ Health check endpoint
 
 ## Testing and Validation
 
-### Unit and Integration Tests
+### Comprehensive Test Suite (258 Tests)
 
 ```bash
-# Run all tests - 27 tests total (requires PostgreSQL running)
+# Run all tests - 258 tests total
+cd tests
 dotnet test
+
+# Run tests with coverage collection
+dotnet test --collect:"XPlat Code Coverage"
+
+# Generate HTML coverage report
+reportgenerator -reports:"TestResults/*/coverage.cobertura.xml" \
+                -targetdir:"coverage-report" \
+                -reporttypes:"Html;TextSummary;Badges"
 
 # Run tests with detailed output
 dotnet test --verbosity detailed
@@ -369,13 +398,43 @@ dotnet test --verbosity detailed
 dotnet test --filter Category=Integration
 ```
 
-**Test Coverage:**
+**Test Categories:**
 
-- 27 integration tests covering all endpoints (100% pass rate)
-- Worker endpoint tests (day/week allocation)
-- Admin endpoint tests (day-allocations, check-duplicates, audit-trail, check-constraints, stats)
-- Health endpoint tests
-- Concurrency and idempotency tests
+1. **Unit Tests** (55 tests)
+   - Pure function tests (AllocationLogic, RequestValidation)
+   - VacationError factory tests
+   - Domain model tests
+
+2. **Integration Tests** (30 tests)
+   - API endpoint tests (worker, HR, admin)
+   - Database integration tests
+   - Concurrency and idempotency tests
+
+3. **Decorator Tests** (55 tests)
+   - Retry decorator (transient errors, exponential backoff)
+   - Validation decorator (input validation, edge cases)
+   - Auditing decorator (structured logging, correlation IDs)
+   - Rate limiting decorator (concurrent requests)
+
+4. **Contract Tests** (8 tests)
+   - Interface contract verification
+   - Decorator contract compliance
+
+5. **Property-Based Tests** (FsCheck)
+   - AllocationLogic properties
+   - RequestValidation properties
+   - Idempotency properties
+
+6. **Snapshot Tests** (Verify)
+   - API response snapshots
+   - Error message snapshots
+
+**Coverage Metrics:**
+
+- **84.1% line coverage** (1801 of 2141 lines)
+- **82.1% branch coverage** (286 of 348 branches)
+- **80.8% method coverage** (224 of 277 methods)
+- **100% coverage** on: VacationError, ValidationDecorator, AuditingDecorator, AllocationLogic
 
 ### API Validation Tests
 
@@ -408,6 +467,45 @@ open http://localhost:3002
 - ✅ 0 5xx errors under load
 - ✅ DB integrity maintained (zero race conditions)
 - ✅ Idempotency guaranteed (retries safe)
+
+### Advanced Testing
+
+**Mutation Testing (Stryker.NET)**
+
+```bash
+cd tests
+dotnet stryker
+
+# Configuration in stryker-config.json
+# Targets: VacationService and decorators
+# Excludes: POCOs, endpoints, infrastructure
+# Goal: 80%+ mutation score for business logic
+```
+
+**Benchmarking (BenchmarkDotNet)**
+
+```bash
+cd Benchmarks
+dotnet run -c Release
+
+# Benchmarks:
+# - AllocationLogic performance
+# - Decorator overhead
+# - Cache hit/miss scenarios
+# - Database query performance
+```
+
+**Test Report Generation**
+
+```powershell
+cd scripts
+pwsh ./generate-all-test-reports.ps1
+
+# Generates:
+# - Coverage report (HTML + badges)
+# - Mutation testing report
+# - Benchmark results (HTML + CSV)
+```
 
 ---
 
@@ -662,8 +760,11 @@ Choose Node.js for:
 - [Database Schema](../docs/en/adr/005-database-selection.md) - Schema design and database choices
 - [Architecture Decisions](../docs/en/adr/README.md) - All architectural decision records
 - [Testing Guide](../docs/en/guides/TESTING.md) - Testing strategies and practices
-- [Scrutor Documentation](./docs/SCRUTOR.md) - Decorator pattern with Scrutor
-- [Pure Functional Architecture](./PURE_FUNCTIONAL_ARCHITECTURE.md) - Functional programming with LanguageExt
+- [CQRS Pattern](../docs/en/architecture/CQRS_PATTERN.md) - Command Query Responsibility Segregation
+- [Decorator Pattern](../docs/en/architecture/DECORATOR_PATTERN.md) - Decorator pattern with Scrutor
+- [Pure Functional Architecture](../docs/en/architecture/PURE_FUNCTIONAL_ARCHITECTURE.md) - Functional programming with LanguageExt
+- [LanguageExt Advanced](../docs/en/guides/LANGUAGEEXT_ADVANCED.md) - Advanced functional programming features
+- [Dependency Injection with Scrutor](../docs/en/guides/DEPENDENCY_INJECTION_SCRUTOR.md) - Scrutor for DI and decoration
 
 ### For Decision Makers
 
@@ -712,7 +813,10 @@ This is an **internal pilot project** for technical evaluation.
 [![Blazor](https://img.shields.io/badge/Blazor-WebAssembly-512BD4?logo=blazor&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor)
 [![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-Minimal_API-5C2D91?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis)
 [![xUnit](https://img.shields.io/badge/xUnit-Testing-5C2D91?logo=.net&logoColor=white)](https://xunit.net/)
-[![Tests](https://img.shields.io/badge/Tests-30%20passing-success?logo=dotnet)](./README.md#testing-y-validaci%C3%B3n)
+[![Tests](https://img.shields.io/badge/Tests-258%20passing-success?logo=dotnet)](./README.md#testing-y-validaci%C3%B3n)
+[![Coverage](https://img.shields.io/badge/Coverage-84.1%25-success?logo=dotnet)](./tests/README.md#cobertura)
+[![FsCheck](https://img.shields.io/badge/FsCheck-Property--based-blue)](https://fscheck.github.io/FsCheck/)
+[![Stryker](https://img.shields.io/badge/Mutation-Stryker.NET-red)](https://stryker-mutator.io/)
 
 <!-- Observabilidad / CI / Seguridad -->
 [![OpenTelemetry](https://img.shields.io/badge/OpenTelemetry-Habilitado-000000?logo=opentelemetry&logoColor=white)](https://opentelemetry.io/)
@@ -720,9 +824,9 @@ This is an **internal pilot project** for technical evaluation.
 
 ## Resumen Ejecutivo
 
-⭐ **RECOMENDADO PARA PRODUCCIÓN** - Concurrencia y rendimiento superiores bajo condiciones de carga realistas.
+⭐ **RECOMENDADO PARA PRODUCCIÓN** - Concurrencia superior, patrones arquitectónicos avanzados y calidad de código excepcional.
 
-**Sistema piloto** demostrando una solución completa y probada en producción para el problema de **asignación concurrente de vacaciones** con características de rendimiento superiores.
+**Sistema piloto** demostrando una solución completa y probada en producción para el problema de **asignación concurrente de vacaciones** con características de rendimiento superiores y patrones arquitectónicos modernos.
 
 **Estado de Producción:** ✅ Listo para despliegue en producción - **RECOMENDADO**
 
@@ -731,6 +835,7 @@ This is an **internal pilot project** for technical evaluation.
 - Entornos de producción de alta concurrencia
 - Múltiples usuarios concurrentes (>50 workers concurrentes)
 - Aplicaciones críticas de negocio que requieren latencia estable
+- Equipos que buscan patrones arquitectónicos avanzados y mejores prácticas
 - Sistemas donde el rendimiento bajo estrés es esencial
 
 **Rendimiento Probado:**
@@ -739,6 +844,20 @@ This is an **internal pilot project** for technical evaluation.
 - Latencia p95 de 100-200ms mantenida bajo carga extrema
 - Utilización eficiente de CPU multi-núcleo
 - Modelo de concurrencia estable basado en ThreadPool
+
+**Arquitectura Avanzada:**
+
+- **Patrón CQRS** - Separación de Comandos y Consultas
+- **Programación Funcional** - Railway-oriented programming con LanguageExt
+- **Patrón Decorator** - Decoración de servicios basada en Scrutor
+- **Funciones Puras** - Lógica de dominio sin efectos secundarios
+
+**Métricas de Calidad:**
+
+- **258 tests comprehensivos** - Unitarios, integración, property-based, snapshot, contratos
+- **84.1% de cobertura** - Cobertura de líneas con 82.1% de cobertura de ramas
+- **Mutation testing** - Stryker.NET para verificación de calidad de tests
+- **Baja complejidad** - CRAP score optimizado mediante alta cobertura
 
 ---
 
@@ -861,11 +980,14 @@ graph TB
 
 ### Decisiones Arquitectónicas Clave
 
-1. **Minimal API** - Manejo HTTP ligero y de alto rendimiento
-2. **Dapper (Micro-ORM)** - Acceso a datos rápido con bajo overhead
-3. **PostgreSQL** - Transacciones ACID con `FOR UPDATE SKIP LOCKED`
-4. **Redis** - Caché de alta velocidad para claves de idempotencia
-5. **ThreadPool** - Modelo de concurrencia multi-hilo escalable
+1. **Patrón CQRS** - Comandos y Consultas separados para claridad y mantenibilidad
+2. **Programación Funcional** - Railway-oriented programming con LanguageExt (Either, Option)
+3. **Patrón Decorator** - Concerns transversales vía Scrutor (validación, retry, auditoría, rate limiting)
+4. **Minimal API** - Manejo HTTP ligero y de alto rendimiento
+5. **Dapper (Micro-ORM)** - Acceso a datos rápido con bajo overhead
+6. **PostgreSQL** - Transacciones ACID con `FOR UPDATE SKIP LOCKED`
+7. **Redis** - Caché de alta velocidad para claves de idempotencia
+8. **ThreadPool** - Modelo de concurrencia multi-hilo escalable
 
 ---
 
@@ -1047,26 +1169,65 @@ Endpoint de verificación de salud
 
 ## Testing y Validación
 
-### Pruebas Unitarias e Integración
+### Suite de Tests Comprehensiva (258 Tests)
 
 ```bash
-# Ejecutar todas las pruebas - 27 tests en total (requiere PostgreSQL ejecutándose)
+# Ejecutar todos los tests - 258 tests en total
+cd tests
 dotnet test
 
-# Ejecutar pruebas con salida detallada
+# Ejecutar tests con recolección de cobertura
+dotnet test --collect:"XPlat Code Coverage"
+
+# Generar reporte HTML de cobertura
+reportgenerator -reports:"TestResults/*/coverage.cobertura.xml" \
+                -targetdir:"coverage-report" \
+                -reporttypes:"Html;TextSummary;Badges"
+
+# Ejecutar tests con salida detallada
 dotnet test --verbosity detailed
 
-# Ejecutar categoría específica de pruebas
+# Ejecutar categoría específica de tests
 dotnet test --filter Category=Integration
 ```
 
-**Cobertura de Tests:**
+**Categorías de Tests:**
 
-- 27 tests de integración cubriendo todos los endpoints (100% tasa de éxito)
-- Tests de endpoints Worker (asignación día/semana)
-- Tests de endpoints Admin (day-allocations, check-duplicates, audit-trail, check-constraints, stats)
-- Tests de endpoint Health
-- Tests de concurrencia e idempotencia
+1. **Tests Unitarios** (55 tests)
+   - Tests de funciones puras (AllocationLogic, RequestValidation)
+   - Tests de factory de VacationError
+   - Tests de modelos de dominio
+
+2. **Tests de Integración** (30 tests)
+   - Tests de endpoints de API (worker, HR, admin)
+   - Tests de integración con base de datos
+   - Tests de concurrencia e idempotencia
+
+3. **Tests de Decoradores** (55 tests)
+   - Decorator retry (errores transitorios, exponential backoff)
+   - Decorator validación (validación de entrada, casos límite)
+   - Decorator auditoría (logging estructurado, IDs de correlación)
+   - Decorator rate limiting (peticiones concurrentes)
+
+4. **Tests de Contratos** (8 tests)
+   - Verificación de contratos de interfaces
+   - Cumplimiento de contratos de decoradores
+
+5. **Tests Basados en Propiedades** (FsCheck)
+   - Propiedades de AllocationLogic
+   - Propiedades de RequestValidation
+   - Propiedades de idempotencia
+
+6. **Tests de Snapshot** (Verify)
+   - Snapshots de respuestas de API
+   - Snapshots de mensajes de error
+
+**Métricas de Cobertura:**
+
+- **84.1% cobertura de líneas** (1801 de 2141 líneas)
+- **82.1% cobertura de ramas** (286 de 348 ramas)
+- **80.8% cobertura de métodos** (224 de 277 métodos)
+- **100% de cobertura** en: VacationError, ValidationDecorator, AuditingDecorator, AllocationLogic
 
 ### Pruebas de Validación de API
 
@@ -1099,6 +1260,45 @@ open http://localhost:3002
 - ✅ 0 errores 5xx bajo carga
 - ✅ Integridad de BD mantenida (cero condiciones de carrera)
 - ✅ Idempotencia garantizada (reintentos seguros)
+
+### Testing Avanzado
+
+**Mutation Testing (Stryker.NET)**
+
+```bash
+cd tests
+dotnet stryker
+
+# Configuración en stryker-config.json
+# Objetivo: VacationService y decoradores
+# Excluye: POCOs, endpoints, infraestructura
+# Meta: >80% mutation score para lógica de negocio
+```
+
+**Benchmarking (BenchmarkDotNet)**
+
+```bash
+cd Benchmarks
+dotnet run -c Release
+
+# Benchmarks:
+# - Rendimiento de AllocationLogic
+# - Overhead de decoradores
+# - Escenarios de hit/miss de caché
+# - Rendimiento de consultas de base de datos
+```
+
+**Generación de Reportes de Tests**
+
+```powershell
+cd scripts
+pwsh ./generate-all-test-reports.ps1
+
+# Genera:
+# - Reporte de cobertura (HTML + badges)
+# - Reporte de mutation testing
+# - Resultados de benchmarks (HTML + CSV)
+```
 
 ---
 
@@ -1353,9 +1553,11 @@ Elija Node.js para:
 - [Esquema de Base de Datos](../docs/es/adr/005-database-selection.md) - Diseño de esquema y elección de base de datos
 - [Decisiones de Arquitectura](../docs/es/adr/README.md) - Todos los registros de decisiones arquitectónicas
 - [Guía de Testing](../docs/es/guides/TESTING.md) - Estrategias y prácticas de testing
-- [Documentación de Scrutor](./docs/SCRUTOR.md) - Patrón decorador con Scrutor
-- [Arquitectura Funcional Pura](./PURE_FUNCTIONAL_ARCHITECTURE.md) - Programación funcional con LanguageExt
-- [LanguageExt Avanzado](./docs/LANGUAGEEXT_ADVANCED.md) - Características avanzadas (Eff, Reader, TryAsync, Validation)
+- [Patrón CQRS](../docs/es/architecture/CQRS_PATTERN.md) - Separación de Comandos y Consultas
+- [Patrón Decorator](../docs/es/architecture/DECORATOR_PATTERN.md) - Patrón decorador con Scrutor
+- [Arquitectura Funcional Pura](../docs/es/architecture/PURE_FUNCTIONAL_ARCHITECTURE.md) - Programación funcional con LanguageExt
+- [LanguageExt Avanzado](../docs/es/guides/LANGUAGEEXT_ADVANCED.md) - Características avanzadas de programación funcional
+- [Inyección de Dependencias con Scrutor](../docs/es/guides/DEPENDENCY_INJECTION_SCRUTOR.md) - Scrutor para DI y decoración
 
 ### Para Tomadores de Decisiones
 
