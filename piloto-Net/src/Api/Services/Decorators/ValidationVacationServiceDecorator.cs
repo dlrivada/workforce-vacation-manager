@@ -209,12 +209,22 @@ public class ValidationVacationServiceDecorator(
     }
 
     /// <summary>
-    /// EN: Validates that date field is not null/empty/whitespace and within length limits.
-    /// ES: Valida que el campo de fecha no sea nulo/vacío/espacios y esté dentro de límites de longitud.
+    /// EN: Validates that date field is not null/empty/whitespace, within length limits, and parseable as a valid date.
+    /// ES: Valida que el campo de fecha no sea nulo/vacío/espacios, esté dentro de límites de longitud, y sea parseable como fecha válida.
     /// </summary>
     private static Either<Error, Unit> ValidateDateField(string day)
     {
         if (string.IsNullOrWhiteSpace(day) || day.Length > MaxDateLength)
+            return VacationError.InvalidDate;
+
+        // EN: Validate date format - must be parseable as DateTime
+        // ES: Validar formato de fecha - debe ser parseable como DateTime
+        if (!DateTime.TryParse(day, out var parsedDate))
+            return VacationError.InvalidDate;
+
+        // EN: Validate date is within reasonable range (2000-2100)
+        // ES: Validar que la fecha esté en un rango razonable (2000-2100)
+        if (parsedDate.Year < 2000 || parsedDate.Year > 2100)
             return VacationError.InvalidDate;
 
         return LanguageExt.Prelude.unit;

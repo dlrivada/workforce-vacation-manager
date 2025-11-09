@@ -1,6 +1,7 @@
 using LanguageExt;
 using LanguageExt.Common;
 using VacationApi.CQRS.Commands;
+using VacationApi.Mappers;
 using VacationApi.Models;
 using VacationApi.Services;
 
@@ -14,11 +15,7 @@ public class AllocateWeekCommandHandler(IVacationService vacationService)
 {
     public async Task<Either<Error, WeekAllocationResult>> HandleAsync(AllocateWeekCommand command)
     {
-        var request = new WeekRequest(
-            command.PeriodIdHex,
-            command.DeptIdHex,
-            command.EmployeeIdHex,
-            command.StartDay);
+        var request = command.ToWeekRequest();
 
         return await vacationService.AllocateWeekAsync(
             request,

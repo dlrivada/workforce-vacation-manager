@@ -1,5 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
 using Npgsql;
+using VacationApi.Models;
+using LanguageExt;
+using static LanguageExt.Prelude;
 
 namespace VacationApi.Endpoints;
 
@@ -14,16 +17,15 @@ public static class AdminEndpoints
             .Produces(500);
     }
 
-    private static async Task<IResult> Bootstrap(
+    private static Task<IResult> Bootstrap(
         [FromServices] IConfiguration configuration,
         [FromServices] ILogger<Program> logger)
     {
-        try
+        var flow = TryAsync(async () =>
         {
             var connectionString = configuration.GetConnectionString("PostgreSQL") ??
                 "Host=localhost;Database=vacations;Username=app;Password=app;Maximum Pool Size=100;Minimum Pool Size=10";
 
-            // Clear all allocated vacation requests to reset the database for testing
             await using var conn = new NpgsqlConnection(connectionString);
             await conn.OpenAsync();
 
@@ -37,16 +39,15 @@ public static class AdminEndpoints
 
             logger.LogInformation("Bootstrap completed: cleared allocated requests and related data");
 
-            return Results.Ok(new { success = true, message = "Database reset for testing" });
-        }
-        catch (Exception ex)
+            return Results.Ok(new BootstrapResponse(true, rowsDeleted, "Database reset for testing")) as IResult;
+        });
+
+        return flow.Match(identity, OnException);
+
+        IResult OnException(Exception ex)
         {
             logger.LogError(ex, "Error during bootstrap");
-            return Results.Problem(
-                title: "Bootstrap failed",
-                detail: ex.Message,
-                statusCode: 500
-            );
+            return Results.Json(new ErrorResponse("BOOTSTRAP_FAILED", ex.Message), statusCode: 500);
         }
     }
 }

@@ -1,6 +1,6 @@
 namespace VacationApi.Models;
 
-// Entidades de dominio para SQLite
+// Entidades de dominio para PostgreSQL
 public class VacationSlot
 {
     public long Id { get; set; }

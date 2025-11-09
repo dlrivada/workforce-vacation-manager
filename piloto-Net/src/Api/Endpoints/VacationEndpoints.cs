@@ -1,10 +1,14 @@
 using Microsoft.AspNetCore.Mvc;
+using System.Linq;
+using VacationApi.Mappers;
 using VacationApi.Models;
 using VacationApi.Services;
 using VacationApi.CQRS;
 using VacationApi.CQRS.Commands;
+using VacationApi.Hypermedia;
 using LanguageExt;
 using LanguageExt.Common;
+using static LanguageExt.Prelude;
 
 namespace VacationApi.Endpoints;
 
@@ -51,79 +55,64 @@ public static class VacationEndpoints
     /// ES: Soporta idempotencia vía header Idempotency-Key para reintentos seguros
     /// ES: Compatible con contrato de API de Node.js (mismo formato request/response)
     /// </summary>
-    private static async Task<IResult> AllocateDay(
+    private static Task<IResult> AllocateDay(
         [FromBody] DayRequest request,
         ICommandHandler<AllocateDayCommand, Either<Error, AllocationResult>> handler,
         ILogger<VacationService> logger,
-        HttpContext context)
+        HttpContext context,
+        VacationLinkGenerator linkGenerator)
     {
-        try
+        var flow =
+            TryAsync(async () =>
+            {
+                var command = request.ToAllocateDayCommand(context.ToAllocationHeaders());
+                return await handler.HandleAsync(command);
+            })
+            .Map(ToResult);
+
+        return flow.Match(identity, OnException);
+
+        IResult ToResult(Either<Error, AllocationResult> either) =>
+            either
+                .Map(DaySuccess)
+                .MapLeft(error => error.ToDayErrorMapping().ToResult())
+                .Match(identity, identity);
+
+        IResult DaySuccess(AllocationResult result)
         {
-            // EN: Extract correlation IDs from headers (for distributed tracing)
-            // EN: Idempotency-Key allows clients to safely retry failed requests
-            // ES: Extraer IDs de correlación de headers (para rastreo distribuido)
-            // ES: Idempotency-Key permite a clientes reintentar solicitudes fallidas de forma segura
-            var idempotencyKey = context.Request.Headers["Idempotency-Key"].FirstOrDefault();
-            var traceId = context.Request.Headers["X-Trace-ID"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
-            var requestId = context.Request.Headers["X-Request-ID"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
+            var response = result.ToDayResponse(request);
 
-            // EN: Create command from request
-            // ES: Crear comando desde la solicitud
-            var command = new AllocateDayCommand(
-                request.PeriodIdHex,
-                request.DeptIdHex,
-                request.EmployeeIdHex,
-                request.Day,
-                idempotencyKey,
-                traceId,
-                requestId);
+            // Content negotiation: check if client accepts HATEOAS (application/hal+json or application/vnd.api+json)
+            var acceptHeader = context.Request.Headers.Accept.ToString();
+            var wantsHateoas = acceptHeader.Contains("application/hal+json", StringComparison.OrdinalIgnoreCase) ||
+                               acceptHeader.Contains("application/vnd.api+json", StringComparison.OrdinalIgnoreCase);
 
-            var either = await handler.HandleAsync(command);
-
-            // EN: Pattern match on Either to handle success/error cases
-            // ES: Pattern matching en Either para manejar casos de éxito/error
-            return either.Match(
-                Right: result =>
+            if (wantsHateoas)
+            {
+                var hateoasResponse = response.ToHypermedia(linkGenerator, request.DeptIdHex);
+                return result.Status switch
                 {
-                    var response = new DayResponse(result.Status, request.Day, result.SlotId);
-                    return result.Status switch
-                    {
-                        "SUCCESS" => Results.Ok(response),
-                        "FULL" => Results.Conflict(response),
-                        _ => Results.StatusCode(500)
-                    };
-                },
-                Left: error =>
-                {
-                    var errorMessage = error.Message;
+                    "SUCCESS" => Results.Ok(hateoasResponse),
+                    "FULL" => Results.Conflict(hateoasResponse),
+                    _ => Results.Json(new ErrorResponse("DAY_ALLOCATION_UNKNOWN_STATUS", "Allocation finished with an unexpected status."), statusCode: 500)
+                };
+            }
 
-                    // EN: Handle validation errors with BadRequest (400)
-                    // ES: Manejar errores de validación con BadRequest (400)
-                    if (errorMessage.StartsWith("INVALID_DATE"))
-                        return Results.BadRequest(new DayResponse("INVALID_DATE", request.Day));
-                    if (errorMessage.StartsWith("INVALID_ID"))
-                        return Results.BadRequest(new DayResponse("INVALID_ID", request.Day));
-
-                    // EN: Handle rate limit exceeded with 429 Too Many Requests
-                    // ES: Manejar límite de tasa excedido con 429 Too Many Requests
-                    if (errorMessage.StartsWith("RATE_LIMIT_EXCEEDED"))
-                        return Results.StatusCode(429); // Too Many Requests
-
-                    // EN: Handle circuit breaker open (service unavailable) with 503
-                    // ES: Manejar circuit breaker abierto (servicio no disponible) con 503
-                    if (errorMessage.StartsWith("SERVICE_UNAVAILABLE"))
-                        return Results.StatusCode(503); // Service Unavailable
-
-                    // EN: All other errors return InternalServerError (500)
-                    // ES: Todos los otros errores retornan InternalServerError (500)
-                    return Results.StatusCode(500);
-                }
-            );
+            // Return standard version (backward compatible - default for application/json)
+            return result.Status switch
+            {
+                "SUCCESS" => Results.Ok(response),
+                // EN: 409 Conflict is a published contract for FULL responses; do not change without updating docs
+                // ES: 409 Conflict es parte del contrato público para respuestas FULL; no cambiar sin actualizar docs
+                "FULL" => Results.Conflict(response),
+                _ => Results.Json(new ErrorResponse("DAY_ALLOCATION_UNKNOWN_STATUS", "Allocation finished with an unexpected status."), statusCode: 500)
+            };
         }
-        catch (Exception ex)
+
+        IResult OnException(Exception ex)
         {
             logger.LogError(ex, "Error processing day allocation request for day {Day}", request.Day);
-            return Results.StatusCode(500);
+            return Results.Json(new ErrorResponse("DAY_ALLOCATION_EXCEPTION", "Unexpected server error processing day allocation."), statusCode: 500);
         }
     }
 
@@ -136,76 +125,64 @@ public static class VacationEndpoints
     /// ES: Usa commit en dos fases internamente para asegurar asignación atómica de semana
     /// ES: Compatible con contrato de API de Node.js
     /// </summary>
-    private static async Task<IResult> AllocateWeek(
+    private static Task<IResult> AllocateWeek(
         [FromBody] WeekRequest request,
         ICommandHandler<AllocateWeekCommand, Either<Error, WeekAllocationResult>> handler,
         ILogger<VacationService> logger,
-        HttpContext context)
+        HttpContext context,
+        VacationLinkGenerator linkGenerator)
     {
-        try
+        var flow =
+            TryAsync(async () =>
+            {
+                var command = request.ToAllocateWeekCommand(context.ToAllocationHeaders());
+                return await handler.HandleAsync(command);
+            })
+            .Map(ToResult);
+
+        return flow.Match(identity, OnException);
+
+        IResult ToResult(Either<Error, WeekAllocationResult> either) =>
+            either
+                .Map(WeekSuccess)
+                .MapLeft(error => error.ToWeekErrorMapping().ToResult())
+                .Match(identity, identity);
+
+        IResult WeekSuccess(WeekAllocationResult result)
         {
-            // EN: Extract correlation IDs for distributed tracing
-            // ES: Extraer IDs de correlación para rastreo distribuido
-            var traceId = context.Request.Headers["X-Trace-ID"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
-            var requestId = context.Request.Headers["X-Request-ID"].FirstOrDefault() ?? Guid.NewGuid().ToString("N");
+            var response = result.ToWeekResponse(request);
 
-            // EN: Create command from request
-            // ES: Crear comando desde la solicitud
-            var command = new AllocateWeekCommand(
-                request.PeriodIdHex,
-                request.DeptIdHex,
-                request.EmployeeIdHex,
-                request.StartDay,
-                traceId,
-                requestId);
+            // Content negotiation: check if client accepts HATEOAS
+            var acceptHeader = context.Request.Headers.Accept.ToString();
+            var wantsHateoas = acceptHeader.Contains("application/hal+json", StringComparison.OrdinalIgnoreCase) ||
+                               acceptHeader.Contains("application/vnd.api+json", StringComparison.OrdinalIgnoreCase);
 
-            var either = await handler.HandleAsync(command);
-
-            // EN: Pattern match on Either to handle success/error cases
-            // ES: Pattern matching en Either para manejar casos de éxito/error
-            return either.Match(
-                Right: result =>
+            if (wantsHateoas)
+            {
+                var hateoasResponse = response.ToHypermedia(linkGenerator, request.DeptIdHex);
+                return result.Status switch
                 {
-                    var slots = result.Slots?.Select(s => new DaySlotInfo(s.Day, s.SlotId)).ToList();
-                    var response = new WeekResponse(result.Status, request.StartDay, slots);
-                    return result.Status switch
-                    {
-                        "SUCCESS" => Results.Ok(response),
-                        "FULL" => Results.Conflict(response),
-                        _ => Results.StatusCode(500)
-                    };
-                },
-                Left: error =>
-                {
-                    var errorMessage = error.Message;
+                    "SUCCESS" => Results.Ok(hateoasResponse),
+                    "FULL" => Results.Conflict(hateoasResponse),
+                    _ => Results.Json(new ErrorResponse("WEEK_ALLOCATION_UNKNOWN_STATUS", "Allocation finished with an unexpected status."), statusCode: 500)
+                };
+            }
 
-                    // EN: Handle validation errors with BadRequest (400)
-                    // ES: Manejar errores de validación con BadRequest (400)
-                    if (errorMessage.StartsWith("INVALID_DATE"))
-                        return Results.BadRequest(new WeekResponse("INVALID_DATE", request.StartDay));
-                    if (errorMessage.StartsWith("INVALID_ID"))
-                        return Results.BadRequest(new WeekResponse("INVALID_ID", request.StartDay));
-
-                    // EN: Handle rate limit exceeded with 429 Too Many Requests
-                    // ES: Manejar límite de tasa excedido con 429 Too Many Requests
-                    if (errorMessage.StartsWith("RATE_LIMIT_EXCEEDED"))
-                        return Results.StatusCode(429); // Too Many Requests
-
-                    // EN: Handle circuit breaker open (service unavailable) with 503
-                    // ES: Manejar circuit breaker abierto (servicio no disponible) con 503
-                    if (errorMessage.StartsWith("SERVICE_UNAVAILABLE"))
-                        return Results.StatusCode(503); // Service Unavailable
-
-                    // EN: All other errors return InternalServerError (500)
-                    // ES: Todos los otros errores retornan InternalServerError (500)
-                    return Results.StatusCode(500);
-                }
-            );
+            // Return standard version (backward compatible)
+            return result.Status switch
+            {
+                "SUCCESS" => Results.Ok(response),
+                // EN: 409 Conflict is a published contract for FULL responses; do not change without updating docs
+                // ES: 409 Conflict es parte del contrato público para respuestas FULL; no cambiar sin actualizar docs
+                "FULL" => Results.Conflict(response),
+                _ => Results.Json(new ErrorResponse("WEEK_ALLOCATION_UNKNOWN_STATUS", "Allocation finished with an unexpected status."), statusCode: 500)
+            };
         }
-        catch (Exception ex)
+
+        IResult OnException(Exception ex)
         {
             logger.LogError(ex, "Error processing week allocation request");
-            return Results.StatusCode(500);
+            return Results.Json(new ErrorResponse("WEEK_ALLOCATION_EXCEPTION", "Unexpected server error processing week allocation."), statusCode: 500);
         }
     }
 
@@ -218,25 +195,29 @@ public static class VacationEndpoints
     /// ES: Este es un mecanismo de seguridad para reservas atascadas
     /// ES: Debe ser llamado periódicamente (ej. vía cron job o tarea programada)
     /// </summary>
-    private static async Task<IResult> CleanupExpired(
+    private static Task<IResult> CleanupExpired(
         ICommandHandler<CleanupExpiredSlotsCommand, int> handler,
         ILogger<VacationService> logger)
     {
-        try
-        {
-            var command = new CleanupExpiredSlotsCommand();
-            var count = await handler.HandleAsync(command);
-            var response = new CleanupResponse(count);
+        var flow =
+            TryAsync(async () => await handler.HandleAsync(new CleanupExpiredSlotsCommand()))
+                .Map(CleanupSuccess);
 
+        return flow.Match(identity, OnException);
+
+        IResult CleanupSuccess(int count)
+        {
             logger.LogInformation("Cleanup completed: {Count} records removed", count);
-            return Results.Ok(response);
+            return Results.Ok(count.ToCleanupResponse());
         }
-        catch (Exception ex)
+
+        IResult OnException(Exception ex)
         {
             logger.LogError(ex, "Error during cleanup operation");
-            return Results.Problem(
-                detail: "Internal server error during cleanup",
-                statusCode: 500);
+            return Results.Json(new ErrorResponse("CLEANUP_FAILED", "Internal server error during cleanup."), statusCode: 500);
         }
     }
+
+    private static IResult ToResult(this ErrorMapping mapping) =>
+        Results.Json(mapping.Payload, statusCode: mapping.StatusCode);
 }

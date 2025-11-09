@@ -1,4 +1,7 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json;
+using LanguageExt;
+using VacationApi.Hypermedia;
 
 namespace VacationApi.Models;
 
@@ -124,3 +127,185 @@ public record HealthResponse(bool Ok, DateTimeOffset Timestamp);
 /// </summary>
 /// <param name="Deleted">EN: Number of expired slots released / ES: Número de slots expirados liberados</param>
 public record CleanupResponse(int Deleted);
+
+/// <summary>
+/// EN: Standard error response payload for API errors
+/// ES: Payload estándar de error para la API
+/// </summary>
+/// <param name="ErrorCode">EN: Machine readable code / ES: Código legible por máquinas</param>
+/// <param name="Message">EN: Human readable description / ES: Descripción legible por humanos</param>
+public record ErrorResponse(string ErrorCode, string Message);
+
+/// <summary>
+/// EN: Response payload for admin bootstrap endpoint
+/// ES: Payload de respuesta para endpoint de bootstrap admin
+/// </summary>
+/// <param name="Success">EN: Indicates success / ES: Indica éxito</param>
+/// <param name="RowsAffected">EN: Total rows updated / ES: Total de filas actualizadas</param>
+/// <param name="Message">EN: Summary message / ES: Mensaje resumen</param>
+public record BootstrapResponse(bool Success, int RowsAffected, string Message);
+
+/// <summary>
+/// EN: Standardized transport for allocation headers
+/// ES: Transporte estandarizado para los headers de asignación
+/// </summary>
+/// <param name="IdempotencyKey">EN: Optional idempotency key / ES: Clave de idempotencia opcional</param>
+/// <param name="TraceId">EN: Correlation trace identifier / ES: Identificador de traza de correlación</param>
+/// <param name="RequestId">EN: Correlation request identifier / ES: Identificador de solicitud de correlación</param>
+public record AllocationHeaders(string? IdempotencyKey, string TraceId, string RequestId);
+
+/// <summary>
+/// EN: Query parameters for day allocations lookup
+/// ES: Parámetros de consulta para búsqueda de asignaciones diarias
+/// </summary>
+public record DayAllocationsRequest(
+    [Required] string Day,
+    [Required] string DeptIdHex);
+
+/// <summary>
+/// EN: Slot entry in day allocations response
+/// ES: Entrada de slot en la respuesta de asignaciones diarias
+/// </summary>
+public record DayAllocationSlotResponse(int SlotNo, string? EmployeeId, string Status);
+
+/// <summary>
+/// EN: Response payload for day allocations lookup
+/// ES: Payload de respuesta para búsqueda de asignaciones diarias
+/// </summary>
+public record DayAllocationsResponse(
+    string Day,
+    string DeptIdHex,
+    int Count,
+    int MaxSlots,
+    List<DayAllocationSlotResponse> Slots);
+
+/// <summary>
+/// EN: Query parameters for duplicates check
+/// ES: Parámetros de consulta para chequeo de duplicados
+/// </summary>
+public record CheckDuplicatesRequest(string? DeptIdHex = null);
+
+/// <summary>
+/// EN: Duplicate allocation entry in response
+/// ES: Entrada de asignación duplicada en respuesta
+/// </summary>
+public record DuplicateAllocationResponse(string EmployeeId, string Day, int Count);
+
+/// <summary>
+/// EN: Response payload for duplicates check
+/// ES: Payload de respuesta para chequeo de duplicados
+/// </summary>
+public record DuplicatesResponse(
+    int DuplicatesFound,
+    List<DuplicateAllocationResponse> Duplicates);
+
+/// <summary>
+/// EN: Query parameters for audit trail lookup
+/// ES: Parámetros de consulta para auditoría
+/// </summary>
+public record AuditTrailRequest(
+    string? CorrelationId = null,
+    string? Day = null,
+    int Limit = 50);
+
+/// <summary>
+/// EN: Audit event entry in response
+/// ES: Entrada de evento de auditoría en respuesta
+/// </summary>
+public record AuditEventResponse(
+    string TraceId,
+    string RequestId,
+    string EventType,
+    JsonElement Data,
+    DateTime CreatedAt);
+
+/// <summary>
+/// EN: Response payload for audit trail lookup
+/// ES: Payload de respuesta para auditoría
+/// </summary>
+public record AuditTrailResponse(
+    int Count,
+    List<AuditEventResponse> Events);
+
+/// <summary>
+/// EN: Query parameters for constraints check
+/// ES: Parámetros de consulta para chequeo de restricciones
+/// </summary>
+public record CheckConstraintsRequest(string? DeptIdHex = null);
+
+/// <summary>
+/// EN: Constraint violation entry in response
+/// ES: Entrada de violación de restricción en respuesta
+/// </summary>
+public record ConstraintViolationResponse(string Day, int Allocated, int Max, int Excess);
+
+/// <summary>
+/// EN: Response payload for constraints check
+/// ES: Payload de respuesta para chequeo de restricciones
+/// </summary>
+public record ConstraintsResponse(
+    int ViolationsFound,
+    List<ConstraintViolationResponse> Violations);
+
+/// <summary>
+/// EN: Response payload for system stats lookup
+/// ES: Payload de respuesta para estadísticas del sistema
+/// </summary>
+public record SystemStatsResponse(
+    SlotStatsResponse Slots,
+    AuditStatsResponse Audit);
+
+/// <summary>
+/// EN: Slot stats response
+/// ES: Respuesta con estadísticas de slots
+/// </summary>
+public record SlotStatsResponse(int Total, int Allocated, int Available, double UtilizationPercent);
+
+/// <summary>
+/// EN: Audit stats response
+/// ES: Respuesta con estadísticas de auditoría
+/// </summary>
+public record AuditStatsResponse(int TotalEvents);
+
+// ================== HATEOAS-enabled DTOs ==================
+
+/// <summary>
+/// EN: HATEOAS-enabled response for day allocation request
+/// ES: Respuesta habilitada con HATEOAS para solicitud de asignación de día
+/// </summary>
+public record DayResponseWithLinks(
+    string Status,
+    string Day,
+    Option<long> SlotId,
+    Seq<Link> Links) : IHypermediaResource;
+
+/// <summary>
+/// EN: HATEOAS-enabled response for week allocation request
+/// ES: Respuesta habilitada con HATEOAS para solicitud de asignación de semana
+/// </summary>
+public record WeekResponseWithLinks(
+    string Status,
+    string StartDay,
+    Option<Seq<DaySlotInfo>> Slots,
+    Seq<Link> Links) : IHypermediaResource;
+
+/// <summary>
+/// EN: HATEOAS-enabled response for day allocations query
+/// ES: Respuesta habilitada con HATEOAS para consulta de asignaciones diarias
+/// </summary>
+public record DayAllocationsResponseWithLinks(
+    string Day,
+    string DeptIdHex,
+    int Count,
+    int MaxSlots,
+    List<DayAllocationSlotResponse> Slots,
+    Seq<Link> Links) : IHypermediaResource;
+
+/// <summary>
+/// EN: HATEOAS-enabled response for system stats
+/// ES: Respuesta habilitada con HATEOAS para estadísticas del sistema
+/// </summary>
+public record SystemStatsResponseWithLinks(
+    SlotStatsResponse Slots,
+    AuditStatsResponse Audit,
+    Seq<Link> Links) : IHypermediaResource;

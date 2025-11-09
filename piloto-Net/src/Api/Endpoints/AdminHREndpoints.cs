@@ -4,10 +4,13 @@
  */
 
 using Microsoft.AspNetCore.Mvc;
-using Npgsql;
-using System.Text.Json;
 using VacationApi.CQRS;
 using VacationApi.CQRS.Queries;
+using VacationApi.Mappers;
+using VacationApi.Models;
+using VacationApi.Hypermedia;
+using LanguageExt;
+using static LanguageExt.Prelude;
 
 namespace VacationApi.Endpoints;
 
@@ -39,150 +42,130 @@ public static class AdminHREndpoints
             .Produces(200);
     }
 
-    private static async Task<IResult> GetDayAllocations(
-        [FromQuery] string? day,
-        [FromQuery] string? deptIdHex,
-        IQueryHandler<GetDayAllocationsQuery, DayAllocationsResult> handler)
+    private static Task<IResult> GetDayAllocations(
+        [AsParameters] DayAllocationsRequest request,
+        IQueryHandler<GetDayAllocationsQuery, DayAllocationsResult> handler,
+        VacationLinkGenerator linkGenerator,
+        HttpContext context)
     {
-        if (string.IsNullOrEmpty(day) || string.IsNullOrEmpty(deptIdHex))
-        {
-            return Results.BadRequest(new { error = "Missing day or deptIdHex parameter" });
-        }
+        var validated = ValidateDayAllocations(request);
 
-        try
-        {
-            var query = new GetDayAllocationsQuery(day, deptIdHex);
-            var result = await handler.HandleAsync(query);
-
-            return Results.Ok(new
-            {
-                day = result.Day,
-                deptIdHex = result.DeptIdHex,
-                count = result.Count,
-                maxSlots = result.MaxSlots,
-                slots = result.Slots.Select(s => new
+        return validated.Match(
+            Left: error => Task.FromResult(Results.BadRequest(error)),
+            Right: query => Execute(
+                () => query,
+                handler,
+                result =>
                 {
-                    slotNo = s.SlotNo,
-                    employeeId = s.EmployeeId,
-                    status = s.Status
-                })
-            });
-        }
-        catch (Exception ex)
-        {
-            return Results.Problem(detail: ex.Message, statusCode: 500);
-        }
+                    var response = result.ToResponse();
+
+                    // Content negotiation: check if client accepts HATEOAS
+                    var acceptHeader = context.Request.Headers.Accept.ToString();
+                    var wantsHateoas = acceptHeader.Contains("application/hal+json", StringComparison.OrdinalIgnoreCase) ||
+                                       acceptHeader.Contains("application/vnd.api+json", StringComparison.OrdinalIgnoreCase);
+
+                    if (wantsHateoas)
+                    {
+                        var hateoasResponse = response.ToHypermedia(linkGenerator);
+                        return Results.Ok(hateoasResponse);
+                    }
+
+                    // Return standard version (backward compatible)
+                    return Results.Ok(response);
+                },
+                errorCode: "DAY_ALLOCATIONS_FAILED"));
     }
 
-    private static async Task<IResult> CheckDuplicates(
-        [FromQuery] string? deptIdHex,
+    private static Task<IResult> CheckDuplicates(
+        [AsParameters] CheckDuplicatesRequest request,
         IQueryHandler<CheckDuplicatesQuery, DuplicatesResult> handler)
     {
-        try
-        {
-            var query = new CheckDuplicatesQuery(deptIdHex);
-            var result = await handler.HandleAsync(query);
-
-            return Results.Ok(new
-            {
-                duplicatesFound = result.DuplicatesFound,
-                duplicates = result.Duplicates.Select(d => new
-                {
-                    employeeId = d.EmployeeId,
-                    day = d.Day,
-                    count = d.Count
-                })
-            });
-        }
-        catch (Exception ex)
-        {
-            return Results.Problem(detail: ex.Message, statusCode: 500);
-        }
+        return Execute(
+            () => new CheckDuplicatesQuery(request.DeptIdHex),
+            handler,
+            result => Results.Ok(result.ToResponse()),
+            errorCode: "CHECK_DUPLICATES_FAILED");
     }
 
-    private static async Task<IResult> GetAuditTrail(
+    private static Task<IResult> GetAuditTrail(
         IQueryHandler<GetAuditTrailQuery, AuditTrailResult> handler,
-        [FromQuery] string? correlationId = null,
-        [FromQuery] string? day = null,
-        [FromQuery] int limit = 50)
+        [AsParameters] AuditTrailRequest request)
     {
-        try
-        {
-            var query = new GetAuditTrailQuery(correlationId, day, limit == 0 ? 50 : limit);
-            var result = await handler.HandleAsync(query);
-
-            return Results.Ok(new
-            {
-                count = result.Count,
-                events = result.Events.Select(e => new
-                {
-                    traceId = e.TraceId,
-                    requestId = e.RequestId,
-                    eventType = e.EventType,
-                    data = e.Data,
-                    createdAt = e.CreatedAt
-                })
-            });
-        }
-        catch (Exception ex)
-        {
-            return Results.Problem(detail: ex.Message, statusCode: 500);
-        }
+        return Execute(
+            () => new GetAuditTrailQuery(request.CorrelationId, request.Day, request.Limit == 0 ? 50 : request.Limit),
+            handler,
+            result => Results.Ok(result.ToResponse()),
+            errorCode: "AUDIT_TRAIL_FAILED");
     }
 
-    private static async Task<IResult> CheckConstraints(
-        [FromQuery] string? deptIdHex,
+    private static Task<IResult> CheckConstraints(
+        [AsParameters] CheckConstraintsRequest request,
         IQueryHandler<CheckConstraintsQuery, ConstraintsResult> handler)
     {
-        try
-        {
-            var query = new CheckConstraintsQuery(deptIdHex);
-            var result = await handler.HandleAsync(query);
-
-            return Results.Ok(new
-            {
-                violationsFound = result.ViolationsFound,
-                violations = result.Violations.Select(v => new
-                {
-                    day = v.Day,
-                    allocated = v.Allocated,
-                    max = v.Max,
-                    excess = v.Excess
-                })
-            });
-        }
-        catch (Exception ex)
-        {
-            return Results.Problem(detail: ex.Message, statusCode: 500);
-        }
+        return Execute(
+            () => new CheckConstraintsQuery(request.DeptIdHex),
+            handler,
+            result => Results.Ok(result.ToResponse()),
+            errorCode: "CONSTRAINTS_CHECK_FAILED");
     }
 
-    private static async Task<IResult> GetSystemStats(
-        IQueryHandler<GetSystemStatsQuery, SystemStatsResult> handler)
+    private static Task<IResult> GetSystemStats(
+        IQueryHandler<GetSystemStatsQuery, SystemStatsResult> handler,
+        VacationLinkGenerator linkGenerator,
+        HttpContext context)
     {
-        try
-        {
-            var query = new GetSystemStatsQuery();
-            var result = await handler.HandleAsync(query);
-
-            return Results.Ok(new
+        return Execute(
+            () => new GetSystemStatsQuery(),
+            handler,
+            result =>
             {
-                slots = new
+                var response = result.ToResponse();
+
+                // Content negotiation: check if client accepts HATEOAS
+                var acceptHeader = context.Request.Headers.Accept.ToString();
+                var wantsHateoas = acceptHeader.Contains("application/hal+json", StringComparison.OrdinalIgnoreCase) ||
+                                   acceptHeader.Contains("application/vnd.api+json", StringComparison.OrdinalIgnoreCase);
+
+                if (wantsHateoas)
                 {
-                    total = result.Slots.Total,
-                    allocated = result.Slots.Allocated,
-                    available = result.Slots.Available,
-                    utilizationPercent = result.Slots.UtilizationPercent
-                },
-                audit = new
-                {
-                    totalEvents = result.Audit.TotalEvents
+                    var hateoasResponse = response.ToHypermedia(linkGenerator);
+                    return Results.Ok(hateoasResponse);
                 }
-            });
-        }
-        catch (Exception ex)
-        {
-            return Results.Problem(detail: ex.Message, statusCode: 500);
-        }
+
+                // Return standard version (backward compatible)
+                return Results.Ok(response);
+            },
+            errorCode: "SYSTEM_STATS_FAILED");
     }
+
+    private static Either<ErrorResponse, GetDayAllocationsQuery> ValidateDayAllocations(DayAllocationsRequest request) =>
+        from day in Optional(request.Day).Filter(NotEmpty)
+            .ToEither(() => MissingParameters())
+        from dept in Optional(request.DeptIdHex).Filter(NotEmpty)
+            .ToEither(() => MissingParameters())
+        select new GetDayAllocationsQuery(day, dept);
+
+    private static Task<IResult> Execute<TQuery, TResult>(
+        Func<TQuery> buildQuery,
+        IQueryHandler<TQuery, TResult> handler,
+        Func<TResult, IResult> onSuccess,
+        string errorCode)
+        where TQuery : IQuery<TResult>
+    {
+        var flow = TryAsync(async () =>
+        {
+            var result = await handler.HandleAsync(buildQuery());
+            return onSuccess(result);
+        });
+
+        return flow.Match(identity, ex => Failure(errorCode, ex));
+    }
+
+    private static IResult Failure(string code, Exception ex) =>
+        Results.Json(new ErrorResponse(code, ex.Message), statusCode: 500);
+
+    private static ErrorResponse MissingParameters() =>
+        new("MISSING_PARAMETERS", "day and deptIdHex query parameters are required.");
+
+    private static bool NotEmpty(string value) => !string.IsNullOrWhiteSpace(value);
 }

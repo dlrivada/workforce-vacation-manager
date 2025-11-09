@@ -8,6 +8,7 @@ using VacationApi.CQRS;
 using VacationApi.CQRS.Commands;
 using VacationApi.CQRS.Handlers;
 using VacationApi.Models;
+using VacationApi.Hypermedia;
 
 namespace VacationApi.Configuration;
 
@@ -86,6 +87,25 @@ public static class ServiceConfiguration
 
         // Register CQRS handlers with Scrutor auto-registration
         services.AddCqrsHandlers();
+
+        // Register HATEOAS services
+        services.AddHateoasServices();
+
+        return services;
+    }
+
+    /// <summary>
+    /// Registers HATEOAS hypermedia services for REST Level 3 API responses.
+    /// </summary>
+    /// <param name="services">Service collection to configure.</param>
+    /// <returns>Configured service collection for method chaining.</returns>
+    private static IServiceCollection AddHateoasServices(this IServiceCollection services)
+    {
+        // Required for LinkGenerator to work
+        services.AddHttpContextAccessor();
+
+        // Register link generator as singleton (thread-safe, stateless)
+        services.AddSingleton<VacationLinkGenerator>();
 
         return services;
     }
