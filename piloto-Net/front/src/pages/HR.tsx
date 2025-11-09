@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { useState } from 'react';
-import { get } from '../api';
+import { get, API_ENTRY_POINTS } from '../api';
+import { DayAllocationsResponseWithLinks, HypermediaResource } from '../types/hateoas';
+import { HateoasActions } from '../components/HateoasActions';
 
 export default function HR() {
   const [activeTab, setActiveTab] = useState<
@@ -88,17 +90,19 @@ export default function HR() {
 function DayAllocationsTab() {
   const [day, setDay] = useState<string>(new Date().toISOString().slice(0, 10));
   const [deptId, setDeptId] = useState<string>('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb');
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<DayAllocationsResponseWithLinks | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function check() {
     setLoading(true);
     try {
-      const res = await get(`/admin/day-allocations?day=${day}&deptIdHex=${deptId}`);
+      // Use entry point with HATEOAS enabled
+      const url = API_ENTRY_POINTS.dayAllocations(day, deptId);
+      const res = await get(url, { enableHateoas: true });
       const data = await res.json();
       setResult(data);
     } catch (error) {
-      setResult({ error: String(error) });
+      setResult({ error: String(error) } as any);
     } finally {
       setLoading(false);
     }
@@ -151,7 +155,7 @@ function DayAllocationsTab() {
 
       {result && (
         <div style={{ marginTop: 20 }}>
-          {result.error ? (
+          {(result as any).error ? (
             <div
               style={{
                 background: '#fadbd8',
@@ -160,60 +164,65 @@ function DayAllocationsTab() {
                 border: '1px solid #e74c3c',
               }}
             >
-              <strong>❌ Error:</strong> {result.error}
+              <strong>❌ Error:</strong> {(result as any).error}
             </div>
           ) : (
-            <div
-              style={{
-                background: result.count <= 3 ? '#d5f4e6' : '#fcf3cf',
-                padding: 16,
-                borderRadius: 4,
-                border: result.count <= 3 ? '1px solid #27ae60' : '1px solid #f39c12',
-              }}
-            >
-              <strong>
-                {result.count <= 3 ? '✅' : '⚠️'} Found {result.count} allocation(s) (Max:{' '}
-                {result.maxSlots})
-              </strong>
-              {result.slots && result.slots.length > 0 && (
-                <table style={{ width: '100%', marginTop: 12, borderCollapse: 'collapse' }}>
-                  <thead>
-                    <tr style={{ background: '#34495e', color: 'white' }}>
-                      <th style={{ padding: 8, textAlign: 'left' }}>Slot #</th>
-                      <th style={{ padding: 8, textAlign: 'left' }}>Employee ID</th>
-                      <th style={{ padding: 8, textAlign: 'left' }}>Status</th>
-                      <th style={{ padding: 8, textAlign: 'left' }}>Created At</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {result.slots.map((slot: any, idx: number) => (
-                      <tr key={idx} style={{ borderBottom: '1px solid #ddd' }}>
-                        <td style={{ padding: 8 }}>{slot.slotNo}</td>
-                        <td style={{ padding: 8, fontFamily: 'monospace', fontSize: 12 }}>
-                          {slot.employeeId}
-                        </td>
-                        <td style={{ padding: 8 }}>
-                          <span
-                            style={{
-                              background: '#27ae60',
-                              color: 'white',
-                              padding: '2px 8px',
-                              borderRadius: 4,
-                              fontSize: 12,
-                            }}
-                          >
-                            {slot.status}
-                          </span>
-                        </td>
-                        <td style={{ padding: 8, fontSize: 12 }}>
-                          {new Date(slot.createdAt).toLocaleString()}
-                        </td>
+            <>
+              <div
+                style={{
+                  background: result.count <= 3 ? '#d5f4e6' : '#fcf3cf',
+                  padding: 16,
+                  borderRadius: 4,
+                  border: result.count <= 3 ? '1px solid #27ae60' : '1px solid #f39c12',
+                }}
+              >
+                <strong>
+                  {result.count <= 3 ? '✅' : '⚠️'} Found {result.count} allocation(s) (Max:{' '}
+                  {result.maxSlots})
+                </strong>
+                {result.slots && result.slots.length > 0 && (
+                  <table style={{ width: '100%', marginTop: 12, borderCollapse: 'collapse' }}>
+                    <thead>
+                      <tr style={{ background: '#34495e', color: 'white' }}>
+                        <th style={{ padding: 8, textAlign: 'left' }}>Slot #</th>
+                        <th style={{ padding: 8, textAlign: 'left' }}>Employee ID</th>
+                        <th style={{ padding: 8, textAlign: 'left' }}>Status</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {result.slots.map((slot: any, idx: number) => (
+                        <tr key={idx} style={{ borderBottom: '1px solid #ddd' }}>
+                          <td style={{ padding: 8 }}>{slot.slotNo}</td>
+                          <td style={{ padding: 8, fontFamily: 'monospace', fontSize: 12 }}>
+                            {slot.employeeIdHex}
+                          </td>
+                          <td style={{ padding: 8 }}>
+                            <span
+                              style={{
+                                background: '#27ae60',
+                                color: 'white',
+                                padding: '2px 8px',
+                                borderRadius: 4,
+                                fontSize: 12,
+                              }}
+                            >
+                              {slot.status}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                )}
+              </div>
+
+              {/* HATEOAS-driven actions - server controls available operations */}
+              {result.links && (
+                <div style={{ marginTop: 16 }}>
+                  <HateoasActions resource={result} />
+                </div>
               )}
-            </div>
+            </>
           )}
         </div>
       )}
@@ -223,17 +232,19 @@ function DayAllocationsTab() {
 
 function DuplicatesTab() {
   const [deptId, setDeptId] = useState<string>('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb');
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<HypermediaResource | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function check() {
     setLoading(true);
     try {
-      const res = await get(`/admin/check-duplicates?deptIdHex=${deptId}`);
+      // Use entry point with HATEOAS enabled
+      const url = `${API_ENTRY_POINTS.checkDuplicates}?deptIdHex=${deptId}`;
+      const res = await get(url, { enableHateoas: true });
       const data = await res.json();
       setResult(data);
     } catch (error) {
-      setResult({ error: String(error) });
+      setResult({ error: String(error) } as any);
     } finally {
       setLoading(false);
     }
@@ -282,7 +293,7 @@ function DuplicatesTab() {
 
       {result && (
         <div style={{ marginTop: 20 }}>
-          {result.error ? (
+          {(result as any).error ? (
             <div
               style={{
                 background: '#fadbd8',
@@ -291,9 +302,9 @@ function DuplicatesTab() {
                 border: '1px solid #e74c3c',
               }}
             >
-              <strong>❌ Error:</strong> {result.error}
+              <strong>❌ Error:</strong> {(result as any).error}
             </div>
-          ) : result.duplicatesFound === 0 ? (
+          ) : (result as any).duplicatesFound === 0 ? (
             <div
               style={{
                 background: '#d5f4e6',
@@ -316,8 +327,8 @@ function DuplicatesTab() {
                 border: '1px solid #e74c3c',
               }}
             >
-              <strong>⚠️ Found {result.duplicatesFound} Duplicate(s)</strong>
-              {result.duplicates && result.duplicates.length > 0 && (
+              <strong>⚠️ Found {(result as any).duplicatesFound} Duplicate(s)</strong>
+              {(result as any).duplicates && (result as any).duplicates.length > 0 && (
                 <table style={{ width: '100%', marginTop: 12, borderCollapse: 'collapse' }}>
                   <thead>
                     <tr style={{ background: '#e74c3c', color: 'white' }}>
@@ -327,7 +338,7 @@ function DuplicatesTab() {
                     </tr>
                   </thead>
                   <tbody>
-                    {result.duplicates.map((dup: any, idx: number) => (
+                    {(result as any).duplicates.map((dup: any, idx: number) => (
                       <tr key={idx} style={{ borderBottom: '1px solid #ddd', background: '#fff' }}>
                         <td style={{ padding: 8, fontFamily: 'monospace', fontSize: 12 }}>
                           {dup.employeeId}
@@ -350,6 +361,13 @@ function DuplicatesTab() {
                   </tbody>
                 </table>
               )}
+
+              {/* HATEOAS-driven actions */}
+              {result.links && (
+                <div style={{ marginTop: 16 }}>
+                  <HateoasActions resource={result} />
+                </div>
+              )}
             </div>
           )}
         </div>
@@ -362,22 +380,22 @@ function AuditTrailTab() {
   const [correlationId, setCorrelationId] = useState<string>('');
   const [employeeId, setEmployeeId] = useState<string>('');
   const [day, setDay] = useState<string>('');
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<HypermediaResource | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function query() {
     setLoading(true);
     try {
-      let url = '/admin/audit-trail?limit=50';
+      let url = `${API_ENTRY_POINTS.auditTrail}?limit=50`;
       if (correlationId) url += `&correlationId=${correlationId}`;
       if (employeeId) url += `&employeeIdHex=${employeeId}`;
       if (day) url += `&day=${day}`;
 
-      const res = await get(url);
+      const res = await get(url, { enableHateoas: true });
       const data = await res.json();
       setResult(data);
     } catch (error) {
-      setResult({ error: String(error) });
+      setResult({ error: String(error) } as any);
     } finally {
       setLoading(false);
     }
@@ -444,7 +462,7 @@ function AuditTrailTab() {
 
       {result && (
         <div style={{ marginTop: 20 }}>
-          {result.error ? (
+          {(result as any).error ? (
             <div
               style={{
                 background: '#fadbd8',
@@ -453,21 +471,22 @@ function AuditTrailTab() {
                 border: '1px solid #e74c3c',
               }}
             >
-              <strong>❌ Error:</strong> {result.error}
+              <strong>❌ Error:</strong> {(result as any).error}
             </div>
           ) : (
-            <div
-              style={{
-                background: '#d6eaf8',
-                padding: 16,
-                borderRadius: 4,
-                border: '1px solid #3498db',
-              }}
-            >
-              <strong>📊 Found {result.count} audit event(s)</strong>
-              {result.events && result.events.length > 0 && (
+            <>
+              <div
+                style={{
+                  background: '#d6eaf8',
+                  padding: 16,
+                  borderRadius: 4,
+                  border: '1px solid #3498db',
+                }}
+              >
+                <strong>📊 Found {(result as any).count} audit event(s)</strong>
+                {(result as any).events && (result as any).events.length > 0 && (
                 <div style={{ marginTop: 12, maxHeight: 400, overflowY: 'auto' }}>
-                  {result.events.map((event: any, idx: number) => (
+                  {(result as any).events.map((event: any, idx: number) => (
                     <div
                       key={idx}
                       style={{
@@ -525,7 +544,15 @@ function AuditTrailTab() {
                   ))}
                 </div>
               )}
-            </div>
+              </div>
+
+              {/* HATEOAS-driven actions */}
+              {result.links && (
+                <div style={{ marginTop: 16 }}>
+                  <HateoasActions resource={result} />
+                </div>
+              )}
+            </>
           )}
         </div>
       )}
@@ -535,17 +562,18 @@ function AuditTrailTab() {
 
 function ConstraintsTab() {
   const [deptId, setDeptId] = useState<string>('bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb');
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<HypermediaResource | null>(null);
   const [loading, setLoading] = useState(false);
 
   async function check() {
     setLoading(true);
     try {
-      const res = await get(`/admin/check-constraints?deptIdHex=${deptId}`);
+      const url = `${API_ENTRY_POINTS.checkConstraints}?deptIdHex=${deptId}`;
+      const res = await get(url, { enableHateoas: true });
       const data = await res.json();
       setResult(data);
     } catch (error) {
-      setResult({ error: String(error) });
+      setResult({ error: String(error) } as any);
     } finally {
       setLoading(false);
     }
@@ -594,7 +622,7 @@ function ConstraintsTab() {
 
       {result && (
         <div style={{ marginTop: 20 }}>
-          {result.error ? (
+          {(result as any).error ? (
             <div
               style={{
                 background: '#fadbd8',
@@ -603,9 +631,9 @@ function ConstraintsTab() {
                 border: '1px solid #e74c3c',
               }}
             >
-              <strong>❌ Error:</strong> {result.error}
+              <strong>❌ Error:</strong> {(result as any).error}
             </div>
-          ) : result.violationsFound === 0 ? (
+          ) : (result as any).violationsFound === 0 ? (
             <div
               style={{
                 background: '#d5f4e6',
@@ -620,16 +648,17 @@ function ConstraintsTab() {
               </p>
             </div>
           ) : (
-            <div
-              style={{
-                background: '#fcf3cf',
-                padding: 16,
-                borderRadius: 4,
-                border: '1px solid #f39c12',
-              }}
-            >
-              <strong>⚠️ Found {result.violationsFound} Violation(s)</strong>
-              {result.violations && result.violations.length > 0 && (
+            <>
+              <div
+                style={{
+                  background: '#fcf3cf',
+                  padding: 16,
+                  borderRadius: 4,
+                  border: '1px solid #f39c12',
+                }}
+              >
+                <strong>⚠️ Found {(result as any).violationsFound} Violation(s)</strong>
+                {(result as any).violations && (result as any).violations.length > 0 && (
                 <table style={{ width: '100%', marginTop: 12, borderCollapse: 'collapse' }}>
                   <thead>
                     <tr style={{ background: '#f39c12', color: 'white' }}>
@@ -640,7 +669,7 @@ function ConstraintsTab() {
                     </tr>
                   </thead>
                   <tbody>
-                    {result.violations.map((viol: any, idx: number) => (
+                    {(result as any).violations.map((viol: any, idx: number) => (
                       <tr key={idx} style={{ borderBottom: '1px solid #ddd', background: '#fff' }}>
                         <td style={{ padding: 8 }}>{viol.day}</td>
                         <td style={{ padding: 8 }}>
@@ -664,7 +693,15 @@ function ConstraintsTab() {
                   </tbody>
                 </table>
               )}
-            </div>
+              </div>
+
+              {/* HATEOAS-driven actions */}
+              {result.links && (
+                <div style={{ marginTop: 16 }}>
+                  <HateoasActions resource={result} />
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

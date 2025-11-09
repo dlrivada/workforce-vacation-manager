@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { useState } from 'react';
-import { post, get } from '../api';
+import { post, get, API_ENTRY_POINTS } from '../api';
+import { SystemStatsResponseWithLinks } from '../types/hateoas';
+import { HateoasActions } from '../components/HateoasActions';
 import './Admin.css';
 
 // Sub-components to reduce complexity
@@ -98,6 +100,9 @@ function StatsSection({ loading, onGetStats, result }: any) {
                   </tr>
                 </tbody>
               </table>
+
+              {/* HATEOAS-driven actions - server controls available operations */}
+              {result.data?.links && <HateoasActions resource={result.data} />}
             </>
           )}
         </div>
@@ -303,7 +308,8 @@ export default function Admin() {
   async function runBootstrap() {
     setLoading({ ...loading, bootstrap: true });
     try {
-      const res = await post('/admin/bootstrap', {});
+      // Use entry point with HATEOAS enabled
+      const res = await post(API_ENTRY_POINTS.bootstrap, {}, { enableHateoas: true });
       const data = await res.json();
       setBootstrapResult({ status: res.status, data });
     } catch (error) {
@@ -316,7 +322,8 @@ export default function Admin() {
   async function getStats() {
     setLoading({ ...loading, stats: true });
     try {
-      const res = await get('/admin/stats');
+      // Use entry point with HATEOAS enabled
+      const res = await get(API_ENTRY_POINTS.stats, { enableHateoas: true });
       const data = await res.json();
       setStatsResult({ status: res.status, data });
     } catch (error) {
@@ -329,7 +336,8 @@ export default function Admin() {
   async function checkHealth() {
     setLoading({ ...loading, health: true });
     try {
-      const res = await get('/health');
+      // Use entry point with HATEOAS enabled
+      const res = await get(API_ENTRY_POINTS.health, { enableHateoas: true });
       const data = await res.json();
       setHealthResult({ status: res.status, data });
     } catch (error) {

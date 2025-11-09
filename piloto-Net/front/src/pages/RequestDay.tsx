@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
-import { post } from '../api';
+import { post, API_ENTRY_POINTS } from '../api';
+import { DayResponseWithLinks } from '../types/hateoas';
+import { HateoasActions } from '../components/HateoasActions';
 
 export default function RequestDay() {
-  const [out, setOut] = useState<any>(null);
+  const [response, setResponse] = useState<DayResponseWithLinks | null>(null);
   const [emp, setEmp] = useState<string>('cccccccccccccccccccccccccccccccc');
   const [day, setDay] = useState<string>(new Date().toISOString().slice(0, 10));
 
@@ -13,9 +15,22 @@ export default function RequestDay() {
       employeeIdHex: emp,
       day,
     };
-    const res = await post('/requests/day', body, { 'Idempotency-Key': crypto.randomUUID() });
-    setOut(await res.json());
+
+    // Use entry point (one of the few hardcoded URLs allowed)
+    // Request HATEOAS links by enabling the option
+    const res = await post(API_ENTRY_POINTS.allocateDay, body, {
+      enableHateoas: true,
+      headers: { 'Idempotency-Key': crypto.randomUUID() },
+    });
+
+    const data = await res.json();
+    setResponse(data);
   }
+
+  const handleActionComplete = (result: any) => {
+    // Refresh the response after completing an action
+    setResponse(result);
+  };
 
   return (
     <div>
@@ -30,10 +45,15 @@ export default function RequestDay() {
         <input type="date" value={day} onChange={(e) => setDay(e.target.value)} />
         <button onClick={submit}>Solicitar</button>
       </div>
-      {out && (
-        <pre style={{ background: '#f6f6f6', padding: 8, marginTop: 12 }}>
-          {JSON.stringify(out, null, 2)}
-        </pre>
+      {response && (
+        <>
+          <pre style={{ background: '#f6f6f6', padding: 8, marginTop: 12 }}>
+            {JSON.stringify(response, null, 2)}
+          </pre>
+
+          {/* HATEOAS-driven actions - UI controlled by server via links */}
+          <HateoasActions resource={response} onActionComplete={handleActionComplete} />
+        </>
       )}
     </div>
   );
