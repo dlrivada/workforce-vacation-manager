@@ -1,0 +1,171 @@
+@using blazor_front.Models
+@using blazor_front.Services
+@inject ApiClient ApiClient
+
+@*
+    HateoasActions Component
+
+    PHILOSOPHY: This component renders actions ONLY based on what links the server provides.
+    NO business logic like "if (status === 'HELD' && !isExpired(...))" is in the client!
+
+    The server controls the UI by including/excluding links based on state.
+
+    Example:
+    - If user can cancel, server includes { rel: "cancel", href: "...", method: "DELETE" }
+    - If user CANNOT cancel, server omits the cancel link
+    - Client just checks: HasLink(resource, 'cancel') ? show button : don't show button
+
+    This is the core of HATEOAS: Hypermedia as the Engine of Application State.
+
+    See: https://antondevtips.com/blog/90-of-apis-are-not-restful-what-youre-missing-and-when-it-matters
+*@
+
+<div class="hateoas-actions">
+    @if (actionLinks.Count == 0)
+    {
+        <p class="text-muted fst-italic">No actions available</p>
+    }
+    else
+    {
+        <h6 class="mb-2">Available Actions:</h6>
+        <div class="d-flex flex-wrap gap-2">
+            @* Cancel action - rendered ONLY if server provides the link *@
+            @if (HateoasHelpers.HasLink(Resource, LinkRelationship.Cancel))
+            {
+                var cancelLink = HateoasHelpers.FindLink(Resource, LinkRelationship.Cancel);
+                <button class="btn btn-danger btn-sm" @onclick="@(() => HandleActionAsync(cancelLink!))">
+                    Cancel Day
+                </button>
+            }
+
+            @* Cancel week action *@
+            @if (HateoasHelpers.HasLink(Resource, LinkRelationship.CancelWeek))
+            {
+                var cancelWeekLink = HateoasHelpers.FindLink(Resource, LinkRelationship.CancelWeek);
+                <button class="btn btn-danger btn-sm" @onclick="@(() => HandleActionAsync(cancelWeekLink!))">
+                    Cancel Week
+                </button>
+            }
+
+            @* View allocations *@
+            @if (HateoasHelpers.HasLink(Resource, LinkRelationship.ViewAllocations))
+            {
+                var viewLink = HateoasHelpers.FindLink(Resource, LinkRelationship.ViewAllocations);
+                <a href="@viewLink!.Href" target="_blank" class="btn btn-primary btn-sm">
+                    View Allocations
+                </a>
+            }
+
+            @* Allocate another day *@
+            @if (HateoasHelpers.HasLink(Resource, LinkRelationship.AllocateDay))
+            {
+                <a href="/worker" class="btn btn-success btn-sm">
+                    Allocate Another Day
+                </a>
+            }
+
+            @* Allocate week *@
+            @if (HateoasHelpers.HasLink(Resource, LinkRelationship.AllocateWeek))
+            {
+                <a href="/worker" class="btn btn-success btn-sm">
+                    Allocate Week
+                </a>
+            }
+
+            @* Generic actions for any other links *@
+            @foreach (var link in GenericActionLinks)
+            {
+                <button class="btn btn-secondary btn-sm" @onclick="@(() => HandleActionAsync(link))">
+                    @FormatLinkRel(link.Rel)
+                </button>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired]
+    public IHypermediaResource Resource { get; set; } = null!;
+
+    [Parameter]
+    public EventCallback<object?> OnActionComplete { get; set; }
+
+    private List<Link> actionLinks = new();
+    private List<Link> GenericActionLinks => actionLinks.Where(link =>
+        link.Rel != LinkRelationship.Self &&
+        link.Rel != LinkRelationship.Cancel &&
+        link.Rel != LinkRelationship.CancelWeek &&
+        link.Rel != LinkRelationship.ViewAllocations &&
+        link.Rel != LinkRelationship.AllocateDay &&
+        link.Rel != LinkRelationship.AllocateWeek
+    ).ToList();
+
+    protected override void OnParametersSet()
+    {
+        // Extract action links (exclude 'self' since it's not an action)
+        actionLinks = Resource.Links?.Where(link => link.Rel != LinkRelationship.Self).ToList() ?? new List<Link>();
+    }
+
+    private async Task HandleActionAsync(Link link)
+    {
+        try
+        {
+            var response = await ApiClient.FollowLinkAsync(link);
+
+            if (response.IsSuccessStatusCode)
+            {
+                var data = await ApiClient.DeserializeAsync<object>(response);
+                Console.WriteLine($"Action {link.Rel} succeeded");
+                await OnActionComplete.InvokeAsync(data);
+            }
+            else
+            {
+                var error = await response.Content.ReadAsStringAsync();
+                Console.Error.WriteLine($"Action {link.Rel} failed: {error}");
+                // You could add alert/notification here
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error following link {link.Rel}: {ex.Message}");
+            // You could add alert/notification here
+        }
+    }
+
+    private string FormatLinkRel(string rel)
+    {
+        // Convert "some-action" to "Some Action"
+        return string.Join(" ", rel.Split('-').Select(word =>
+            char.ToUpper(word[0]) + word.Substring(1)
+        ));
+    }
+}
+
+@*
+    Example of what the OLD WAY looked like (DON'T DO THIS):
+
+    @code {
+        // ❌ BAD: Client duplicates business logic
+        bool CanCancel => slot.Status == "HELD" &&
+                          slot.HeldUntil > DateTime.Now &&
+                          !slot.IsExpired;
+
+        // ❌ BAD: Client hardcodes URLs
+        async Task CancelAsync()
+        {
+            await Http.DeleteAsync($"/requests/day/{slot.SlotId}/cancel");
+        }
+
+        // ❌ BAD: Client renders based on business logic
+        @if (CanCancel)
+        {
+            <button @onclick="CancelAsync">Cancel</button>
+        }
+    }
+
+    NEW WAY (HATEOAS):
+    - No business logic in client: ✅
+    - No hardcoded URLs: ✅
+    - Server controls UI through links: ✅
+    - API can evolve without breaking clients: ✅
+*@

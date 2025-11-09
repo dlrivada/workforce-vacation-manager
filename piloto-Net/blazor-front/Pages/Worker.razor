@@ -1,5 +1,7 @@
 @page "/worker"
-@inject HttpClient Http
+@using blazor_front.Models
+@using blazor_front.Services
+@inject ApiClient ApiClient
 
 <PageTitle>Worker - Request Vacation</PageTitle>
 
@@ -33,11 +35,19 @@
             </button>
         </EditForm>
 
-        @if (!string.IsNullOrEmpty(dayResult))
+        @if (dayResponse != null)
         {
-            <div class="alert @(daySuccess ? "alert-success" : "alert-danger") mt-3" role="alert">
-                @dayResult
+            <div class="alert @(dayResponse.Status == "SUCCESS" ? "alert-success" : "alert-warning") mt-3" role="alert">
+                <strong>Status:</strong> @dayResponse.Status<br />
+                <strong>Day:</strong> @dayResponse.Day<br />
+                @if (dayResponse.SlotId.HasValue)
+                {
+                    <strong>Slot ID:</strong> @dayResponse.SlotId
+                }
             </div>
+
+            @* HATEOAS-driven actions - UI controlled by server via links *@
+            <HateoasActions Resource="@dayResponse" OnActionComplete="@HandleDayActionComplete" />
         }
     </div>
 </div>
@@ -70,11 +80,19 @@
             </button>
         </EditForm>
 
-        @if (!string.IsNullOrEmpty(weekResult))
+        @if (weekResponse != null)
         {
-            <div class="alert @(weekSuccess ? "alert-success" : "alert-danger") mt-3" role="alert">
-                @weekResult
+            <div class="alert @(weekResponse.Status == "SUCCESS" ? "alert-success" : "alert-warning") mt-3" role="alert">
+                <strong>Status:</strong> @weekResponse.Status<br />
+                <strong>Start Day:</strong> @weekResponse.StartDay<br />
+                @if (weekResponse.Slots != null && weekResponse.Slots.Count > 0)
+                {
+                    <strong>Slots allocated:</strong> @weekResponse.Slots.Count
+                }
             </div>
+
+            @* HATEOAS-driven actions - UI controlled by server via links *@
+            <HateoasActions Resource="@weekResponse" OnActionComplete="@HandleWeekActionComplete" />
         }
     </div>
 </div>
@@ -98,37 +116,37 @@
 
     private bool isSubmitting = false;
     private bool isSubmittingWeek = false;
-    private string? dayResult;
-    private string? weekResult;
-    private bool daySuccess = false;
-    private bool weekSuccess = false;
+    private DayResponseWithLinks? dayResponse;
+    private WeekResponseWithLinks? weekResponse;
 
     private async Task SubmitDayRequest()
     {
         isSubmitting = true;
-        dayResult = null;
+        dayResponse = null;
 
         try
         {
-            var response = await Http.PostAsJsonAsync("/requests/day", dayRequest);
+            // Use entry point with HATEOAS enabled
+            var response = await ApiClient.PostAsync(
+                ApiEntryPoints.AllocateDay,
+                dayRequest,
+                enableHateoas: true,
+                headers: new Dictionary<string, string> { { "Idempotency-Key", Guid.NewGuid().ToString() } }
+            );
 
             if (response.IsSuccessStatusCode)
             {
-                daySuccess = true;
-                var result = await response.Content.ReadAsStringAsync();
-                dayResult = $"✅ Success! Day allocated: {dayRequest.Day:yyyy-MM-dd}";
+                dayResponse = await ApiClient.DeserializeAsync<DayResponseWithLinks>(response);
             }
             else
             {
-                daySuccess = false;
                 var error = await response.Content.ReadAsStringAsync();
-                dayResult = $"❌ Failed: {response.StatusCode} - {error}";
+                Console.Error.WriteLine($"Failed: {response.StatusCode} - {error}");
             }
         }
         catch (Exception ex)
         {
-            daySuccess = false;
-            dayResult = $"❌ Error: {ex.Message}";
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
         finally
         {
@@ -139,33 +157,49 @@
     private async Task SubmitWeekRequest()
     {
         isSubmittingWeek = true;
-        weekResult = null;
+        weekResponse = null;
 
         try
         {
-            var response = await Http.PostAsJsonAsync("/requests/week", weekRequest);
+            // Use entry point with HATEOAS enabled
+            var response = await ApiClient.PostAsync(
+                ApiEntryPoints.AllocateWeek,
+                weekRequest,
+                enableHateoas: true
+            );
 
             if (response.IsSuccessStatusCode)
             {
-                weekSuccess = true;
-                weekResult = $"✅ Success! Week allocated starting: {weekRequest.StartDay:yyyy-MM-dd}";
+                weekResponse = await ApiClient.DeserializeAsync<WeekResponseWithLinks>(response);
             }
             else
             {
-                weekSuccess = false;
                 var error = await response.Content.ReadAsStringAsync();
-                weekResult = $"❌ Failed: {response.StatusCode} - {error}";
+                Console.Error.WriteLine($"Failed: {response.StatusCode} - {error}");
             }
         }
         catch (Exception ex)
         {
-            weekSuccess = false;
-            weekResult = $"❌ Error: {ex.Message}";
+            Console.Error.WriteLine($"Error: {ex.Message}");
         }
         finally
         {
             isSubmittingWeek = false;
         }
+    }
+
+    private void HandleDayActionComplete(object? result)
+    {
+        // Refresh the response after action completes
+        dayResponse = result as DayResponseWithLinks;
+        StateHasChanged();
+    }
+
+    private void HandleWeekActionComplete(object? result)
+    {
+        // Refresh the response after action completes
+        weekResponse = result as WeekResponseWithLinks;
+        StateHasChanged();
     }
 
     public class DayRequest
