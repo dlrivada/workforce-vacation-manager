@@ -7,6 +7,7 @@ This directory contains C# scripts (`.csx`) that replace PowerShell scripts (`.p
 ## Why C# Scripts?
 
 **Advantages over PowerShell:**
+
 - ✅ **Strong typing**: Compile-time type checking
 - ✅ **Cross-platform**: Runs on Windows, Linux, macOS
 - ✅ **Full .NET ecosystem**: Access to all NuGet packages
@@ -69,33 +70,61 @@ Located in `Shared/` directory:
 
 - **`generate-dev-cert.csx`** - Generate self-signed SSL certificate for HTTP/3 (migrated ✅)
 
-#### Benchmarking (TODO)
+#### Benchmarking
 
-- `benchmark-simple.csx` - Simple benchmark (pending migration)
-- `benchmark-optimized.csx` - Optimized benchmark (pending migration)
-- `run-benchmarks.csx` - Benchmark runner (pending migration)
+- **`benchmark-simple.csx`** - Simple benchmark (migrated ✅)
+  - Load testing with multiple concurrent users
+  - Resource monitoring (CPU/memory)
+  - Response time analysis
+  - Failure point detection
+- **`benchmark-optimized.csx`** - Optimized benchmark for multi-core (migrated ✅)
+  - Hardware configuration detection
+  - Staggered request distribution
+  - Core efficiency calculation
+  - Throughput analysis
+- **`run-benchmarks.csx`** - Comparative benchmark (Node.js vs .NET) (migrated ✅)
+  - Sequential performance testing
+  - Concurrency testing
+  - Cross-platform comparison
 
-#### Coverage & Reporting (TODO)
+#### Extended Testing
 
-- `generate-coverage-report.csx` - Generate coverage reports (pending migration)
-- `run-coverage-local.csx` - Run coverage locally (pending migration)
-- `generate-all-test-reports.csx` - Generate all test reports (pending migration)
+- **`test-api-extended.csx`** - Extended concurrency and DB validation (migrated ✅)
+  - Concurrent request testing per day
+  - Database integrity validation
+  - Bootstrap integration
+  - Slot capacity verification
+- **`test-api-dotnet.csx`** - Alternative API configuration tests (migrated ✅)
+  - SQLite configuration testing
+  - Alternative port testing (8080)
+  - Comprehensive endpoint validation
+
+#### Coverage & Reporting (Kept as PowerShell)
+
+- `generate-coverage-report.ps1` - Generate coverage reports
+- `run-coverage-local.ps1` - Run coverage locally
+- `generate-all-test-reports.ps1` - Generate all test reports
+
+**Note**: Coverage and reporting scripts remain in PowerShell as they are build-time development tools with complex .NET CLI interactions and file system operations. Migration to C# would not provide significant benefits for these infrequently-run tools.
 
 ## Usage Examples
 
 ### Running Scripts
 
 Execute with shebang (Linux/macOS):
+
 ```bash
 ./test-api.csx
 ```
 
 Execute with dotnet-script:
+
 ```bash
 dotnet script test-api.csx
 ```
 
 Execute from anywhere:
+
 ```bash
 cd piloto-Net/scripts
 dotnet script test-api.csx
@@ -114,6 +143,7 @@ dotnet script test-api.csx
 ```
 
 Expected output:
+
 ```
 🔄 Preparing test data...
 ✅ Test data created successfully
@@ -136,6 +166,7 @@ dotnet script reset-test-data.csx
 ```
 
 Output:
+
 ```
 🔄 Reseteando datos de testing...
  Reset completo: | available_slots
@@ -151,6 +182,7 @@ dotnet script generate-dev-cert.csx
 ```
 
 Output:
+
 ```
 🔐 Generating self-signed certificate...
 ✅ Certificate generated successfully!
@@ -170,20 +202,35 @@ Output:
 
 ## Migration Status
 
-| Script | Status | Notes |
-|--------|--------|-------|
-| `test-api.csx` | ✅ Migrated | Fully functional |
-| `reset-test-data.csx` | ✅ Migrated | Adapted for PostgreSQL |
-| `initialize-test-data.csx` | ✅ Migrated | Fixed for PostgreSQL |
-| `generate-dev-cert.csx` | ✅ Migrated | Interactive prompts work |
-| `benchmark-simple.csx` | ⏳ Pending | Complex async logic |
-| `benchmark-optimized.csx` | ⏳ Pending | |
-| `run-benchmarks.csx` | ⏳ Pending | |
-| `test-api-extended.csx` | ⏳ Pending | |
-| `test-api-dotnet.csx` | ⏳ Pending | |
-| `generate-coverage-report.csx` | ⏳ Pending | |
-| `run-coverage-local.csx` | ⏳ Pending | |
-| `generate-all-test-reports.csx` | ⏳ Pending | |
+### ✅ Phase 1: Core Scripts (Completed)
+| Script | Lines | Status | Notes |
+|--------|-------|--------|-------|
+| `test-api.csx` | ~240 | ✅ Migrated | Full API validation suite |
+| `reset-test-data.csx` | ~40 | ✅ Migrated | PostgreSQL syntax |
+| `initialize-test-data.csx` | ~60 | ✅ Migrated | PostgreSQL syntax with generate_series |
+| `generate-dev-cert.csx` | ~110 | ✅ Migrated | Interactive certificate generation |
+
+### ✅ Phase 2: Benchmarking Scripts (Completed)
+| Script | Lines | Status | Notes |
+|--------|-------|--------|-------|
+| `benchmark-simple.csx` | ~490 | ✅ Migrated | Task-based concurrency |
+| `benchmark-optimized.csx` | ~460 | ✅ Migrated | Multi-core optimizations |
+| `run-benchmarks.csx` | ~280 | ✅ Migrated | Cross-platform comparison |
+
+### ✅ Phase 3: Extended Testing (Completed)
+| Script | Lines | Status | Notes |
+|--------|-------|--------|-------|
+| `test-api-extended.csx` | ~200 | ✅ Migrated | Concurrency + DB validation |
+| `test-api-dotnet.csx` | ~180 | ✅ Migrated | Alternative config testing |
+
+### ⚠️ Build Tools (Kept as PowerShell)
+| Script | Status | Reason |
+|--------|--------|--------|
+| `generate-coverage-report.ps1` | Not migrated | Complex .NET CLI integration |
+| `run-coverage-local.ps1` | Not migrated | Docker + reportgenerator workflow |
+| `generate-all-test-reports.ps1` | Not migrated | Multi-tool orchestration |
+
+**Summary**: 9/12 scripts migrated (75%). The 3 remaining scripts are build-time development tools that are better suited to PowerShell due to complex CLI interactions.
 
 ## Common Patterns
 
@@ -248,6 +295,7 @@ Environment.Exit(runner.GetExitCode());
 **Problem**: Permission denied or shebang not recognized
 
 **Solution**:
+
 ```bash
 # Make executable (Linux/macOS)
 chmod +x script.csx
@@ -267,6 +315,7 @@ dotnet script script.csx
 **Problem**: `Error response from daemon: No such container`
 
 **Solution**:
+
 ```bash
 # Check container names
 docker ps
@@ -281,6 +330,7 @@ await DockerHelpers.PostgreSqlQuery(query, "your-container-name");
 **Problem**: `command not found: dotnet-script`
 
 **Solution**:
+
 ```bash
 # Install globally
 dotnet tool install -g dotnet-script
