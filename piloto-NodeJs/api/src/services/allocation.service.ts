@@ -116,23 +116,54 @@ export class AllocationService {
         confidential: false,
       });
 
-      // EN: FOR UPDATE SKIP LOCKED is critical for preventing race conditions:
-      // EN: - FOR UPDATE locks the row until this transaction commits
-      // EN: - SKIP LOCKED makes concurrent requests skip this row and try next slot
-      // EN: Without this, two concurrent requests could read the same slot as available
-      // ES: FOR UPDATE SKIP LOCKED es crítico para prevenir condiciones de carrera:
-      // ES: - FOR UPDATE bloquea la fila hasta que esta transacción confirme
-      // ES: - SKIP LOCKED hace que solicitudes concurrentes salten esta fila e intenten el siguiente slot
-      // ES: Sin esto, dos solicitudes concurrentes podrían leer el mismo slot como disponible
-      const rows = await r.query(
-        `SELECT id FROM day_slots
-           WHERE period_id = ? AND dept_id = ? AND day = ?
-             AND (status = 'AVAILABLE' OR (status = 'HELD' AND held_until < NOW(3)))
-           ORDER BY slot_no
-           LIMIT 1
-           FOR UPDATE SKIP LOCKED`,
+      // EN: Use row-level locking with COUNT validation to prevent race conditions
+      // EN: Strategy: Lock ONE candidate slot first, THEN verify the allocation limit
+      // EN: This ensures the count is checked AFTER the row is locked, preventing overshooting
+      // ES: Usar bloqueo a nivel de fila con validación COUNT para prevenir condiciones de carrera
+      // ES: Estrategia: Bloquear UN slot candidato primero, LUEGO verificar el límite de asignación
+      // ES: Esto asegura que el conteo se verifique DESPUÉS de bloquear la fila, previniendo excesos
+
+      // EN: Step 1: Find and lock ONE available slot atomically
+      // ES: Paso 1: Encontrar y bloquear UN slot disponible atómicamente
+      const candidateRows = await r.query(
+        `SELECT id, period_id, dept_id, day
+         FROM day_slots
+         WHERE period_id = ? AND dept_id = ? AND day = ?
+           AND (status = 'AVAILABLE' OR (status = 'HELD' AND held_until < NOW(3)))
+         ORDER BY slot_no
+         LIMIT 1
+         FOR UPDATE SKIP LOCKED`,
         [request.periodId, request.deptId, request.day]
       );
+
+      let rows: any[] = [];
+
+      if (!candidateRows.length) {
+        // EN: No available slots to lock
+        // ES: No hay slots disponibles para bloquear
+        rows = [];
+      } else {
+        // EN: Step 2: Verify allocation limit AFTER locking the candidate
+        // EN: Count ALLOCATED slots (excluding the locked candidate which is still AVAILABLE/HELD)
+        // ES: Paso 2: Verificar límite de asignación DESPUÉS de bloquear el candidato
+        // ES: Contar slots ALLOCATED (excluyendo el candidato bloqueado que aún está AVAILABLE/HELD)
+        const countRows = await r.query(
+          `SELECT
+             (SELECT COUNT(*) FROM day_slots WHERE period_id = ? AND dept_id = ? AND day = ? AND status = 'ALLOCATED') as allocated_count,
+             (SELECT COUNT(*) FROM day_slots WHERE period_id = ? AND dept_id = ? AND day = ?) as max_slots`,
+          [
+            request.periodId, request.deptId, request.day,
+            request.periodId, request.deptId, request.day
+          ]
+        );
+
+        const allocatedCount = parseInt(countRows[0].allocated_count, 10);
+        const maxSlots = parseInt(countRows[0].max_slots, 10);
+
+        // EN: Only proceed with allocation if limit not exceeded
+        // ES: Solo proceder con asignación si no se excedió el límite
+        rows = allocatedCount < maxSlots ? candidateRows : [];
+      }
 
       // EN: No available slots found for this day
       // ES: No se encontraron slots disponibles para este día

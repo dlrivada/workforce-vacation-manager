@@ -26,45 +26,45 @@ Console.ResetColor();
 
 try
 {
-    // Crear datos de prueba usando el endpoint bootstrap
-    var bootstrapResult = await ApiPost($"{BASE}/admin/bootstrap", new { });
-    if (bootstrapResult.StatusCode == 200)
+    // EN: Delete existing slots for test date range to ensure clean state
+    // ES: Eliminar slots existentes para el rango de fechas del test para asegurar estado limpio
+    var startDate = DateTime.ParseExact(WEEK_START, "yyyy-MM-dd", null);
+    var days = Enumerable.Range(0, NUM_DAYS)
+        .Select(i => startDate.AddDays(i).ToString("yyyy-MM-dd"))  // lowercase 'dd' for day
+        .ToList();
+
+    var firstDay = days.First();
+    var lastDay = days.Last();
+
+    var deleteSql = $@"
+        DELETE FROM day_slots
+        WHERE period_id = '{PERIOD}'
+          AND dept_id = '{DEPT}'
+          AND day BETWEEN '{firstDay}' AND '{lastDay}';
+    ";
+    await DockerHelpers.PostgreSqlQuery(deleteSql, "dotnet-postgres");
+
+    Console.ForegroundColor = ConsoleColor.Green;
+    Console.WriteLine($"✅ Limpieza completada para fechas {firstDay} a {lastDay}");
+    Console.ResetColor();
+
+    // EN: Create exactly 3 slots per day for testing the allocation limit
+    // ES: Crear exactamente 3 slots por día para probar el límite de asignación
+    foreach (var day in days)
     {
-        Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine("✅ Datos iniciales creados con éxito");
-        Console.ResetColor();
-
-        // Crear slots específicos para las fechas de este test
-        var startDate = DateTime.ParseExact(WEEK_START, "yyyy-MM-dd", null);
-        var days = Enumerable.Range(0, NUM_DAYS)
-            .Select(i => startDate.AddDays(i).ToString("yyyy-MM-dd"))
-            .ToList();
-
-        foreach (var day in days)
+        for (int slot = 0; slot < 3; slot++)
         {
-            for (int slot = 0; slot < 3; slot++)
-            {
-                // Note: PostgreSQL TEXT columns - use hex strings directly
-                // For INSERT IGNORE equivalent, we use INSERT ... ON CONFLICT DO NOTHING
-                var sql = $@"
-                INSERT INTO day_slots (period_id, dept_id, day, slot_no, status)
-                VALUES ('{PERIOD}', '{DEPT}', '{day}', {slot}, 'AVAILABLE')
-                ON CONFLICT (period_id, dept_id, day, slot_no) DO NOTHING;
-                ";
-                await DockerHelpers.PostgreSqlQuery(sql, "dotnet-postgres");
-            }
+            var sql = $@"
+            INSERT INTO day_slots (period_id, dept_id, day, slot_no, status)
+            VALUES ('{PERIOD}', '{DEPT}', '{day}', {slot}, 'AVAILABLE');
+            ";
+            await DockerHelpers.PostgreSqlQuery(sql, "dotnet-postgres");
         }
+    }
 
-        Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine($"✅ Slots específicos creados para fechas del test: {string.Join(", ", days)}");
-        Console.ResetColor();
-    }
-    else
-    {
-        Console.ForegroundColor = ConsoleColor.Yellow;
-        Console.WriteLine($"⚠️ No se pudieron crear datos iniciales: HTTP {bootstrapResult.StatusCode}");
-        Console.ResetColor();
-    }
+    Console.ForegroundColor = ConsoleColor.Green;
+    Console.WriteLine($"✅ Slots específicos creados (3 por día) para fechas del test: {string.Join(", ", days)}");
+    Console.ResetColor();
 }
 catch (Exception ex)
 {
@@ -77,23 +77,42 @@ catch (Exception ex)
 RESULTS.AddResult("health endpoint", await TestApiHealth(BASE), "");
 
 // ========== 1) Smoke rápido ==========
+// EN: Use a different day for smoke test to not interfere with concurrency tests
+// ES: Usar un día diferente para smoke test para no interferir con tests de concurrencia
 var EMP1 = NewEmployeeHex();
-var DAY = WEEK_START;
+var SMOKE_DAY = "2025-10-01";  // Different from WEEK_START
+
+// EN: Create ONE slot for smoke test day
+// ES: Crear UN slot para el día del smoke test
+var createSmokeSlotSql = $@"
+    INSERT INTO day_slots (period_id, dept_id, day, slot_no, status)
+    VALUES ('{PERIOD}', '{DEPT}', '{SMOKE_DAY}', 0, 'AVAILABLE')
+    ON CONFLICT (period_id, dept_id, day, slot_no) DO NOTHING;
+";
+await DockerHelpers.PostgreSqlQuery(createSmokeSlotSql, "dotnet-postgres");
 
 var r1 = await ApiPost($"{BASE}/requests/day", new
 {
     periodIdHex = PERIOD,
     deptIdHex = DEPT,
     employeeIdHex = EMP1,
-    day = DAY
+    day = SMOKE_DAY
 });
 RESULTS.AddResult(
-    $"day request success ({DAY} EMP1)",
+    $"day request success ({SMOKE_DAY} EMP1)",
     r1.StatusCode == 200 && r1.Body?.status == "SUCCESS",
     $"HTTP {r1.StatusCode}"
 );
 
-// Idempotencia
+// Idempotencia - crear otro slot para este test
+var IDEM_DAY = "2025-10-02";
+var createIdemSlotSql = $@"
+    INSERT INTO day_slots (period_id, dept_id, day, slot_no, status)
+    VALUES ('{PERIOD}', '{DEPT}', '{IDEM_DAY}', 0, 'AVAILABLE')
+    ON CONFLICT (period_id, dept_id, day, slot_no) DO NOTHING;
+";
+await DockerHelpers.PostgreSqlQuery(createIdemSlotSql, "dotnet-postgres");
+
 var IDEM = "demo-idem-02";
 var headers = new Dictionary<string, string> { { "Idempotency-Key", IDEM } };
 
@@ -102,7 +121,7 @@ var r2a = await ApiPost($"{BASE}/requests/day", new
     periodIdHex = PERIOD,
     deptIdHex = DEPT,
     employeeIdHex = EMP1,
-    day = DAY
+    day = IDEM_DAY
 }, headers);
 
 var r2b = await ApiPost($"{BASE}/requests/day", new
@@ -110,7 +129,7 @@ var r2b = await ApiPost($"{BASE}/requests/day", new
     periodIdHex = PERIOD,
     deptIdHex = DEPT,
     employeeIdHex = EMP1,
-    day = DAY
+    day = IDEM_DAY
 }, headers);
 
 var idemOK = r2a.StatusCode == 200 && r2b.StatusCode == 200 &&

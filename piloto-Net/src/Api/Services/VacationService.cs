@@ -90,8 +90,12 @@ public class VacationService(IVacationRepository repository) : IVacationService
                     requestId),
 
             AllocationDecision.NoSlotsAvailable =>
+                // EN: FULL is not an error - it's a valid business outcome that should return HTTP 409
+                // EN: Return Right(AllocationResult) with status="FULL" instead of Left(Error)
+                // ES: FULL no es un error - es un resultado de negocio válido que debe retornar HTTP 409
+                // ES: Retornar Right(AllocationResult) con status="FULL" en lugar de Left(Error)
                 Task.FromResult<Either<Error, AllocationResult>>(
-                    VacationError.NoSlotsAvailable),
+                    Right<Error, AllocationResult>(new AllocationResult(false, "FULL"))),
 
             _ => Task.FromResult<Either<Error, AllocationResult>>(
                 VacationError.UnexpectedError(new Exception("Unknown decision type")))
@@ -138,8 +142,12 @@ public class VacationService(IVacationRepository repository) : IVacationService
                     requestId),
 
             AllocationDecision.NoSlotsAvailable =>
+                // EN: FULL is not an error - it's a valid business outcome that should return HTTP 409
+                // EN: Return Right(WeekAllocationResult) with status="FULL" instead of Left(Error)
+                // ES: FULL no es un error - es un resultado de negocio válido que debe retornar HTTP 409
+                // ES: Retornar Right(WeekAllocationResult) con status="FULL" en lugar de Left(Error)
                 Task.FromResult<Either<Error, WeekAllocationResult>>(
-                    VacationError.NoSlotsAvailable),
+                    Right<Error, WeekAllocationResult>(new WeekAllocationResult(false, "FULL", request.StartDay, null))),
 
             _ => Task.FromResult<Either<Error, WeekAllocationResult>>(
                 VacationError.UnexpectedError(new Exception("Unknown decision type")))
@@ -217,7 +225,27 @@ public class VacationService(IVacationRepository repository) : IVacationService
 
                 return Right<Error, AllocationResult>(result);
             },
-            Left: error => Task.FromResult<Either<Error, AllocationResult>>(error));
+            Left: async error =>
+            {
+                // EN: NoSlotsAvailable is not an error - it's a valid business outcome
+                // EN: Convert to AllocationResult with status="FULL" for HTTP 409 response
+                // ES: NoSlotsAvailable no es un error - es un resultado de negocio válido
+                // ES: Convertir a AllocationResult con status="FULL" para respuesta HTTP 409
+                if (error.Message == "FULL")
+                {
+                    var fullResult = new AllocationResult(false, "FULL");
+
+                    // Save idempotency result even for FULL responses
+                    if (!string.IsNullOrEmpty(idempotencyKey))
+                    {
+                        await repository.SaveIdempotencyResultAsync(idempotencyKey, fullResult);
+                    }
+
+                    return Right<Error, AllocationResult>(fullResult);
+                }
+
+                return error;
+            });
     }
 
     /// <summary>
@@ -248,7 +276,10 @@ public class VacationService(IVacationRepository repository) : IVacationService
 
         if (!AllocationLogic.AllSlotsWereHeld(heldIds.Count, 7))
         {
-            return VacationError.NoSlotsAvailable;
+            // EN: Not enough slots available for full week - return FULL status
+            // ES: No hay suficientes slots disponibles para semana completa - retornar status FULL
+            return Right<Error, WeekAllocationResult>(
+                new WeekAllocationResult(false, "FULL", request.StartDay, null));
         }
 
         // Phase 2: Finalize (HELD → ALLOCATED) or rollback

@@ -108,6 +108,41 @@ public class VacationRepository(string connectionString) : IVacationRepository
         await connection.OpenAsync();
         using var transaction = await connection.BeginTransactionAsync();
 
+        // EN: Use PostgreSQL advisory lock to serialize allocations for this specific day
+        // EN: This creates a mutex per (period, dept, day) combination
+        // EN: Lock is automatically released when transaction commits/rolls back
+        // ES: Usar bloqueo advisory de PostgreSQL para serializar asignaciones para este día específico
+        // ES: Esto crea un mutex por combinación (period, dept, day)
+        // ES: El bloqueo se libera automáticamente cuando la transacción confirma/revierte
+        var lockKey = $"{periodId}{deptId}{day}".GetHashCode();
+        await connection.ExecuteAsync(
+            "SELECT pg_advisory_xact_lock(@lockKey)",
+            new { lockKey },
+            transaction);
+
+        // EN: Step 1: Count current allocations vs total slots (protected by advisory lock)
+        // ES: Paso 1: Contar asignaciones actuales vs total de slots (protegido por bloqueo advisory)
+        var counts = await connection.QueryFirstAsync<(int allocated, int total)>(
+            @"SELECT
+                COUNT(*) FILTER (WHERE status = 'ALLOCATED') as allocated,
+                COUNT(*) as total
+              FROM day_slots
+              WHERE period_id = @periodId
+                AND dept_id = @deptId
+                AND day = @day",
+            new { periodId, deptId, day },
+            transaction);
+
+        // EN: If limit already reached, don't attempt allocation
+        // ES: Si ya se alcanzó el límite, no intentar asignación
+        if (counts.allocated >= counts.total)
+        {
+            await transaction.RollbackAsync();
+            return VacationError.NoSlotsAvailable;
+        }
+
+        // EN: Step 2: Find and allocate ONE available slot (still protected by advisory lock)
+        // ES: Paso 2: Encontrar y asignar UN slot disponible (aún protegido por bloqueo advisory)
         var slotId = await connection.QueryFirstOrDefaultAsync<int?>(
             @"UPDATE day_slots
               SET status = 'ALLOCATED',
@@ -118,8 +153,7 @@ public class VacationRepository(string connectionString) : IVacationRepository
                   WHERE period_id = @periodId
                     AND dept_id = @deptId
                     AND day = @day
-                    AND (status = 'AVAILABLE' OR
-                         (status = 'HELD' AND held_until < NOW()))
+                    AND (status = 'AVAILABLE' OR (status = 'HELD' AND held_until < NOW()))
                   ORDER BY slot_no
                   LIMIT 1
                   FOR UPDATE SKIP LOCKED
