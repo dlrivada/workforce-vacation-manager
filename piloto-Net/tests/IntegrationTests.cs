@@ -107,9 +107,9 @@ public class VacationApiIntegrationTests : IClassFixture<WebApplicationFactory<P
         // Validation errors should return BadRequest (400)
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
-        var result = await response.Content.ReadFromJsonAsync<DayResponse>();
+        var result = await response.Content.ReadFromJsonAsync<ErrorResponse>();
         Assert.NotNull(result);
-        Assert.Equal("INVALID_DATE", result.Status);
+        Assert.Equal("INVALID_DATE", result.ErrorCode);
     }
 
     [Fact]
@@ -177,9 +177,9 @@ public class VacationApiIntegrationTests : IClassFixture<WebApplicationFactory<P
         // Validation errors should return BadRequest (400)
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
 
-        var result = await response.Content.ReadFromJsonAsync<WeekResponse>();
+        var result = await response.Content.ReadFromJsonAsync<ErrorResponse>();
         Assert.NotNull(result);
-        Assert.Equal("INVALID_DATE", result.Status);
+        Assert.Equal("INVALID_DATE", result.ErrorCode);
     }
 
     [Fact]
