@@ -16,7 +16,7 @@
 [![Blazor](https://img.shields.io/badge/Blazor-WebAssembly-512BD4?logo=blazor&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor)
 [![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-Minimal_API-5C2D91?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis)
 [![xUnit](https://img.shields.io/badge/xUnit-Testing-5C2D91?logo=.net&logoColor=white)](https://xunit.net/)
-[![Tests](https://img.shields.io/badge/Tests-258%20passing-success?logo=dotnet)](./README.md#testing-and-validation)
+[![Tests](https://img.shields.io/badge/Tests-322%20passing-success?logo=dotnet)](./README.md#testing-and-validation)
 [![Coverage](https://img.shields.io/badge/Coverage-84.1%25-success?logo=dotnet)](./tests/README.md#coverage)
 [![FsCheck](https://img.shields.io/badge/FsCheck-Property--based-blue)](https://fscheck.github.io/FsCheck/)
 [![Stryker](https://img.shields.io/badge/Mutation-Stryker.NET-red)](https://stryker-mutator.io/)
@@ -61,8 +61,8 @@
 
 **Quality Metrics:**
 
-- **258 comprehensive tests** - Unit, integration, property-based, snapshot, contracts
-- **84.1% code coverage** - Line coverage with 82.1% branch coverage
+- **322 comprehensive tests** - Unit, integration, property-based, snapshot, contracts, frontend (Blazor + React)
+- **84.1% code coverage** - Line coverage with 82.1% branch coverage (backend services)
 - **Mutation testing** - Stryker.NET for test quality verification
 - **Low complexity** - CRAP score optimized through high coverage
 
@@ -376,10 +376,15 @@ Health check endpoint
 
 ## Testing and Validation
 
-### Comprehensive Test Suite (258 Tests)
+### Comprehensive Test Suite (322 Tests)
+
+**Total: 322 tests across all layers**
+- 290 backend tests (xUnit)
+- 24 Blazor frontend tests (bUnit)
+- 8 React frontend tests (Vitest)
 
 ```bash
-# Run all tests - 258 tests total
+# Run all backend tests - 290 tests
 cd tests
 dotnet test
 
@@ -398,19 +403,20 @@ dotnet test --verbosity detailed
 dotnet test --filter Category=Integration
 ```
 
-**Test Categories:**
+**Backend Test Categories (290 tests):**
 
-1. **Unit Tests** (55 tests)
+1. **Unit Tests** (55+ tests)
    - Pure function tests (AllocationLogic, RequestValidation)
    - VacationError factory tests
    - Domain model tests
 
-2. **Integration Tests** (30 tests)
+2. **Integration Tests** (30+ tests)
    - API endpoint tests (worker, HR, admin)
    - Database integration tests
    - Concurrency and idempotency tests
+   - HATEOAS integration tests
 
-3. **Decorator Tests** (55 tests)
+3. **Decorator Tests** (55+ tests)
    - Retry decorator (transient errors, exponential backoff)
    - Validation decorator (input validation, edge cases)
    - Auditing decorator (structured logging, correlation IDs)
@@ -420,7 +426,7 @@ dotnet test --filter Category=Integration
    - Interface contract verification
    - Decorator contract compliance
 
-5. **Property-Based Tests** (FsCheck)
+5. **Property-Based Tests** (FsCheck - 36+ tests)
    - AllocationLogic properties
    - RequestValidation properties
    - Idempotency properties
@@ -428,6 +434,16 @@ dotnet test --filter Category=Integration
 6. **Snapshot Tests** (Verify)
    - API response snapshots
    - Error message snapshots
+
+**Frontend Test Categories (32 tests):**
+
+1. **Blazor Component Tests** (24 tests via bUnit)
+   - HateoasHelpers tests (13 tests)
+   - HateoasActions component tests (11 tests)
+
+2. **React Component Tests** (8 tests via Vitest)
+   - HATEOAS utilities tests
+   - Component interaction tests
 
 **Coverage Metrics:**
 
@@ -813,7 +829,7 @@ This is an **internal pilot project** for technical evaluation.
 [![Blazor](https://img.shields.io/badge/Blazor-WebAssembly-512BD4?logo=blazor&logoColor=white)](https://dotnet.microsoft.com/apps/aspnet/web-apps/blazor)
 [![ASP.NET Core](https://img.shields.io/badge/ASP.NET_Core-Minimal_API-5C2D91?logo=dotnet&logoColor=white)](https://learn.microsoft.com/aspnet/core/fundamentals/minimal-apis)
 [![xUnit](https://img.shields.io/badge/xUnit-Testing-5C2D91?logo=.net&logoColor=white)](https://xunit.net/)
-[![Tests](https://img.shields.io/badge/Tests-258%20passing-success?logo=dotnet)](./README.md#testing-y-validaci%C3%B3n)
+[![Tests](https://img.shields.io/badge/Tests-322%20passing-success?logo=dotnet)](./README.md#testing-y-validaci%C3%B3n)
 [![Coverage](https://img.shields.io/badge/Coverage-84.1%25-success?logo=dotnet)](./tests/README.md#cobertura)
 [![FsCheck](https://img.shields.io/badge/FsCheck-Property--based-blue)](https://fscheck.github.io/FsCheck/)
 [![Stryker](https://img.shields.io/badge/Mutation-Stryker.NET-red)](https://stryker-mutator.io/)
@@ -854,8 +870,8 @@ This is an **internal pilot project** for technical evaluation.
 
 **Métricas de Calidad:**
 
-- **258 tests comprehensivos** - Unitarios, integración, property-based, snapshot, contratos
-- **84.1% de cobertura** - Cobertura de líneas con 82.1% de cobertura de ramas
+- **322 tests comprehensivos** - Unitarios, integración, property-based, snapshot, contratos, frontend (Blazor + React)
+- **84.1% de cobertura** - Cobertura de líneas con 82.1% de cobertura de ramas (servicios backend)
 - **Mutation testing** - Stryker.NET para verificación de calidad de tests
 - **Baja complejidad** - CRAP score optimizado mediante alta cobertura
 
@@ -1169,10 +1185,15 @@ Endpoint de verificación de salud
 
 ## Testing y Validación
 
-### Suite de Tests Comprehensiva (258 Tests)
+### Suite de Tests Comprehensiva (322 Tests)
+
+**Total: 322 tests en todas las capas**
+- 290 tests backend (xUnit)
+- 24 tests frontend Blazor (bUnit)
+- 8 tests frontend React (Vitest)
 
 ```bash
-# Ejecutar todos los tests - 258 tests en total
+# Ejecutar todos los tests backend - 290 tests
 cd tests
 dotnet test
 
@@ -1191,19 +1212,20 @@ dotnet test --verbosity detailed
 dotnet test --filter Category=Integration
 ```
 
-**Categorías de Tests:**
+**Categorías de Tests Backend (290 tests):**
 
-1. **Tests Unitarios** (55 tests)
+1. **Tests Unitarios** (55+ tests)
    - Tests de funciones puras (AllocationLogic, RequestValidation)
    - Tests de factory de VacationError
    - Tests de modelos de dominio
 
-2. **Tests de Integración** (30 tests)
+2. **Tests de Integración** (30+ tests)
    - Tests de endpoints de API (worker, HR, admin)
    - Tests de integración con base de datos
    - Tests de concurrencia e idempotencia
+   - Tests de integración HATEOAS
 
-3. **Tests de Decoradores** (55 tests)
+3. **Tests de Decoradores** (55+ tests)
    - Decorator retry (errores transitorios, exponential backoff)
    - Decorator validación (validación de entrada, casos límite)
    - Decorator auditoría (logging estructurado, IDs de correlación)
@@ -1213,7 +1235,7 @@ dotnet test --filter Category=Integration
    - Verificación de contratos de interfaces
    - Cumplimiento de contratos de decoradores
 
-5. **Tests Basados en Propiedades** (FsCheck)
+5. **Tests Basados en Propiedades** (FsCheck - 36+ tests)
    - Propiedades de AllocationLogic
    - Propiedades de RequestValidation
    - Propiedades de idempotencia
@@ -1221,6 +1243,16 @@ dotnet test --filter Category=Integration
 6. **Tests de Snapshot** (Verify)
    - Snapshots de respuestas de API
    - Snapshots de mensajes de error
+
+**Categorías de Tests Frontend (32 tests):**
+
+1. **Tests de Componentes Blazor** (24 tests vía bUnit)
+   - Tests de HateoasHelpers (13 tests)
+   - Tests de componente HateoasActions (11 tests)
+
+2. **Tests de Componentes React** (8 tests vía Vitest)
+   - Tests de utilidades HATEOAS
+   - Tests de interacción de componentes
 
 **Métricas de Cobertura:**
 
