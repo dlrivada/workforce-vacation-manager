@@ -20,7 +20,7 @@
 <!-- DevOps / CI / Security -->
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![Jest](https://img.shields.io/badge/Jest-Testing-C21325?logo=jest&logoColor=white)](https://jestjs.io/)
-[![Tests](https://img.shields.io/badge/Tests-32%20passing-success?logo=node.js)](./README.md#testing-and-validation)
+[![Tests](https://img.shields.io/badge/Tests-62%20passing-success?logo=node.js)](./README.md#testing-and-validation)
 [![Coverage](../badges/node-coverage.svg)](../badges/node-coverage.svg)
 [![CodeQL](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml/badge.svg)](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml)
 [![Dependabot](https://img.shields.io/badge/Dependabot-Enabled-025E8C?logo=dependabot&logoColor=white)](https://docs.github.com/code-security/dependabot)
@@ -52,10 +52,12 @@ open http://localhost:5173
 
 # 4. Run API validation and tests
 ./scripts/test-api.ps1
-cd api && npm test  # Run 32 integration tests
+cd api && npm test        # Run 32 backend tests
+cd ../front && npm test   # Run 30 frontend tests
 ```
 
 **Frontend Features:**
+
 - **Worker Tab**: Request vacation days for employees and view results
 - **HR Tab**: View all allocations for specific days and departments
 - **Admin Tab**: System statistics, duplicate checks, constraint violations, audit trail
@@ -85,16 +87,19 @@ cd api && npm test  # Run 32 integration tests
 ## Documentation
 
 ### For Developers
+
 - [API Documentation](../docs/en/adr/009-api-contract-design.md) - Endpoint specifications and API design
 - [Database Schema](../docs/en/adr/005-database-selection.md) - Schema design and database choices
 - [Architecture Decisions](../docs/en/adr/README.md) - All architectural decision records
 - [Testing Guide](../docs/en/guides/TESTING.md) - Testing strategies and practices
 
 ### For Decision Makers
+
 - [Executive Summary](../docs/en/executive/EXECUTIVE_SUMMARY.md) - Business case and recommendations
 - [Performance Analysis](../docs/en/benchmarks/PERFORMANCE_RESULTS.md) - Detailed metrics
 
 ### For Operations
+
 - [Deployment Guide](../docs/en/guides/DEPLOYMENT.md) - Production setup
 - [Monitoring Guide](../docs/en/observability/overview.md) - Observability setup
 - [Performance Testing](../docs/en/guides/performance-testing.md) - Load testing with Artillery
@@ -136,11 +141,11 @@ cd api && npm test  # Run 32 integration tests
 
 | Service | Port | Purpose | URL |
 |---------|------|---------|-----|
-| API Backend | 3000 | Main REST API (Worker + Admin endpoints) | http://localhost:3000 |
-| React Frontend | 5173 | Web interface (Worker, HR, Admin tabs) | http://localhost:5173 |
-| Grafana | 3001 | Dashboards | http://localhost:3001 |
-| Loki | 3100 | Log API | http://localhost:3100 |
-| Jaeger | 16686 | Tracing UI | http://localhost:16686 |
+| API Backend | 3000 | Main REST API (Worker + Admin endpoints) | <http://localhost:3000> |
+| React Frontend | 5173 | Web interface (Worker, HR, Admin tabs) | <http://localhost:5173> |
+| Grafana | 3001 | Dashboards | <http://localhost:3001> |
+| Loki | 3100 | Log API | <http://localhost:3100> |
+| Jaeger | 16686 | Tracing UI | <http://localhost:16686> |
 | MySQL | 3306 | Database | localhost:3306 |
 
 ---
@@ -148,10 +153,12 @@ cd api && npm test  # Run 32 integration tests
 ## API Endpoints
 
 ### Worker Endpoints
+
 - **POST `/requests/day`** - Request a single vacation day with idempotency support
 - **POST `/requests/week`** - Request 7 consecutive vacation days atomically
 
 ### HR/Admin Endpoints
+
 - **GET `/admin/day-allocations`** - View all allocations for a specific day (integrity checking)
 - **GET `/admin/check-duplicates`** - Find employees with multiple slots on the same day
 - **GET `/admin/audit-trail`** - Query audit events for investigation and compliance
@@ -160,6 +167,7 @@ cd api && npm test  # Run 32 integration tests
 - **POST `/admin/bootstrap`** - Reset and initialize database for testing
 
 ### System Endpoints
+
 - **GET `/health`** - Health check endpoint
 - **GET `/metrics`** - Prometheus metrics endpoint
 
@@ -167,7 +175,12 @@ cd api && npm test  # Run 32 integration tests
 
 ## Testing and Validation
 
-### Automated Tests
+### Comprehensive Test Suite (62 Tests)
+
+**Total: 62 tests across all layers**
+
+- 32 backend tests (Jest)
+- 30 frontend tests (Vitest)
 
 ```powershell
 # Basic functional tests (2 min)
@@ -176,8 +189,13 @@ cd api && npm test  # Run 32 integration tests
 # Intensive concurrency tests (5 min)
 ./scripts/test-api-extended.ps1
 
-# Unit and integration tests (32 tests)
+# Backend tests - 32 tests (Jest)
 cd api && npm test
+npm run test:coverage  # With coverage report (~48%)
+
+# Frontend tests - 30 tests (Vitest)
+cd front && npm test
+npm run test:ui        # Interactive test UI
 ```
 
 ### Load Testing
@@ -194,7 +212,7 @@ docker-compose run artillery run opening-window.yml
 - ✅ P95 Latency < 100ms
 - ✅ 0 5xx errors under load
 - ✅ DB integrity maintained
-- ✅ All 32 tests passing (100%)
+- ✅ All 62 tests passing (100%) - 32 backend + 30 frontend
 
 ---
 
@@ -308,7 +326,7 @@ Next steps: Refinement based on feedback → Production implementation → Gradu
 [![React](https://img.shields.io/badge/React-18.3.1-blue.svg)](https://reactjs.org/)
 [![Docker](https://img.shields.io/badge/Docker-Compose-blue.svg)](https://docs.docker.com/compose/)
 [![Jest](https://img.shields.io/badge/Jest-Testing-C21325?logo=jest&logoColor=white)](https://jestjs.io/)
-[![Tests](https://img.shields.io/badge/Tests-32%20passing-success?logo=node.js)](./README.md#testing-y-validaci%C3%B3n)
+[![Tests](https://img.shields.io/badge/Tests-62%20passing-success?logo=node.js)](./README.md#testing-y-validaci%C3%B3n)
 
 ## Resumen Ejecutivo
 
@@ -336,10 +354,12 @@ open http://localhost:5173
 
 # 4. Ejecutar validación de API y tests
 ./scripts/test-api.ps1
-cd api && npm test  # Ejecutar 32 tests de integración
+cd api && npm test        # Ejecutar 32 tests backend
+cd ../front && npm test   # Ejecutar 30 tests frontend
 ```
 
 **Características del Frontend:**
+
 - **Pestaña Worker**: Solicitar días de vacaciones para empleados y ver resultados
 - **Pestaña HR**: Ver todas las asignaciones para días y departamentos específicos
 - **Pestaña Admin**: Estadísticas del sistema, verificación de duplicados, violaciones de restricciones, pista de auditoría
@@ -369,16 +389,19 @@ cd api && npm test  # Ejecutar 32 tests de integración
 ## Documentación
 
 ### Para Desarrolladores
+
 - [Documentación de API](../docs/es/adr/009-api-contract-design.md) - Especificaciones de endpoints y diseño de API
 - [Esquema de Base de Datos](../docs/es/adr/005-database-selection.md) - Diseño de esquema y elección de base de datos
 - [Decisiones de Arquitectura](../docs/es/adr/README.md) - Todos los registros de decisiones arquitectónicas
 - [Guía de Testing](../docs/es/guides/TESTING.md) - Estrategias y prácticas de testing
 
 ### Para Tomadores de Decisiones
+
 - [Resumen Ejecutivo](../docs/es/executive/RESUMEN_EJECUTIVO.md) - Caso de negocio y recomendaciones
 - [Análisis de Rendimiento](../docs/es/benchmarks/RESULTADOS_RENDIMIENTO.md) - Métricas detalladas
 
 ### Para Operaciones
+
 - [Guía de Despliegue](../docs/es/guides/DEPLOYMENT.md) - Configuración de producción
 - [Guía de Monitoreo](../docs/es/observability/overview.md) - Configuración de observabilidad
 - [Testing de Rendimiento](../docs/es/guides/performance-testing.md) - Pruebas de carga con Artillery
@@ -420,11 +443,11 @@ cd api && npm test  # Ejecutar 32 tests de integración
 
 | Servicio | Puerto | Propósito | URL |
 |----------|---------|-----------|-----|
-| API Backend | 3000 | REST API principal (endpoints Worker + Admin) | http://localhost:3000 |
-| Frontend React | 5173 | Interfaz web (pestañas Worker, HR, Admin) | http://localhost:5173 |
-| Grafana | 3001 | Dashboards | http://localhost:3001 |
-| Loki | 3100 | API de logs | http://localhost:3100 |
-| Jaeger | 16686 | Tracing UI | http://localhost:16686 |
+| API Backend | 3000 | REST API principal (endpoints Worker + Admin) | <http://localhost:3000> |
+| Frontend React | 5173 | Interfaz web (pestañas Worker, HR, Admin) | <http://localhost:5173> |
+| Grafana | 3001 | Dashboards | <http://localhost:3001> |
+| Loki | 3100 | API de logs | <http://localhost:3100> |
+| Jaeger | 16686 | Tracing UI | <http://localhost:16686> |
 | MySQL | 3306 | Base de datos | localhost:3306 |
 
 ---
@@ -432,10 +455,12 @@ cd api && npm test  # Ejecutar 32 tests de integración
 ## Endpoints de API
 
 ### Endpoints Worker
+
 - **POST `/requests/day`** - Solicitar un día de vacaciones con soporte de idempotencia
 - **POST `/requests/week`** - Solicitar 7 días consecutivos de vacaciones atómicamente
 
 ### Endpoints HR/Admin
+
 - **GET `/admin/day-allocations`** - Ver todas las asignaciones para un día específico (verificación de integridad)
 - **GET `/admin/check-duplicates`** - Encontrar empleados con múltiples slots en el mismo día
 - **GET `/admin/audit-trail`** - Consultar eventos de auditoría para investigación y cumplimiento
@@ -444,6 +469,7 @@ cd api && npm test  # Ejecutar 32 tests de integración
 - **POST `/admin/bootstrap`** - Resetear e inicializar base de datos para testing
 
 ### Endpoints Sistema
+
 - **GET `/health`** - Endpoint de verificación de salud
 - **GET `/metrics`** - Endpoint de métricas Prometheus
 
@@ -451,7 +477,12 @@ cd api && npm test  # Ejecutar 32 tests de integración
 
 ## Testing y Validación
 
-### Tests Automatizados
+### Suite de Tests Comprehensiva (62 Tests)
+
+**Total: 62 tests en todas las capas**
+
+- 32 tests backend (Jest)
+- 30 tests frontend (Vitest)
 
 ```powershell
 # Tests básicos funcionales (2 min)
@@ -460,8 +491,13 @@ cd api && npm test  # Ejecutar 32 tests de integración
 # Tests de concurrencia intensiva (5 min)
 ./scripts/test-api-extended.ps1
 
-# Tests unitarios e integración (32 tests)
+# Tests backend - 32 tests (Jest)
 cd api && npm test
+npm run test:coverage  # Con reporte de cobertura (~48%)
+
+# Tests frontend - 30 tests (Vitest)
+cd front && npm test
+npm run test:ui        # UI interactiva de tests
 ```
 
 ### Tests de Carga
@@ -478,7 +514,7 @@ docker-compose run artillery run opening-window.yml
 - ✅ Latencia P95 < 100ms
 - ✅ 0 errores 5xx bajo carga
 - ✅ Integridad DB mantenida
-- ✅ Todos los 32 tests pasando (100%)
+- ✅ Todos los 62 tests pasando (100%) - 32 backend + 30 frontend
 
 ---
 
