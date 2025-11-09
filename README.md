@@ -32,8 +32,9 @@
 
 <!-- Quality / Governance -->
 [![CodeFactor](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager/badge?s=7b3f2edd456103115de6f84d3071f878479c9953)](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager)
-[![.NET Tests](https://img.shields.io/badge/Tests-.NET%20258%20passing-success?logo=dotnet)](./piloto-Net/README.md#testing)
-[![Node.js Tests](https://img.shields.io/badge/Tests-Node.js%2032%20passing-success?logo=node.js)](./piloto-NodeJs/README.md#testing)
+[![.NET Tests](https://img.shields.io/badge/Tests-.NET%20322%20passing-success?logo=dotnet)](./piloto-Net/README.md#testing)
+[![Node.js Tests](https://img.shields.io/badge/Tests-Node.js%2062%20passing-success?logo=node.js)](./piloto-NodeJs/README.md#testing)
+[![Baseline Tests](https://img.shields.io/badge/Tests-Baseline%2014%20passing-yellow?logo=javascript)](./piloto-0/README.md#testing)
 [![xUnit](https://img.shields.io/badge/Framework-xUnit-5D2C88)](https://xunit.net/)
 [![Jest](https://img.shields.io/badge/Framework-Jest-C21325?logo=jest&logoColor=white)](https://jestjs.io/)
 [![Artillery](https://img.shields.io/badge/Perf-Artillery-EF3B2D)](https://www.artillery.io/)
@@ -393,39 +394,113 @@ All 7 days must be available or the entire week request fails (atomic operation)
 
 ## Testing
 
-### Node.js
+> 📊 **Total Test Coverage**: 398 tests across all pilots
+>
+> - **Backend Tests**: 336 tests (Mocha, Jest, xUnit)
+> - **Frontend Tests**: 62 tests (Vitest, bUnit)
+> - **Load Tests**: 9 Artillery configurations
+>
+> For complete testing reference, see [Test Catalog](./docs/en/guides/TEST_CATALOG.md)
+
+### Baseline (Piloto-0)
 
 ```bash
-cd piloto-NodeJs/api
-npm test                                    # Unit & integration tests (32 tests)
-cd ../tests/artillery
-npx artillery run stress-controlled.yml    # Load tests
+cd piloto-0
+npm test                                   # 14 unit tests (Mocha + Chai)
+docker-compose up artillery                # Load test (opening window scenario)
 ```
 
-### .NET
+**Tests document pre-modern patterns**: No idempotency, race conditions, no transactions
+
+### Node.js (Piloto-NodeJs)
 
 ```bash
-cd piloto-Net/tests
-dotnet test                                 # All tests (258 tests: unit, integration, property-based, snapshots)
-dotnet test --collect:"XPlat Code Coverage" # Generate coverage report (84.1% line coverage)
-cd ../scripts
-pwsh ./test-api.ps1                        # API integration tests
-pwsh ./EXTREME-load-test.ps1               # Stress testing
+cd piloto-NodeJs
+
+# Backend tests
+cd api
+npm test                                   # 32 unit + integration tests (Jest)
+npm run test:coverage                      # With coverage report (~48%)
+npm run test:watch                         # Watch mode for development
+
+# Frontend tests
+cd ../front
+npm test                                   # 30 component tests (Vitest)
+npm run test:ui                            # Interactive test UI
+
+# Load tests
+cd ..
+docker-compose run --rm artillery run opening-window.yml     # Opening day scenario
+docker-compose run --rm artillery run high-load.yml          # High concurrency
+docker-compose run --rm artillery run stress-controlled.yml  # Controlled stress
 ```
 
-### Baseline
+**Test coverage**: 32 backend + 30 frontend = 62 tests total
+
+### .NET (Piloto-Net) ⭐
 
 ```bash
-cd piloto-0/tests/artillery
-npx artillery run opening-window.yml       # Load tests only
+cd piloto-Net
+
+# Backend tests (290 tests total)
+dotnet test                                # All tests (unit, integration, property-based)
+dotnet test --collect:"XPlat Code Coverage" # Generate coverage report (84.1%)
+dotnet test --filter "Category=Integration" # Integration tests only
+dotnet test --filter "Category=Property"    # Property-based tests (FsCheck)
+
+# Advanced testing
+cd tests
+dotnet stryker                             # Mutation testing (test quality verification)
+cd ../Benchmarks
+dotnet run -c Release                      # Performance benchmarks (BenchmarkDotNet)
+
+# Frontend tests
+cd ../blazor-front.Tests
+dotnet test                                # 24 Blazor component tests (bUnit)
+cd ../front
+npm test                                   # 8 React component tests (Vitest)
+
+# Load tests
+cd ..
+docker-compose run --rm artillery run opening-window.yml  # Opening day scenario
 ```
+
+**Test coverage**: 290 backend + 24 Blazor + 8 React = 322 tests total
+
+**Advanced testing features**:
+
+- **Property-based testing** (FsCheck): 36+ tests verifying invariants
+- **Mutation testing** (Stryker.NET): Verifies test quality (target 90%+ score)
+- **Snapshot testing** (Verify): API contract validation
+- **Benchmarking** (BenchmarkDotNet): Performance profiling
 
 ### Stress Testing (All Pilots)
 
 ```bash
-# Run extreme concurrent load test
+# Run extreme concurrent load test across all pilots
 pwsh scripts/EXTREME-load-test.ps1
+
+# Monitor results in Grafana
+# http://localhost:3002 - "Node.js vs .NET Comparative Analysis" dashboard
 ```
+
+### .http Files (Manual API Testing)
+
+All pilots include `.http` files for manual testing with REST Client extensions:
+
+- [piloto-0/api-requests.http](./piloto-0/api-requests.http)
+- [piloto-NodeJs/api-requests.http](./piloto-NodeJs/api-requests.http)
+- [piloto-Net/api-requests.http](./piloto-Net/api-requests.http)
+
+See [HTTP Requests Guide](./docs/en/http/HTTP_REQUESTS_GUIDE.md) for usage instructions.
+
+### Testing Documentation
+
+For detailed testing procedures and reference:
+
+- 📖 [Complete Testing Guide](./docs/en/guides/TESTING.md) - In-depth testing procedures
+- 📊 [Test Catalog](./docs/en/guides/TEST_CATALOG.md) - Test locations, commands, and workflows
+- 🎯 [Testing Strategy ADR](./docs/en/adr/016-testing-strategy-all-pilots.md) - Overall testing approach
 
 ---
 
