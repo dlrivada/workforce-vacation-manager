@@ -74,6 +74,8 @@ Each ADR follows this structure:
 | [ADR-028](028-stryker-mutation-testing.md) | Stryker.NET for Mutation Testing | ✅ Accepted | 2025-02-01 | Testing |
 | [ADR-029](029-http3-support-dotnet.md) | HTTP/3 (QUIC) Support in .NET Pilot | ✅ Accepted | 2025-01-10 | Performance |
 | [ADR-030](030-adopt-languageext-functional-programming.md) | LanguageExt for Functional Programming | ✅ Accepted | 2025-02-05 | Architecture |
+| [ADR-035](035-repr-pattern-strong-typing.md) | REPR Pattern - Strong Typing for Requests/Responses | ✅ Accepted | 2025-01-09 | Architecture |
+| [ADR-036](036-functional-mappers.md) | Functional Mappers for Type Conversions | ✅ Accepted | 2025-01-09 | Architecture |
 
 ### Phase 6: TypeScript Migration (November 2024)
 
