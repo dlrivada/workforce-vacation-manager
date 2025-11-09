@@ -266,52 +266,106 @@ docker-compose down -v
 
 ## Testing y calidad
 
+> 📊 **Cobertura Total de Tests**: 398 tests a través de todos los pilotos
+>
+> - **Backend**: 336 tests (Mocha, Jest, xUnit)
+> - **Frontend**: 62 tests (Vitest, bUnit)
+> - **Load Tests**: 9 configuraciones Artillery
+> - **Benchmarks**: BenchmarkDotNet (.NET)
+> - **Tests Avanzados**: Property-based (FsCheck), Mutation (Stryker), Snapshot (Verify)
+>
+> **Documentación completa**: [Test Catalog](./docs/en/guides/TEST_CATALOG.md)
+
 ### Tests unitarios e integración
 
 #### piloto-0 (Mocha + Chai)
 
-- **Ubicación**: `tests/unit/`
-- **Ejecutar**: `npm test`
+- **Ubicación**: `tests/unit/api.test.js`, `tests/unit/health.test.js`
+- **Ejecutar**: `cd piloto-0 && npm test`
 - **Requisito**: MongoDB corriendo (`docker-compose up -d mongo`)
-- **Total actual**: 14 tests passing, 2 pending
+- **Total**: 14 tests (12 pasando, 2 pending)
 - **Tipo**: Tests de integración con MongoDB real
-- **Características**:
-  - Tests de operaciones de base de datos (employees, dept_caps, audit)
-  - Tests de asignaciones de días y semanas
-  - Tests de admin endpoints (guaranteed-weeks, overbookings, bootstrap)
-  - Tests que **documentan problemas del sistema legacy**:
-    - Problema 1: Sin idempotencia (duplicados al reintentar)
-    - Problema 2: Sin verificación de capacidad (sobrecupo)
-    - Problema 3: Semanas no atómicas (fallos parciales)
-    - Problema 4: Sin transacciones (condiciones de carrera)
-- **Nota**: Si MongoDB no está disponible, tests se saltan automáticamente
+- **Propósito**: **Documentan problemas de patrones pre-modernos**:
+  - ❌ Sin idempotencia (duplicados al reintentar)
+  - ❌ Sin verificación de capacidad (sobrecupo posible)
+  - ❌ Semanas no atómicas (fallos parciales)
+  - ❌ Sin transacciones (condiciones de carrera)
 
-#### piloto-NodeJs (Jest)
+#### piloto-NodeJs (Jest + Vitest)
 
-- **Ubicación**: `api/test/`
-- **Ejecutar**: `npm test` o `npm run test:watch`
-- **Cobertura**: `npm run test:coverage`
-- **Objetivo**: 100% de los tests pasando
-- **Total actual**: 32 tests
-- **Características**:
-  - Tests de controladores (day, week, admin, health)
-  - Tests de servicios de negocio
-  - Tests de repositorios
-  - Mocks de TypeORM
+**Backend (Jest)**:
 
-#### piloto-Net (xUnit)
+- **Ubicación**: `api/tests/`
+- **Ejecutar**: `cd piloto-NodeJs/api && npm test`
+- **Cobertura**: `npm run test:coverage` (~48% lógica de negocio)
+- **Total**: 32 tests
+  - `allocation.service.test.ts` (8 tests)
+  - `allocation.week.service.test.ts` (6 tests)
+  - `audit.service.test.ts` (4 tests)
+  - `integration/` (14 tests)
+- **Características**: Servicios de negocio, repositorios, mocks TypeORM
+
+**Frontend (Vitest)**:
+
+- **Ubicación**: `front/src/types/hateoas.test.ts`, `front/src/components/HateoasActions.test.tsx`
+- **Ejecutar**: `cd piloto-NodeJs/front && npm test`
+- **Total**: 30 tests
+  - 18 tests de utilidades HATEOAS
+  - 12 tests de componentes React
+- **Características**: Testing de componentes, helpers HATEOAS
+
+**Total piloto-NodeJs**: 62 tests (32 backend + 30 frontend)
+
+#### piloto-Net (xUnit + bUnit + FsCheck + Stryker + Verify)
+
+**Backend (xUnit)**:
 
 - **Ubicación**: `tests/`
-- **Ejecutar**: `cd tests && dotnet test`
-- **Cobertura**: `dotnet test --collect:"XPlat Code Coverage"`
-- **Objetivo**: 100% de los tests pasando
-- **Total actual**: 30 tests
-- **Características**:
-  - Tests de integration (8 tests): RequestDay, RequestWeek, Health, Metrics, validaciones
-  - Tests de admin endpoints (12 tests): day-allocations, duplicates, audit-trail (con filtros), constraints, stats, bootstrap
-  - Tests de VacationService (9 tests): lógica de negocio, idempotencia, cleanup
-  - Tests de fairness (1 test): distribución equitativa de slots
-- **Paridad con NodeJs**: Ambos pilotos tienen cobertura equivalente de funcionalidad
+- **Ejecutar**: `cd piloto-Net && dotnet test`
+- **Cobertura**: `dotnet test --collect:"XPlat Code Coverage"` (84.1% lógica de negocio)
+- **Total**: 290 tests
+  - `IntegrationTests.cs` (8 tests)
+  - `AdminEndpointsTests.cs` (12 tests)
+  - `VacationServiceTests.cs` (9 tests)
+  - `HateoasIntegrationTests.cs` (tests HATEOAS)
+  - `Domain/` (tests de lógica pura)
+  - `Decorators/` (55+ tests)
+  - `Contracts/` (8 tests de contrato)
+  - `Snapshots/` (tests de snapshot con Verify)
+  - `Hypermedia/` (tests de generación de links)
+
+**Frontend Blazor (bUnit)**:
+
+- **Ubicación**: `blazor-front.Tests/`
+- **Ejecutar**: `cd piloto-Net/blazor-front.Tests && dotnet test`
+- **Total**: 24 tests
+  - `HateoasHelpersTests.cs` (13 tests)
+  - `HateoasActionsComponentTests.cs` (11 tests)
+- **Framework**: bUnit (DOM in-memory, xUnit runner)
+
+**Frontend React (Vitest)**:
+
+- **Ubicación**: `front/src/types/hateoas.test.ts`, `front/src/components/HateoasActions.test.tsx`
+- **Ejecutar**: `cd piloto-Net/front && npm test`
+- **Total**: 8 tests
+  - Tests de utilidades HATEOAS
+  - Tests de componentes React
+- **Framework**: Vitest (Vite-native)
+
+**Benchmarks (BenchmarkDotNet)**:
+
+- **Ubicación**: `Benchmarks/`
+- **Ejecutar**: `cd piloto-Net/Benchmarks && dotnet run -c Release`
+- **Características**: Micro-benchmarks de funciones puras, overhead decorators
+- **Nota**: Siempre ejecutar en modo Release
+
+**Testing Avanzado**:
+
+- **Property-based (FsCheck)**: `dotnet test --filter "Category=Property"` - 36+ tests verificando invariantes
+- **Mutation (Stryker.NET)**: `cd tests && dotnet stryker` - Verifica calidad de tests (objetivo 90%+)
+- **Snapshot (Verify)**: `dotnet test --filter "ResponseSnapshotTests"` - Validación estructura API
+
+**Total piloto-Net**: 322 tests (290 backend + 24 Blazor + 8 React)
 
 ### Tests de carga (Artillery)
 
