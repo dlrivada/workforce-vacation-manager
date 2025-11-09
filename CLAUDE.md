@@ -1,6 +1,6 @@
 # CLAUDE — Guía de colaboración para IA (estilo Claude)
 
-Última actualización: 2025-10-13
+Última actualización: 2025-11-09
 Ámbito: Documentación, programación, testing, observabilidad y mantenimiento del proyecto
 
 ## Objetivo
@@ -407,11 +407,11 @@ docker-compose up artillery
 - Ejecutar tests antes de cada commit
 - Los tests deben ser deterministas (no flaky)
 
-## Scripts PowerShell para benchmarking y testing
+## Scripts de automatización y testing
 
-El proyecto incluye scripts PowerShell para benchmarking, testing y gestión de datos. Tras limpieza del 2025-10-12, quedan **26 scripts activos** (13 movidos a backup).
+El proyecto incluye scripts para benchmarking, testing y gestión de datos. **Migración PowerShell → C# (2025-11-09)**: El piloto-Net ahora usa scripts C# (.csx) con dotnet-script para mejor integración con .NET 10 + C# 13.
 
-### Scripts raíz (9 scripts)
+### Scripts raíz (9 scripts PowerShell)
 
 #### Benchmarking cruzado
 
@@ -432,11 +432,11 @@ El proyecto incluye scripts PowerShell para benchmarking, testing y gestión de 
 
 ### Scripts por piloto
 
-#### piloto-0 (Implementación base) - 1 script
+#### piloto-0 (Implementación base) - PowerShell
 
 - **`piloto-0/scripts/test-api.ps1`**: Testing de API de la implementación base
 
-#### piloto-NodeJs - 9 scripts
+#### piloto-NodeJs - PowerShell (9 scripts)
 
 **Benchmarking (scripts/):**
 
@@ -459,26 +459,63 @@ El proyecto incluye scripts PowerShell para benchmarking, testing y gestión de 
 
 - **`benchmark-simple.ps1`**: ⭐ CANÓNICO - Benchmark rápido para tests (diferente del de scripts/)
 
-#### piloto-Net - 7 scripts
+#### piloto-Net - C# Scripts (.csx) con dotnet-script
+
+**Fecha migración**: 2025-11-09
+**PowerShell scripts movidos a**: `.backup/scripts-ps1-20251109/`
+**Herramienta**: [dotnet-script](https://github.com/dotnet-script/dotnet-script) v1.6.0
+**Beneficios**: Mejor integración .NET 10 + C# 13, top-level statements, async/await nativo, fuertemente tipado
+
+**Testing y validación (scripts/):**
+
+- **`test-api.csx`**: ⭐ CANÓNICO - Validación de API (8 tests: health, day, week, idempotency)
+- **`test-api-extended.csx`**: ⭐ CANÓNICO - Tests de concurrencia (12 tests: race conditions, límites de slots)
+- **`test-api-dotnet.csx`**: Tests SQLite específicos (pendiente revisión)
+
+**Utilidades de datos (scripts/):**
+
+- **`reset-test-data.csx`**: ⭐ Resetear datos de prueba (PostgreSQL)
+- **`initialize-test-data.csx`**: ⭐ Inicializar datos de prueba
+- **`generate-dev-cert.csx`**: ⭐ Generar certificados HTTPS de desarrollo
 
 **Benchmarking (scripts/):**
 
-- **`benchmark-optimized.ps1`**: ⭐ CANÓNICO - Benchmark optimizado
-- **`benchmark-simple.ps1`**: ⭐ CANÓNICO - Benchmark simple
-- **`run-benchmarks.ps1`**: ⭐ CANÓNICO - Runner de benchmarks
+- **`benchmark-simple.csx`**: ⚠️ Migrado (errores de compilación - pendiente)
+- **`benchmark-optimized.csx`**: ⚠️ Migrado (errores de compilación - pendiente)
+- **`run-benchmarks.csx`**: ⚠️ Migrado (errores de compilación - pendiente)
 
-**Testing (scripts/):**
+**Helpers compartidos (scripts/Shared/):**
 
-- **`test-api.ps1`**: ⭐ CANÓNICO - Validación de API
+- **`TestHelpers.csx`**: Funciones de testing (ApiPost, TestRunner, NewEmployeeHex)
+- **`DockerHelpers.csx`**: Funciones Docker (PostgreSqlQuery, container management)
 
-**Utilidades (scripts/):**
+**Ejecutar scripts C#:**
 
-- **`reset-test-data.ps1`**: Resetear datos de prueba
-- **`generate-dev-cert.ps1`**: Generar certificado de desarrollo
+```bash
+# Instalar dotnet-script (una sola vez)
+dotnet tool install -g dotnet-script
 
-**Utilidades (tests/scripts/):**
+# Ejecutar script
+cd piloto-Net/scripts
+dotnet script test-api.csx
+dotnet script test-api-extended.csx
+dotnet script reset-test-data.csx
 
-- **`initialize-test-data.ps1`**: Inicializar datos de prueba
+# Cargar helpers compartidos (automático via #load)
+#load "Shared/TestHelpers.csx"
+#load "Shared/DockerHelpers.csx"
+```
+
+**Logro importante durante migración (commit 7097099):**
+
+Durante la migración se descubrió y corrigió un **race condition crítico** en la asignación de slots:
+
+- **Problema**: Solicitudes concurrentes podían exceder el límite variable de slots por día
+- **Solución**: PostgreSQL advisory locks (`pg_advisory_xact_lock()`) para crear mutex por (period, dept, day)
+- **Resultado**: test-api-extended.csx ahora pasa 12/12 tests perfectamente
+- **Implementado en**: VacationRepository.cs:101-169
+- **Verificado también en**: piloto-NodeJs (allocation.service.ts) con estrategia similar
+- **Documentado en**: `.backup/scripts-ps1-20251109/README.md`
 
 ### Convenciones de uso
 
@@ -486,27 +523,52 @@ El proyecto incluye scripts PowerShell para benchmarking, testing y gestión de 
 
 1. **Comparación entre pilotos**: Usar `scripts/run-benchmarks-comparison.ps1`
 2. **Benchmark individual Node.js**: Usar `piloto-NodeJs/scripts/benchmark-performance-v2.ps1`
-3. **Benchmark individual .NET**: Usar `piloto-Net/scripts/benchmark-optimized.ps1`
-4. **Test rápido**: Usar `piloto-{X}/tests/scripts/benchmark-simple.ps1`
+3. **Benchmark individual .NET**: Usar `piloto-Net/scripts/benchmark-optimized.csx` (cuando se arreglen errores de compilación)
+4. **Test rápido**: Usar `piloto-{X}/tests/scripts/benchmark-simple.{ps1|csx}`
 
 **Testing:**
 
-1. **Validación de API**: Usar `test-api.ps1` en cada piloto
-2. **Tests extendidos**: Usar `test-api-extended-fixed.ps1` (solo Node.js por ahora)
+1. **Validación de API Node.js**: `piloto-NodeJs/scripts/test-api.ps1`
+2. **Validación de API .NET**: `piloto-Net/scripts/test-api.csx`
+3. **Tests extendidos Node.js**: `piloto-NodeJs/scripts/test-api-extended-fixed.ps1`
+4. **Tests extendidos .NET**: `piloto-Net/scripts/test-api-extended.csx`
 
 **Datos de prueba:**
 
-1. **Resetear**: Usar `reset-test-data.ps1` en scripts/ del piloto
-2. **Inicializar**: Usar `initialize-test-data.ps1` en scripts/ o tests/scripts/
+1. **Resetear Node.js**: `piloto-NodeJs/scripts/reset-test-data.ps1`
+2. **Resetear .NET**: `piloto-Net/scripts/reset-test-data.csx`
+3. **Inicializar**: Usar `initialize-test-data.{ps1|csx}` en scripts/ del piloto
 
-### Scripts movidos a backup (2025-10-12)
+### Scripts movidos a backup
 
-Ver `.backup/scripts-20251012/README.md` para lista completa de 13 scripts obsoletos movidos a backup:
+**2025-10-12** - Ver `.backup/scripts-20251012/README.md` (PowerShell cleanup):
 
 - Scripts duplicados (benchmark-simple-net.ps1, etc.)
 - Scripts supersedidos (-v2, -fixed versions)
 - Scripts de debug temporales (debug-*.ps1)
 - Scripts con funcionalidad solapada
+
+**2025-11-09** - Ver `.backup/scripts-ps1-20251109/README.md` (Migración PowerShell → C#):
+
+| PowerShell Script | C# Script | Estado |
+|---|---|---|
+| `test-api.ps1` | `test-api.csx` | ✅ Migrado & Testeado (8/8 passing) |
+| `test-api-extended.ps1` | `test-api-extended.csx` | ✅ Migrado & Testeado (12/12 passing) |
+| `test-api-dotnet.ps1` | `test-api-dotnet.csx` | ⚠️ Migrado (SQLite tests - needs review) |
+| `reset-test-data.ps1` | `reset-test-data.csx` | ✅ Migrado & Testeado |
+| `initialize-test-data.ps1` | `initialize-test-data.csx` | ✅ Migrado & Testeado |
+| `generate-dev-cert.ps1` | `generate-dev-cert.csx` | ✅ Migrado & Testeado |
+| `benchmark-simple.ps1` | `benchmark-simple.csx` | ⚠️ Migrado (compilation errors - deferred) |
+| `benchmark-optimized.ps1` | `benchmark-optimized.csx` | ⚠️ Migrado (compilation errors - deferred) |
+| `run-benchmarks.ps1` | `run-benchmarks.csx` | ⚠️ Migrado (compilation errors - deferred) |
+
+**Cambios clave durante migración:**
+
+1. **PostgreSQL Fixes**: Fixed `decode()` usage - columns are TEXT, not bytea
+2. **Container Names**: Updated from `piloto-net-*-1` to `dotnet-*`
+3. **JSON Casing**: Fixed property casing (lowercase `status` instead of `Status`)
+4. **SQL Syntax**: Fixed HAVING clauses and column names for PostgreSQL
+5. **Race Condition Fix**: Implemented PostgreSQL advisory locks in repository (commit 7097099)
 
 ### Reglas de mantenimiento de scripts
 
@@ -514,8 +576,9 @@ Ver `.backup/scripts-20251012/README.md` para lista completa de 13 scripts obsol
 2. **NO crear scripts -fixed**: Arreglar el original y commitear
 3. **NO crear scripts debug-***: Usar debugger del IDE o añadir logging temporal
 4. **SÍ documentar propósito**: Añadir comentario al inicio del script
-5. **SÍ nombrar claramente**: `{propósito}-{variante}.ps1` (ej: `benchmark-optimized.ps1`)
+5. **SÍ nombrar claramente**: `{propósito}-{variante}.{ps1|csx}` (ej: `benchmark-optimized.csx`)
 6. **SÍ limpiar periódicamente**: Mover scripts obsoletos a `.backup/scripts-{fecha}/`
+7. **Para piloto-Net**: Preferir C# scripts (.csx) sobre PowerShell para mejor integración con .NET 10
 
 ## Observabilidad y monitoreo
 

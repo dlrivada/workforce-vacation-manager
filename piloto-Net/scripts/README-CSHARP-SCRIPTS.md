@@ -203,6 +203,7 @@ Output:
 ## Migration Status
 
 ### ✅ Phase 1: Core Scripts (Completed)
+
 | Script | Lines | Status | Notes |
 |--------|-------|--------|-------|
 | `test-api.csx` | ~240 | ✅ Migrated | Full API validation suite |
@@ -211,6 +212,7 @@ Output:
 | `generate-dev-cert.csx` | ~110 | ✅ Migrated | Interactive certificate generation |
 
 ### ✅ Phase 2: Benchmarking Scripts (Completed)
+
 | Script | Lines | Status | Notes |
 |--------|-------|--------|-------|
 | `benchmark-simple.csx` | ~490 | ✅ Migrated | Task-based concurrency |
@@ -218,12 +220,14 @@ Output:
 | `run-benchmarks.csx` | ~280 | ✅ Migrated | Cross-platform comparison |
 
 ### ✅ Phase 3: Extended Testing (Completed)
+
 | Script | Lines | Status | Notes |
 |--------|-------|--------|-------|
 | `test-api-extended.csx` | ~200 | ✅ Migrated | Concurrency + DB validation |
 | `test-api-dotnet.csx` | ~180 | ✅ Migrated | Alternative config testing |
 
 ### ⚠️ Build Tools (Kept as PowerShell)
+
 | Script | Status | Reason |
 |--------|--------|--------|
 | `generate-coverage-report.ps1` | Not migrated | Complex .NET CLI integration |
