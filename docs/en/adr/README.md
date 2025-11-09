@@ -76,6 +76,7 @@ Each ADR follows this structure:
 | [ADR-030](030-adopt-languageext-functional-programming.md) | LanguageExt for Functional Programming | ✅ Accepted | 2025-02-05 | Architecture |
 | [ADR-035](035-repr-pattern-strong-typing.md) | REPR Pattern - Strong Typing for Requests/Responses | ✅ Accepted | 2025-01-09 | Architecture |
 | [ADR-036](036-functional-mappers.md) | Functional Mappers for Type Conversions | ✅ Accepted | 2025-01-09 | Architecture |
+| [ADR-037](037-csharp-scripts-migration.md) | Migrate PowerShell Scripts to C# Scripts | ✅ Accepted | 2025-01-09 | Development Tools |
 
 ### Phase 6: TypeScript Migration (November 2024)
 
