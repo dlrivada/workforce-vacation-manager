@@ -1,4 +1,4 @@
-# ADR-037: Migración de Scripts PowerShell a Scripts C#
+# ADR-037: Migración de Scripts PowerShell a Scripts C #
 
 **Estado:** Aceptado
 **Fecha:** 2025-01-09
@@ -34,11 +34,13 @@ Dado que piloto-Net usa .NET 10 y C# 13, podemos aprovechar las capacidades mode
 ### Opción 1: Mantener Scripts PowerShell
 
 **Pros:**
+
 - Sin esfuerzo de migración
 - Familiaridad del equipo con PowerShell
 - Funciona bien en Windows
 
 **Contras:**
+
 - ❌ Tipado débil (errores en runtime)
 - ❌ Inconsistencias multiplataforma
 - ❌ Pobre soporte IDE
@@ -49,10 +51,12 @@ Dado que piloto-Net usa .NET 10 y C# 13, podemos aprovechar las capacidades mode
 ### Opción 2: Scripts Bash
 
 **Pros:**
+
 - Universal en Linux/macOS
 - Sintaxis simple para tareas de sistema
 
 **Contras:**
+
 - ❌ Tipado aún más débil que PowerShell
 - ❌ Pobre soporte Windows
 - ❌ Sin acceso al ecosistema .NET
@@ -62,11 +66,13 @@ Dado que piloto-Net usa .NET 10 y C# 13, podemos aprovechar las capacidades mode
 ### Opción 3: Aplicaciones de Consola C# (con .csproj)
 
 **Pros:**
+
 - Características completas del lenguaje C#
 - Tipado fuerte
 - Excelentes herramientas
 
 **Contras:**
+
 - ❌ Requiere archivos `.csproj`
 - ❌ Paso de compilación necesario
 - ❌ Más boilerplate que scripts
@@ -91,6 +97,7 @@ Environment.Exit(response.StatusCode == 200 ? 0 : 1);
 ```
 
 **Pros:**
+
 - ✅ Tipado fuerte con verificación en tiempo de compilación
 - ✅ Mismo lenguaje que la aplicación
 - ✅ Consistencia multiplataforma
@@ -104,6 +111,7 @@ Environment.Exit(response.StatusCode == 200 ? 0 : 1);
 - ✅ Iteración rápida (sin paso de compilación)
 
 **Contras:**
+
 - ⚠️ Requiere herramienta global `dotnet-script`
 - ⚠️ Esfuerzo de migración
 
@@ -116,6 +124,7 @@ Migramos todos los scripts PowerShell a scripts C# (`.csx`) usando la herramient
 ### Estrategia de Implementación
 
 **Fase 1: Infraestructura & Scripts Core** (Completada)
+
 1. Instalar `dotnet-script` globalmente: `dotnet tool install -g dotnet-script`
 2. Crear utilidades compartidas:
    - `scripts/Shared/TestHelpers.csx` - Utilidades de testing de API
@@ -128,9 +137,11 @@ Migramos todos los scripts PowerShell a scripts C# (`.csx`) usando la herramient
 
 **Fase 2: Benchmarking & Reportes** (Pendiente)
 4. Migrar scripts de benchmark:
-   - `benchmark-simple.csx`
-   - `benchmark-optimized.csx`
-   - `run-benchmarks.csx`
+
+- `benchmark-simple.csx`
+- `benchmark-optimized.csx`
+- `run-benchmarks.csx`
+
 5. Migrar scripts de cobertura/reportes:
    - `generate-coverage-report.csx`
    - `run-coverage-local.csx`
@@ -148,32 +159,38 @@ Migramos todos los scripts PowerShell a scripts C# (`.csx`) usando la herramient
 ### Guías de Implementación
 
 1. **Nombrado de archivos**: Usar extensión `.csx` (C# Script)
+
    ```bash
    test-api.ps1  →  test-api.csx
    ```
 
 2. **Shebang para Linux/macOS**:
+
    ```csharp
    #!/usr/bin/env dotnet-script
    ```
 
 3. **Cargar utilidades compartidas**:
+
    ```csharp
    #load "Shared/TestHelpers.csx"
    #load "Shared/DockerHelpers.csx"
    ```
 
 4. **Paquetes NuGet** (si es necesario):
+
    ```csharp
    #r "nuget: Newtonsoft.Json, 13.0.3"
    ```
 
 5. **Async/await** para todo I/O:
+
    ```csharp
    var response = await ApiPost(url, body);
    ```
 
 6. **Tipado fuerte** en lugar de hashtables:
+
    ```csharp
    // PowerShell:
    $body = @{ periodIdHex = "aaa"; day = "2025-01-01" }
@@ -183,6 +200,7 @@ Migramos todos los scripts PowerShell a scripts C# (`.csx`) usando la herramient
    ```
 
 7. **Códigos de salida**:
+
    ```csharp
    Environment.Exit(success ? 0 : 1);
    ```
@@ -190,6 +208,7 @@ Migramos todos los scripts PowerShell a scripts C# (`.csx`) usando la herramient
 ### Estructura de Utilidades Compartidas
 
 **`Shared/TestHelpers.csx`**:
+
 - Clase `TestRunner` para organizar resultados de tests
 - `ApiPost(url, body, headers)` - HTTP POST con bypass SSL
 - `ApiGet(url, headers)` - HTTP GET con bypass SSL
@@ -198,6 +217,7 @@ Migramos todos los scripts PowerShell a scripts C# (`.csx`) usando la herramient
 - Clase `ApiResponse` para respuestas estructuradas
 
 **`Shared/DockerHelpers.csx`**:
+
 - `PostgreSqlQuery(query, container)` - Ejecutar comandos PostgreSQL
 - `MySqlQuery(query, container)` - Ejecutar comandos MySQL
 - `GetContainerStats(container)` - Obtener stats CPU/memoria
@@ -223,6 +243,7 @@ Migramos todos los scripts PowerShell a scripts C# (`.csx`) usando la herramient
 ⚠️ **Curva de aprendizaje**: Equipo debe aprender convenciones dotnet-script
 
 **Mitigación**:
+
 - Instalación de `dotnet-script` es un comando: `dotnet tool install -g dotnet-script`
 - Migración es incremental (Fase 1 completa, otras pendientes)
 - Documentación proporciona ejemplos claros y patrones
@@ -233,6 +254,7 @@ Migramos todos los scripts PowerShell a scripts C# (`.csx`) usando la herramient
 ### Script de Testing de API
 
 **Antes (PowerShell)**:
+
 ```powershell
 $emp1 = New-EmployeeHex
 $response = Invoke-ApiPost `
@@ -252,6 +274,7 @@ $runner.AddResult(
 ```
 
 **Después (C#)**:
+
 ```csharp
 var emp1 = NewEmployeeHex();
 var response = await ApiPost(
@@ -274,6 +297,7 @@ runner.AddResult(
 ### Script de Query de Base de Datos
 
 **Antes (PowerShell)**:
+
 ```powershell
 $query = @"
 SELECT COUNT(*) FROM day_slots
@@ -284,6 +308,7 @@ $result = docker compose exec -T postgres sh -lc "psql -U app -d vacations -t -c
 ```
 
 **Después (C#)**:
+
 ```csharp
 var query = @"
 SELECT COUNT(*) FROM day_slots

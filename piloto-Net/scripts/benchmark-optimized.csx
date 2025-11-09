@@ -51,11 +51,11 @@ async Task<int> ResetAllSlots()
         DELETE FROM audit_events;
         ";
 
-        await DockerHelpers.PostgreSqlQuery(resetQuery, "piloto-net-postgres-1");
+        await DockerHelpers.PostgreSqlQuery(resetQuery, "dotnet-postgres");
 
         // Verificar cuántos slots están disponibles
         var countQuery = "SELECT COUNT(*) FROM day_slots WHERE status='AVAILABLE';";
-        var availableStr = await DockerHelpers.PostgreSqlQuery(countQuery, "piloto-net-postgres-1");
+        var availableStr = await DockerHelpers.PostgreSqlQuery(countQuery, "dotnet-postgres");
         var available = int.Parse(availableStr.Trim());
 
         Console.ForegroundColor = ConsoleColor.Green;
@@ -183,7 +183,7 @@ async Task<BenchmarkResult?> StartLoadTest(dynamic testConfig)
     }
 
     await Task.Delay(2000);
-    var baselineStats = await ResourceStats.GetStats("piloto-net-api-1", "piloto-net-postgres-1");
+    var baselineStats = await ResourceStats.GetStats("dotnet-api", "dotnet-postgres");
     baselineStats.Show("Baseline");
 
     // Variables para estadísticas
@@ -215,7 +215,7 @@ async Task<BenchmarkResult?> StartLoadTest(dynamic testConfig)
             Console.ResetColor();
 
             // Obtener estadísticas de recursos
-            var currentStats = await ResourceStats.GetStats("piloto-net-api-1", "piloto-net-postgres-1");
+            var currentStats = await ResourceStats.GetStats("dotnet-api", "dotnet-postgres");
             maxApiCpu = Math.Max(maxApiCpu, currentStats.ApiCpu);
             maxApiMem = Math.Max(maxApiMem, currentStats.ApiMem);
             maxDbCpu = Math.Max(maxDbCpu, currentStats.DbCpu);
@@ -249,7 +249,7 @@ async Task<BenchmarkResult?> StartLoadTest(dynamic testConfig)
     var avgResponseTime = totalRequests > 0 ? Math.Round((double)totalResponseTime / totalRequests, 2) : 0;
 
     // Recursos finales
-    var finalStats = await ResourceStats.GetStats("piloto-net-api-1", "piloto-net-postgres-1");
+    var finalStats = await ResourceStats.GetStats("dotnet-api", "dotnet-postgres");
 
     // Mostrar resultados
     Console.ForegroundColor = ConsoleColor.Yellow;

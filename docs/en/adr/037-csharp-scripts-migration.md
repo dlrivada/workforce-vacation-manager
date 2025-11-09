@@ -34,11 +34,13 @@ Given that piloto-Net uses .NET 10 and C# 13, we can leverage modern C# scriptin
 ### Option 1: Keep PowerShell Scripts
 
 **Pros:**
+
 - No migration effort
 - Team familiarity with PowerShell
 - Works well on Windows
 
 **Cons:**
+
 - ❌ Weak typing (runtime errors)
 - ❌ Cross-platform inconsistencies
 - ❌ Poor IDE support
@@ -49,10 +51,12 @@ Given that piloto-Net uses .NET 10 and C# 13, we can leverage modern C# scriptin
 ### Option 2: Bash Scripts
 
 **Pros:**
+
 - Universal on Linux/macOS
 - Simple syntax for system tasks
 
 **Cons:**
+
 - ❌ Even weaker typing than PowerShell
 - ❌ Poor Windows support
 - ❌ No access to .NET ecosystem
@@ -62,11 +66,13 @@ Given that piloto-Net uses .NET 10 and C# 13, we can leverage modern C# scriptin
 ### Option 3: C# Console Applications (with .csproj)
 
 **Pros:**
+
 - Full C# language features
 - Strong typing
 - Excellent tooling
 
 **Cons:**
+
 - ❌ Requires `.csproj` files
 - ❌ Compilation step needed
 - ❌ More boilerplate than scripts
@@ -91,6 +97,7 @@ Environment.Exit(response.StatusCode == 200 ? 0 : 1);
 ```
 
 **Pros:**
+
 - ✅ Strong typing with compile-time checking
 - ✅ Same language as application
 - ✅ Cross-platform consistency
@@ -104,6 +111,7 @@ Environment.Exit(response.StatusCode == 200 ? 0 : 1);
 - ✅ Fast iteration (no compilation step)
 
 **Cons:**
+
 - ⚠️ Requires `dotnet-script` global tool
 - ⚠️ Migration effort
 
@@ -116,6 +124,7 @@ We migrate all PowerShell scripts to C# scripts (`.csx`) using the `dotnet-scrip
 ### Implementation Strategy
 
 **Phase 1: Infrastructure & Core Scripts** (Completed)
+
 1. Install `dotnet-script` globally: `dotnet tool install -g dotnet-script`
 2. Create shared utilities:
    - `scripts/Shared/TestHelpers.csx` - API testing utilities
@@ -128,9 +137,11 @@ We migrate all PowerShell scripts to C# scripts (`.csx`) using the `dotnet-scrip
 
 **Phase 2: Benchmarking & Reporting** (Pending)
 4. Migrate benchmark scripts:
-   - `benchmark-simple.csx`
-   - `benchmark-optimized.csx`
-   - `run-benchmarks.csx`
+
+- `benchmark-simple.csx`
+- `benchmark-optimized.csx`
+- `run-benchmarks.csx`
+
 5. Migrate coverage/reporting scripts:
    - `generate-coverage-report.csx`
    - `run-coverage-local.csx`
@@ -145,35 +156,41 @@ We migrate all PowerShell scripts to C# scripts (`.csx`) using the `dotnet-scrip
 9. Update `CLAUDE.md` conventions
 10. Update guides referencing PowerShell scripts
 
-###Implementation Guidelines
+### Implementation Guidelines
 
 1. **File naming**: Use `.csx` extension (C# Script)
+
    ```bash
    test-api.ps1  →  test-api.csx
    ```
 
 2. **Shebang for Linux/macOS**:
+
    ```csharp
    #!/usr/bin/env dotnet-script
    ```
 
 3. **Loading shared utilities**:
+
    ```csharp
    #load "Shared/TestHelpers.csx"
    #load "Shared/DockerHelpers.csx"
    ```
 
 4. **NuGet packages** (if needed):
+
    ```csharp
    #r "nuget: Newtonsoft.Json, 13.0.3"
    ```
 
 5. **Async/await** for all I/O:
+
    ```csharp
    var response = await ApiPost(url, body);
    ```
 
 6. **Strong typing** instead of hashtables:
+
    ```csharp
    // PowerShell:
    $body = @{ periodIdHex = "aaa"; day = "2025-01-01" }
@@ -183,6 +200,7 @@ We migrate all PowerShell scripts to C# scripts (`.csx`) using the `dotnet-scrip
    ```
 
 7. **Exit codes**:
+
    ```csharp
    Environment.Exit(success ? 0 : 1);
    ```
@@ -190,6 +208,7 @@ We migrate all PowerShell scripts to C# scripts (`.csx`) using the `dotnet-scrip
 ### Shared Utilities Structure
 
 **`Shared/TestHelpers.csx`**:
+
 - `TestRunner` class for organizing test results
 - `ApiPost(url, body, headers)` - HTTP POST with SSL bypass
 - `ApiGet(url, headers)` - HTTP GET with SSL bypass
@@ -198,6 +217,7 @@ We migrate all PowerShell scripts to C# scripts (`.csx`) using the `dotnet-scrip
 - `ApiResponse` class for structured responses
 
 **`Shared/DockerHelpers.csx`**:
+
 - `PostgreSqlQuery(query, container)` - Execute PostgreSQL commands
 - `MySqlQuery(query, container)` - Execute MySQL commands
 - `GetContainerStats(container)` - Get CPU/memory stats
@@ -223,6 +243,7 @@ We migrate all PowerShell scripts to C# scripts (`.csx`) using the `dotnet-scrip
 ⚠️ **Learning curve**: Team must learn dotnet-script conventions
 
 **Mitigation**:
+
 - `dotnet-script` installation is one command: `dotnet tool install -g dotnet-script`
 - Migration is incremental (Phase 1 complete, others pending)
 - Documentation provides clear examples and patterns
@@ -233,6 +254,7 @@ We migrate all PowerShell scripts to C# scripts (`.csx`) using the `dotnet-scrip
 ### API Testing Script
 
 **Before (PowerShell)**:
+
 ```powershell
 $emp1 = New-EmployeeHex
 $response = Invoke-ApiPost `
@@ -252,6 +274,7 @@ $runner.AddResult(
 ```
 
 **After (C#)**:
+
 ```csharp
 var emp1 = NewEmployeeHex();
 var response = await ApiPost(
@@ -274,6 +297,7 @@ runner.AddResult(
 ### Database Query Script
 
 **Before (PowerShell)**:
+
 ```powershell
 $query = @"
 SELECT COUNT(*) FROM day_slots
@@ -284,6 +308,7 @@ $result = docker compose exec -T postgres sh -lc "psql -U app -d vacations -t -c
 ```
 
 **After (C#)**:
+
 ```csharp
 var query = @"
 SELECT COUNT(*) FROM day_slots

@@ -13,7 +13,7 @@ public static class DockerHelpers
     /// <summary>
     /// Execute PostgreSQL query in Docker container
     /// </summary>
-    public static async Task<string> PostgreSqlQuery(string query, string containerName = "piloto-net-postgres-1")
+    public static async Task<string> PostgreSqlQuery(string query, string containerName = "dotnet-postgres")
     {
         var oneLine = query.Replace("\r\n", " ").Replace("\n", " ");
         var command = $"docker";
@@ -25,7 +25,7 @@ public static class DockerHelpers
     /// <summary>
     /// Execute MySQL query in Docker container
     /// </summary>
-    public static async Task<string> MySqlQuery(string query, string containerName = "piloto-net-mysql-1")
+    public static async Task<string> MySqlQuery(string query, string containerName = "nodejs-mysql-1")
     {
         var oneLine = query.Replace("\r\n", " ").Replace("\n", " ");
         var command = $"docker";
@@ -138,7 +138,7 @@ public class ResourceStats
     public double DbCpu { get; set; }
     public double DbMem { get; set; }
 
-    public static async Task<ResourceStats> GetStats(string apiContainer = "piloto-net-api-1", string dbContainer = "piloto-net-postgres-1")
+    public static async Task<ResourceStats> GetStats(string apiContainer = "dotnet-api", string dbContainer = "dotnet-postgres")
     {
         try
         {

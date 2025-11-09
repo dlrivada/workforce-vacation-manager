@@ -44,14 +44,14 @@ try
         {
             for (int slot = 0; slot < 3; slot++)
             {
-                // Note: PostgreSQL doesn't need UNHEX, uses decode('hex') instead
-                // But for INSERT IGNORE equivalent, we use INSERT ... ON CONFLICT DO NOTHING
+                // Note: PostgreSQL TEXT columns - use hex strings directly
+                // For INSERT IGNORE equivalent, we use INSERT ... ON CONFLICT DO NOTHING
                 var sql = $@"
                 INSERT INTO day_slots (period_id, dept_id, day, slot_no, status)
-                VALUES (decode('{PERIOD}', 'hex'), decode('{DEPT}', 'hex'), '{day}', {slot}, 'AVAILABLE')
+                VALUES ('{PERIOD}', '{DEPT}', '{day}', {slot}, 'AVAILABLE')
                 ON CONFLICT (period_id, dept_id, day, slot_no) DO NOTHING;
                 ";
-                await DockerHelpers.PostgreSqlQuery(sql, "piloto-net-postgres-1");
+                await DockerHelpers.PostgreSqlQuery(sql, "dotnet-postgres");
             }
         }
 
@@ -89,7 +89,7 @@ var r1 = await ApiPost($"{BASE}/requests/day", new
 });
 RESULTS.AddResult(
     $"day request success ({DAY} EMP1)",
-    r1.StatusCode == 200 && r1.Body?.Status == "SUCCESS",
+    r1.StatusCode == 200 && r1.Body?.status == "SUCCESS",
     $"HTTP {r1.StatusCode}"
 );
 
@@ -114,13 +114,13 @@ var r2b = await ApiPost($"{BASE}/requests/day", new
 }, headers);
 
 var idemOK = r2a.StatusCode == 200 && r2b.StatusCode == 200 &&
-             r2a.Body?.Status == r2b.Body?.Status &&
+             r2a.Body?.status == r2b.Body?.status &&
              r2a.Body?.day == r2b.Body?.day;
 // Comentamos temporalmente para confirmar que funciona:
 // && r2a.Body?.slotId == r2b.Body?.slotId
 
-Console.WriteLine($"DEBUG 1a: {r2a.Body?.Status} {r2a.Body?.day} {r2a.Body?.slotId}");
-Console.WriteLine($"DEBUG 1b: {r2b.Body?.Status} {r2b.Body?.day} {r2b.Body?.slotId}");
+Console.WriteLine($"DEBUG 1a: {r2a.Body?.status} {r2a.Body?.day} {r2a.Body?.slotId}");
+Console.WriteLine($"DEBUG 1b: {r2b.Body?.status} {r2b.Body?.day} {r2b.Body?.slotId}");
 RESULTS.AddResult(
     "idempotency same key returns same result",
     idemOK,
@@ -205,7 +205,7 @@ GROUP BY day
 HAVING COUNT(*) > 3;
 ";
 
-var out1 = await DockerHelpers.PostgreSqlQuery(query1, "piloto-net-postgres-1");
+var out1 = await DockerHelpers.PostgreSqlQuery(query1, "dotnet-postgres");
 RESULTS.AddResult(
     $"DB [{from}..{to}]: no more than 3 ALLOCATED/day",
     string.IsNullOrWhiteSpace(out1),
@@ -221,7 +221,7 @@ GROUP BY day, slot_no
 HAVING COUNT(*) > 1;
 ";
 
-var out2 = await DockerHelpers.PostgreSqlQuery(query2, "piloto-net-postgres-1");
+var out2 = await DockerHelpers.PostgreSqlQuery(query2, "dotnet-postgres");
 RESULTS.AddResult(
     $"DB [{from}..{to}]: no duplicate (day,slot_no) in ALLOCATED",
     string.IsNullOrWhiteSpace(out2),

@@ -72,7 +72,7 @@ var response = await ApiPost(
 
 runner.AddResult(
     $"day request success ({config.Day1} EMP)",
-    response.StatusCode == 200 && response.Body?.Status == "SUCCESS",
+    response.StatusCode == 200 && response.Body?.status == "SUCCESS",
     $"HTTP {response.StatusCode}"
 );
 
@@ -108,12 +108,12 @@ var response2 = await ApiPost(
 var idempotencyPassed = (
     response1.StatusCode == 200 &&
     response2.StatusCode == 200 &&
-    response1.Body?.Status == response2.Body?.Status &&
+    response1.Body?.status == response2.Body?.status &&
     response1.Body?.day == response2.Body?.day
 );
 
-Console.WriteLine($"DEBUG 1a: {response1.Body?.Status} {response1.Body?.day} {response1.Body?.slotId}");
-Console.WriteLine($"DEBUG 1b: {response2.Body?.Status} {response2.Body?.day} {response2.Body?.slotId}");
+Console.WriteLine($"DEBUG 1a: {response1.Body?.status} {response1.Body?.day} {response1.Body?.slotId}");
+Console.WriteLine($"DEBUG 1b: {response2.Body?.status} {response2.Body?.day} {response2.Body?.slotId}");
 
 runner.AddResult(
     "idempotency same key returns same result",
@@ -183,7 +183,7 @@ var weekResponse = await ApiPost($"{config.BaseUrl}/requests/week", new
 
 runner.AddResult(
     $"week request success ({config.WeekStart})",
-    weekResponse.StatusCode == 200 && weekResponse.Body?.Status == "SUCCESS",
+    weekResponse.StatusCode == 200 && weekResponse.Body?.status == "SUCCESS",
     $"HTTP {weekResponse.StatusCode}"
 );
 
@@ -212,11 +212,11 @@ runner.AddResult(
 
 // Test 7: Database validation - no more than 3 ALLOCATED per day
 var query1 = $@"
-SELECT day, COUNT(*) cnt
+SELECT day, COUNT(*) AS cnt
 FROM day_slots
 WHERE status='ALLOCATED' AND day BETWEEN '{config.WeekStart}' AND '{config.WeekStart}'
 GROUP BY day
-HAVING cnt > 3;
+HAVING COUNT(*) > 3;
 ";
 
 try
@@ -239,11 +239,11 @@ catch (Exception ex)
 
 // Test 8: Database validation - no duplicate (day, slot_no)
 var query2 = $@"
-SELECT day, slot_no, COUNT(*) cnt
+SELECT day, slot_no, COUNT(*) AS cnt
 FROM day_slots
 WHERE status='ALLOCATED' AND day BETWEEN '{config.WeekStart}' AND '{config.WeekStart}'
 GROUP BY day, slot_no
-HAVING cnt > 1;
+HAVING COUNT(*) > 1;
 ";
 
 try
@@ -272,7 +272,7 @@ Console.ResetColor();
 try
 {
     var auditQuery = @"
-    SELECT id, ts, type, data->>'Status' AS resultStatus
+    SELECT id, created_at, type, data AS details
     FROM audit_events
     ORDER BY id DESC LIMIT 10;
     ";
