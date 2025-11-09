@@ -2,7 +2,7 @@
 
 **Dashboard Purpose:** Evaluate overall system viability from technical and business perspectives to support production readiness decisions.
 
-**Access:** http://localhost:3001 / http://localhost:3002 → "System Viability Assessment"
+**Access:** <http://localhost:3001> / <http://localhost:3002> → "System Viability Assessment"
 
 **Audience:** Technical leads, product managers, business stakeholders.
 
@@ -35,12 +35,14 @@ It combines technical metrics with business requirements validation to provide a
 **Purpose:** Track which business requirements have been validated through testing.
 
 **What it shows:**
+
 - Checklist of key requirements
 - ✅ Validated (tests pass)
 - ❌ Not validated (tests fail or not run)
 - 📊 Overall completion percentage
 
 **Requirements tracked:**
+
 1. **Concurrency Control** - No double bookings
 2. **Idempotency** - Duplicate requests safe
 3. **Week Atomicity** - All 7 days or none
@@ -50,11 +52,13 @@ It combines technical metrics with business requirements validation to provide a
 7. **Business Logic** - 409 for FULL, 200 for success
 
 **How to interpret:**
+
 - **All green:** System meets all requirements ✅
 - **Any red:** Missing functionality ❌
 - **Partial green:** Work in progress 🔄
 
 **What to look for:**
+
 - ✅ 100% validation = production ready
 - ⚠️ < 80% = more testing needed
 - ❌ Critical requirement red = blocker
@@ -74,6 +78,7 @@ It combines technical metrics with business requirements validation to provide a
 **Purpose:** Show distribution of request types to validate both workflows are tested.
 
 **Queries:**
+
 ```promql
 # Day requests
 sum(rate(http_requests_total{endpoint="/requests/day"}[5m]))
@@ -83,6 +88,7 @@ sum(rate(http_requests_total{endpoint="/requests/week"}[5m]))
 ```
 
 **What it shows:**
+
 - Two lines: day requests and week requests
 - Relative usage of each endpoint
 - Traffic patterns
@@ -90,14 +96,17 @@ sum(rate(http_requests_total{endpoint="/requests/week"}[5m]))
 **How to interpret:**
 
 **Typical distribution:**
+
 - Day requests: 70-80% (more common)
 - Week requests: 20-30% (less common)
 
 **Test validation:**
+
 - Both endpoints receiving traffic ✅
 - Week requests working (atomic logic tested) ✅
 
 **What to look for:**
+
 - ✅ Both lines present = both workflows active
 - ⚠️ Only one line = incomplete testing
 - ✅ Week requests succeed = complex logic works
@@ -119,11 +128,13 @@ sum(rate(http_requests_total{endpoint="/requests/week"}[5m]))
 **Purpose:** Track uptime percentage - key SLA metric.
 
 **Query:**
+
 ```promql
 avg_over_time(up{job=~".*-api"}[24h]) * 100
 ```
 
 **What it shows:**
+
 - Percentage of time service was up
 - Calculated over different time windows
 - Per pilot
@@ -131,16 +142,19 @@ avg_over_time(up{job=~".*-api"}[24h]) * 100
 **How to interpret:**
 
 **SLA targets:**
+
 - 99.9% (three nines) = ~43 minutes downtime/month
 - 99.5% = ~3.6 hours downtime/month
 - 99% (two nines) = ~7.2 hours downtime/month
 
 **Production readiness:**
+
 - ✅ > 99.9% = Excellent, production ready
 - ✅ > 99.5% = Good, acceptable for production
 - ⚠️ < 99% = Investigation needed
 
 **What to look for:**
+
 - ✅ Node.js and .NET both > 99.9%
 - ⚠️ Legacy < 99% (demonstrates problems)
 - Consistent uptime over days/weeks
@@ -160,6 +174,7 @@ avg_over_time(up{job=~".*-api"}[24h]) * 100
 **Purpose:** Business metric - how effectively are vacation slots being used?
 
 **Queries:**
+
 ```promql
 # Allocated slots
 sum(day_slots_allocated_total)
@@ -172,6 +187,7 @@ sum(day_slots_total)
 ```
 
 **What it shows:**
+
 - Number of slots allocated
 - Total available capacity
 - Utilization percentage
@@ -180,17 +196,20 @@ sum(day_slots_total)
 **How to interpret:**
 
 **Utilization levels:**
+
 - < 50% = Low utilization
 - 50-80% = Normal utilization
 - > 80% = High utilization
 - 100% = Fully booked
 
 **Business implications:**
+
 - High utilization = system valuable, being used
 - Low utilization = may need more users or capacity
 - 100% = may need more slots or better distribution
 
 **What to look for:**
+
 - ✅ Increasing trend = adoption growing
 - ✅ 60-80% = healthy utilization
 - ⚠️ Always 100% = insufficient capacity
@@ -213,6 +232,7 @@ sum(day_slots_total)
 **Purpose:** Compare performance across different request types.
 
 **Queries:**
+
 ```promql
 # Day request latency
 histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{endpoint="/requests/day"}[5m])) * 1000
@@ -222,6 +242,7 @@ histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{endpoint="/re
 ```
 
 **What it shows:**
+
 - p95 latency for day requests
 - p95 latency for week requests
 - Comparison between operations
@@ -229,15 +250,18 @@ histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{endpoint="/re
 **How to interpret:**
 
 **Expected patterns:**
+
 - Week requests slower than day (7X more work)
 - Both should be < 200ms at p95
 
 **Performance validation:**
+
 - Day < 100ms = Excellent ✅
 - Week < 200ms = Good ✅
 - Either > 500ms = Problem ⚠️
 
 **What to look for:**
+
 - ✅ Week requests < 2X day requests (efficient)
 - ⚠️ Week requests > 5X day requests (inefficient)
 - Both stay under SLA targets
@@ -257,6 +281,7 @@ histogram_quantile(0.95, rate(http_request_duration_seconds_bucket{endpoint="/re
 **Purpose:** Compare reliability across implementations.
 
 **Queries:**
+
 ```promql
 # Legacy errors
 sum(rate(http_requests_total{pilot="legacy",status_code=~"5.."}[5m])) / sum(rate(http_requests_total{pilot="legacy"}[5m])) * 100
@@ -269,6 +294,7 @@ sum(rate(http_request_duration_seconds_count{job="dotnet-api",code=~"5.."}[5m]))
 ```
 
 **What it shows:**
+
 - Error percentage per pilot
 - Comparison over time
 - Validates improvements
@@ -276,17 +302,20 @@ sum(rate(http_request_duration_seconds_count{job="dotnet-api",code=~"5.."}[5m]))
 **How to interpret:**
 
 **Error rate targets:**
+
 - 0% = Perfect ✅
 - < 0.1% = Excellent ✅
 - 0.1-1% = Acceptable ⚠️
 - > 1% = Unacceptable ❌
 
 **Pilot comparison:**
+
 - Legacy should show errors (demonstrates problems)
 - Node.js and .NET should be 0%
 - Validates new implementations work
 
 **What to look for:**
+
 - ✅ New pilots at 0%
 - ✅ Legacy showing errors (proves problem exists)
 - Gap demonstrates improvement
@@ -308,11 +337,13 @@ sum(rate(http_request_duration_seconds_count{job="dotnet-api",code=~"5.."}[5m]))
 **Purpose:** Visualize booking patterns and capacity utilization over time.
 
 **Query:**
+
 ```promql
 (count(day_slots{status="ALLOCATED"}) by (day) / count(day_slots) by (day)) * 100
 ```
 
 **What it shows:**
+
 - Heatmap or bar chart
 - Occupation % for each day
 - Identifies high-demand periods
@@ -320,16 +351,19 @@ sum(rate(http_request_duration_seconds_count{job="dotnet-api",code=~"5.."}[5m]))
 **How to interpret:**
 
 **Occupation patterns:**
+
 - Even distribution = fair allocation ✅
 - Clustering = popular periods (expected)
 - 100% on some days = high demand
 
 **Business insights:**
+
 - Which days are most popular?
 - Are there unused capacity pockets?
 - Is distribution fair?
 
 **What to look for:**
+
 - ✅ Reasonable distribution (30-80% most days)
 - ✅ Some days at 100% (proves constraint works)
 - ⚠️ All days < 20% = underutilized
@@ -350,6 +384,7 @@ sum(rate(http_request_duration_seconds_count{job="dotnet-api",code=~"5.."}[5m]))
 **Purpose:** Ensure the allocation algorithm is fair across employees/departments.
 
 **Queries:**
+
 ```promql
 # Allocations per employee
 count(day_slots{status="ALLOCATED"}) by (employee_id)
@@ -362,6 +397,7 @@ stddev(allocations_per_employee)
 ```
 
 **What it shows:**
+
 - Distribution of allocations
 - Standard deviation (fairness metric)
 - Outliers (if any)
@@ -369,16 +405,19 @@ stddev(allocations_per_employee)
 **How to interpret:**
 
 **Fair distribution:**
+
 - Similar allocation count across employees
 - Low standard deviation
 - No extreme outliers
 
 **Unfair distribution:**
+
 - Some employees have 10X more than others
 - High standard deviation
 - System favoring certain users/departments
 
 **What to look for:**
+
 - ✅ Low standard deviation (< 2 days difference)
 - ✅ No employees with 0 allocations
 - ✅ No employees with excessive allocations
@@ -401,6 +440,7 @@ stddev(allocations_per_employee)
 **Purpose:** Prove that race conditions are prevented.
 
 **Queries:**
+
 ```promql
 # Duplicate allocations (should be 0)
 count(day_slots{status="ALLOCATED"}) by (day, slot_no) > 1
@@ -413,6 +453,7 @@ sum(allocation_errors_total{type="duplicate"})
 ```
 
 **What it shows:**
+
 - Count of duplicate slot allocations (must be 0)
 - Count of overbookings (must be 0)
 - Count of race conditions detected and prevented
@@ -420,16 +461,19 @@ sum(allocation_errors_total{type="duplicate"})
 **How to interpret:**
 
 **Validation criteria:**
+
 - ✅ 0 duplicates = Concurrency control works
 - ✅ 0 overbookings = Constraints enforced
 - ✅ High "prevented" count = System blocking bad attempts
 
 **Failure indicators:**
+
 - ❌ Any duplicates = Critical bug
 - ❌ Any overbookings = Constraint failure
 - ❌ Zero prevention but high traffic = Not working
 
 **What to look for:**
+
 - ✅ Legacy: Shows duplicates/overbookings
 - ✅ Node.js/.NET: Zero duplicates/overbookings
 - ✅ "Prevented" count > 0 = System actively protecting
@@ -449,6 +493,7 @@ sum(allocation_errors_total{type="duplicate"})
 **Purpose:** Prove that duplicate requests (network retries) are handled safely.
 
 **Queries:**
+
 ```promql
 # Duplicate keys detected
 sum(increase(idempotency_keys_duplicate_total[5m]))
@@ -461,6 +506,7 @@ sum(day_slots{status="ALLOCATED",idempotency_key!=""}) == sum(distinct(idempoten
 ```
 
 **What it shows:**
+
 - Duplicate requests detected
 - Cached results returned (no reprocessing)
 - Validation that same key = same result
@@ -468,16 +514,19 @@ sum(day_slots{status="ALLOCATED",idempotency_key!=""}) == sum(distinct(idempoten
 **How to interpret:**
 
 **Working idempotency:**
+
 - Duplicate keys detected > 0 (proves feature used)
 - Cache hits = duplicates (no reprocessing)
 - Same result returned for same key
 
 **Broken idempotency:**
+
 - Duplicate keys detected but no cache hits
 - Different results for same key
 - Duplicate allocations with same idempotency key
 
 **What to look for:**
+
 - ✅ Cache hit rate = 100% of duplicates
 - ✅ Same idempotency key = same slot ID returned
 - ⚠️ Low cache hits = not working
@@ -497,6 +546,7 @@ sum(day_slots{status="ALLOCATED",idempotency_key!=""}) == sum(distinct(idempoten
 **Audience:** Technical Lead, Product Manager
 
 **Steps:**
+
 1. **Functional Requirements panel**
    - All green? ✅ Proceed
    - Any red? ❌ Block deployment
@@ -605,31 +655,45 @@ sum(day_slots{status="ALLOCATED",idempotency_key!=""}) == sum(distinct(idempoten
 ## Common Questions This Dashboard Answers
 
 ### Q: "Is the system ready for production?"
+
 **A:** Check Functional Requirements panel + Availability panel + Error Rate panel.
+
 - All green + > 99.5% + 0% errors = **Yes, ready**
 
 ### Q: "Does it actually work?"
+
 **A:** Check Concurrency Validation + Idempotency Validation panels.
+
 - 0 duplicates + 100% cache hits = **Yes, it works**
 
 ### Q: "Are employees using it?"
+
 **A:** Check Slot Utilization + Requests by Type panels.
+
 - High utilization + both request types active = **Yes, being used**
 
 ### Q: "Is it better than the old system?"
+
 **A:** Check Error Rate Comparison panel.
+
 - Legacy 2% vs New 0% = **Yes, significantly better**
 
 ### Q: "Is it fast enough?"
+
 **A:** Check Response Times by Operation panel.
+
 - All operations < 200ms = **Yes, fast enough**
 
 ### Q: "Is it fair?"
+
 **A:** Check Fair Distribution panel.
+
 - Low std deviation + reasonable range = **Yes, it's fair**
 
 ### Q: "What's the capacity?"
+
 **A:** Check Slot Occupation panel.
+
 - Current utilization + trends = **Can project capacity needs**
 
 ---

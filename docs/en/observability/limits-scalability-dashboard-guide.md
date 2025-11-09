@@ -2,7 +2,7 @@
 
 **Dashboard Purpose:** Analyze system behavior under different load levels to aid capacity planning and identify scalability limits.
 
-**Access:** http://localhost:3001 / http://localhost:3002 → "Limits and Scalability Analysis"
+**Access:** <http://localhost:3001> / <http://localhost:3002> → "Limits and Scalability Analysis"
 
 **Recommended Use:** During load testing and capacity planning exercises.
 
@@ -31,6 +31,7 @@ This dashboard helps you **understand your system's limits** before hitting them
 **Purpose:** Shows how throughput and latency change as concurrent load increases.
 
 **Queries:**
+
 ```promql
 # Throughput
 sum(rate(http_requests_total{pilot="nodejs"}[1m]))
@@ -40,22 +41,26 @@ histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[1m])) by 
 ```
 
 **What it shows:**
+
 - Two Y-axes: Throughput (left), Latency (right)
 - As load increases, watch both metrics
 
 **How to interpret:**
 
 **Healthy scaling:**
+
 - Throughput increases linearly with load
 - Latency stays relatively flat
 - This means system is scaling well
 
 **Hitting limits:**
+
 - Throughput plateaus (can't go higher)
 - Latency starts climbing exponentially
 - This is your capacity ceiling
 
 **What to look for:**
+
 - ✅ Node.js: Linear until ~60-80 req/s
 - ✅ .NET: Linear until ~100-150 req/s
 - ⚠️ Where does each pilot plateau?
@@ -76,6 +81,7 @@ histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[1m])) by 
 **Purpose:** Track resource consumption as load increases to identify resource bottlenecks.
 
 **Queries:**
+
 ```promql
 # CPU
 rate(container_cpu_usage_seconds_total{name=~".*-api"}[1m]) * 100
@@ -85,6 +91,7 @@ container_memory_working_set_bytes{name=~".*-api"} / 1024 / 1024
 ```
 
 **What it shows:**
+
 - CPU percentage (can exceed 100%)
 - Memory in MB
 - Both metrics over time
@@ -92,16 +99,19 @@ container_memory_working_set_bytes{name=~".*-api"} / 1024 / 1024
 **How to interpret:**
 
 **CPU patterns:**
+
 - Node.js caps at ~100% (single core)
 - .NET can reach 200-400% (multi-core)
 - High CPU with low throughput = inefficiency
 
 **Memory patterns:**
+
 - Gradual increase = normal
 - Sudden spikes = GC or memory leak
 - Constant growth = memory leak
 
 **What to look for:**
+
 - ✅ CPU scales with throughput
 - ✅ Memory stable or sawtooth (GC)
 - ⚠️ CPU maxed but low throughput = bottleneck elsewhere
@@ -122,12 +132,14 @@ container_memory_working_set_bytes{name=~".*-api"} / 1024 / 1024
 **Purpose:** Identify if database becomes the bottleneck before application does.
 
 **Queries:**
+
 ```promql
 rate(mysql_global_status_queries[1m])
 rate(pg_stat_database_tup_fetched[1m])
 ```
 
 **What it shows:**
+
 - Database queries per second
 - Separate metrics for MySQL and PostgreSQL
 - Correlates with API throughput
@@ -135,15 +147,18 @@ rate(pg_stat_database_tup_fetched[1m])
 **How to interpret:**
 
 **Normal ratio:**
+
 - 1 API request = 5-10 DB queries (with pessimistic locking)
 - Linear growth with API traffic
 
 **Problem patterns:**
+
 - 1 API request = 50+ queries = N+1 problem
 - DB queries plateau while API traffic grows = DB bottleneck
 - Slow query accumulation = missing indexes
 
 **What to look for:**
+
 - ✅ Linear growth with API traffic
 - ✅ Queries/second matches expected ratio
 - ⚠️ Plateau = database capacity limit
@@ -164,11 +179,13 @@ rate(pg_stat_database_tup_fetched[1m])
 **Purpose:** Visualize latency distribution over time to identify patterns and outliers.
 
 **Query:**
+
 ```promql
 sum(rate(http_request_duration_seconds_bucket[1m])) by (le)
 ```
 
 **What it shows:**
+
 - Heatmap: Time (X), Latency buckets (Y), Intensity (Color)
 - Hot colors = more requests in that latency range
 - Shows distribution shift over time
@@ -176,16 +193,19 @@ sum(rate(http_request_duration_seconds_bucket[1m])) by (le)
 **How to interpret:**
 
 **Good pattern:**
+
 - Tight cluster at low latency (< 100ms)
 - Consistent over time
 - No outlier bands
 
 **Problem patterns:**
+
 - Vertical bands = periodic slowdowns
 - Upward drift = performance degrading
 - Multiple clusters = bimodal (fast and slow requests)
 
 **What to look for:**
+
 - ✅ Tight horizontal band (consistent)
 - ⚠️ Band widens under load (variance)
 - ⚠️ Outlier bands (some requests very slow)
@@ -203,6 +223,7 @@ sum(rate(http_request_duration_seconds_bucket[1m])) by (le)
 **Purpose:** Monitor GC frequency and impact on performance (primarily for .NET).
 
 **Queries:**
+
 ```promql
 # .NET GC counts
 rate(dotnet_gc_collection_count_total[1m])
@@ -212,6 +233,7 @@ rate(dotnet_gc_pause_duration_seconds[1m])
 ```
 
 **What it shows:**
+
 - GC events per second (by generation)
 - Time spent in GC (pause time)
 - Gen0/Gen1/Gen2 collections
@@ -219,17 +241,20 @@ rate(dotnet_gc_pause_duration_seconds[1m])
 **How to interpret:**
 
 **Normal .NET GC:**
+
 - Gen0: Frequent (every few seconds)
 - Gen1: Occasional (every few minutes)
 - Gen2: Rare (every several minutes)
 - Low pause time (< 10ms)
 
 **Problem patterns:**
+
 - Excessive Gen2 collections = memory pressure
 - High pause time = GC impacting performance
 - Constantly growing = memory leak
 
 **What to look for:**
+
 - ✅ Mostly Gen0/Gen1 collections
 - ✅ Gen2 rare and brief
 - ✅ Pause time < 10ms
@@ -248,12 +273,14 @@ rate(dotnet_gc_pause_duration_seconds[1m])
 **Purpose:** Detect if network becomes bottleneck (rare but possible).
 
 **Queries:**
+
 ```promql
 rate(container_network_receive_bytes_total[1m]) / 1024 / 1024
 rate(container_network_transmit_bytes_total[1m]) / 1024 / 1024
 ```
 
 **What it shows:**
+
 - Network throughput in MB/s
 - Incoming and outgoing traffic
 - Per container
@@ -261,15 +288,18 @@ rate(container_network_transmit_bytes_total[1m]) / 1024 / 1024
 **How to interpret:**
 
 **Normal levels:**
+
 - < 10 MB/s for typical API traffic
 - Receive ≈ Transmit (requests and responses)
 
 **Problem indicators:**
+
 - Plateau at network limit (1 Gbps = 125 MB/s)
 - Asymmetric (one direction much higher)
 - Drops/errors
 
 **What to look for:**
+
 - ✅ Traffic scales with request rate
 - ✅ Well below network capacity
 - ⚠️ Plateaus at interface limit
@@ -287,6 +317,7 @@ rate(container_network_transmit_bytes_total[1m]) / 1024 / 1024
 **Purpose:** Calculate headroom before hitting resource limits.
 
 **Queries:**
+
 ```promql
 # CPU headroom
 100 - (rate(container_cpu_usage_seconds_total[1m]) * 100)
@@ -299,6 +330,7 @@ max_connections - current_connections
 ```
 
 **What it shows:**
+
 - Remaining capacity before saturation
 - Multiple resource dimensions
 - How much runway you have
@@ -306,16 +338,19 @@ max_connections - current_connections
 **How to interpret:**
 
 **Healthy reserves:**
+
 - CPU: > 30% available
 - Memory: > 512 MB available
 - Connections: > 20% available
 
 **Low reserves:**
+
 - CPU: < 10% available = near capacity
 - Memory: < 100 MB available = risk of OOM
 - Connections: < 5 available = risk of exhaustion
 
 **What to look for:**
+
 - ✅ All reserves > 20%
 - ⚠️ Any reserve < 10% = action needed
 - ⚠️ Trending toward zero = scale up
@@ -335,11 +370,13 @@ max_connections - current_connections
 **Purpose:** Predict at what traffic level you'll hit limits.
 
 **Approach:**
+
 - Plots current throughput vs resource usage
 - Extrapolates to resource limits
 - Shows projected max capacity
 
 **Queries:**
+
 ```promql
 # Current throughput
 sum(rate(http_requests_total[1m]))
@@ -349,6 +386,7 @@ predict_linear(cpu_usage[1h], 3600)  # Predicts 1 hour ahead
 ```
 
 **What it shows:**
+
 - Linear projection of current trends
 - Estimated breaking point
 - Time/traffic until limits
@@ -356,18 +394,22 @@ predict_linear(cpu_usage[1h], 3600)  # Predicts 1 hour ahead
 **How to interpret:**
 
 **Safe zone:**
+
 - Current usage < 50% of projected limit
 - Hours/days before hitting capacity
 
 **Warning zone:**
+
 - Current usage 50-80% of projected limit
 - Planning needed
 
 **Critical zone:**
+
 - Current usage > 80% of projected limit
 - Immediate action required
 
 **What to look for:**
+
 - ✅ Plenty of headroom (< 50% of limit)
 - ⚠️ Approaching limits (> 70%)
 - ⚠️ Non-linear growth = exponential scaling problem
@@ -382,11 +424,13 @@ predict_linear(cpu_usage[1h], 3600)  # Predicts 1 hour ahead
 ### Step 1: Baseline Current Performance
 
 Run moderate load (50% of expected peak):
+
 - Note throughput achieved
 - Note resource utilization
 - Note latency percentiles
 
 **Baseline metrics:**
+
 - Throughput: 40 req/s
 - CPU: 45%
 - Memory: 200 MB
@@ -395,11 +439,13 @@ Run moderate load (50% of expected peak):
 ### Step 2: Stress Test to Find Limits
 
 Gradually increase load until performance degrades:
+
 - Watch Performance vs Concurrency panel
 - Identify where throughput plateaus
 - Note when latency spikes
 
 **Limit metrics:**
+
 - Max throughput: 70 req/s (Node.js), 120 req/s (.NET)
 - CPU at limit: 95% (Node.js), 80% (.NET)
 - Latency at limit: 500ms (Node.js), 200ms (.NET)
@@ -409,6 +455,7 @@ Gradually increase load until performance degrades:
 Industry standard: Plan for 2X peak expected load
 
 **Example calculation:**
+
 - Expected peak: 50 req/s
 - Target capacity: 100 req/s (2X safety)
 - Node.js limit: 70 req/s ❌ (insufficient)
@@ -419,10 +466,12 @@ Industry standard: Plan for 2X peak expected load
 ### Step 4: Monitor Reserves
 
 Use Capacity Reserve panel to track headroom:
+
 - Set alerts at < 30% reserve
 - Review weekly during growth periods
 
 **Alert thresholds:**
+
 - Warning: < 30% reserve
 - Critical: < 15% reserve
 - Emergency: < 5% reserve
@@ -430,11 +479,13 @@ Use Capacity Reserve panel to track headroom:
 ### Step 5: Plan Scaling Triggers
 
 **Horizontal scaling (add instances):**
+
 - Trigger: CPU > 70% sustained for 5 minutes
 - Action: Add 1 instance
 - Result: Distribute load, restore reserve
 
 **Vertical scaling (bigger machine):**
+
 - Trigger: Memory > 80% sustained
 - Action: Increase memory limit
 - Result: More headroom before OOM
@@ -444,7 +495,9 @@ Use Capacity Reserve panel to track headroom:
 ## Common Bottlenecks and How to Identify Them
 
 ### CPU Bottleneck
+
 **Symptoms:**
+
 - CPU at 95-100%
 - Throughput plateaued
 - Latency climbing
@@ -453,7 +506,9 @@ Use Capacity Reserve panel to track headroom:
 **Solution:** Scale horizontally (Node.js) or vertically (.NET)
 
 ### Database Bottleneck
+
 **Symptoms:**
+
 - DB queries plateau
 - API CPU has headroom
 - Connection pool exhausted
@@ -462,7 +517,9 @@ Use Capacity Reserve panel to track headroom:
 **Solution:** Optimize queries, add indexes, connection pool tuning
 
 ### Memory Bottleneck
+
 **Symptoms:**
+
 - Memory > 90%
 - Frequent Gen2 GC
 - OOM errors in logs
@@ -471,7 +528,9 @@ Use Capacity Reserve panel to track headroom:
 **Solution:** Fix memory leaks, increase heap size, optimize allocations
 
 ### Single-Thread Bottleneck (Node.js)
+
 **Symptoms:**
+
 - CPU stuck at ~100%
 - Can't scale beyond 1 core
 - Latency degrades under load
@@ -492,12 +551,14 @@ Use Capacity Reserve panel to track headroom:
 ### During Load Test
 
 **Watch these panels in order:**
+
 1. Performance vs Concurrency (main indicator)
 2. CPU and Memory (resource saturation)
 3. Database Load (secondary bottleneck)
 4. Response Time Heatmap (user experience)
 
 **Take screenshots at:**
+
 - 25% peak load
 - 50% peak load
 - 75% peak load
@@ -518,6 +579,7 @@ Use Capacity Reserve panel to track headroom:
 ### Problem: Performance degrades under load
 
 **Investigation steps:**
+
 1. Check Performance vs Concurrency
    - Where does latency spike?
 2. Check CPU and Memory
@@ -530,6 +592,7 @@ Use Capacity Reserve panel to track headroom:
 ### Problem: Can't reach expected throughput
 
 **Investigation steps:**
+
 1. Check CPU utilization
    - Is CPU maxed out?
 2. Check node count
@@ -542,6 +605,7 @@ Use Capacity Reserve panel to track headroom:
 ### Problem: Inconsistent performance
 
 **Investigation steps:**
+
 1. Check Response Time Heatmap
    - Multiple clusters? (bimodal)
 2. Check GC Events
@@ -556,18 +620,21 @@ Use Capacity Reserve panel to track headroom:
 ## Key Takeaways
 
 ### For Node.js
+
 - **Limit:** ~70 req/s per instance (single-core)
 - **Scaling:** Horizontal (more instances)
 - **Bottleneck:** CPU (single thread)
 - **Recommendation:** Good for <50 req/s sustained
 
 ### For .NET
+
 - **Limit:** ~120 req/s per instance (multi-core)
 - **Scaling:** Vertical or horizontal
 - **Bottleneck:** None until high load
 - **Recommendation:** Better for high concurrency
 
 ### General Wisdom
+>
 > "Load test until something breaks, then plan to operate at 50% of that limit."
 
 > "If a resource is at 80%, you're one traffic spike away from an outage."

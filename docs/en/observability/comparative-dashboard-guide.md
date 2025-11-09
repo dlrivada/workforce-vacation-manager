@@ -2,7 +2,7 @@
 
 **Dashboard Purpose:** Technology decision-making and performance comparison under stress conditions.
 
-**Access:** http://localhost:3002 → "Node.js vs .NET Comparative Analysis"
+**Access:** <http://localhost:3002> → "Node.js vs .NET Comparative Analysis"
 
 **Recommended Test:** `pwsh scripts/EXTREME-load-test.ps1`
 
@@ -28,6 +28,7 @@ This dashboard is the **primary tool for comparing Node.js and .NET pilots** und
 ![Requests per Second](./images/comparative-dashboard/01-requests-per-second.png)
 
 **Query:**
+
 ```promql
 # Node.js
 sum(rate(http_requests_total{pilot="nodejs"}[1m]))
@@ -37,18 +38,21 @@ sum(rate(http_request_duration_seconds_count{job="dotnet-api"}[1m]))
 ```
 
 **What it shows:**
+
 - Green line: Node.js throughput
 - Blue line: .NET throughput
 - Y-axis: Requests processed per second
 - X-axis: Time
 
 **How to interpret:**
+
 - **Normal load:** Both should show similar rates (within 10-20%)
 - **Under stress:** .NET typically maintains higher throughput
 - **Spikes:** Sudden increases indicate test starts or load changes
 - **Drops to zero:** Service restarts or issues
 
 **What to look for:**
+
 - ✅ Stable lines = consistent performance
 - ⚠️ Erratic fluctuations = instability
 - ✅ .NET line above Node.js under stress = better scalability
@@ -63,6 +67,7 @@ sum(rate(http_request_duration_seconds_count{job="dotnet-api"}[1m]))
 ![Average Response Time](./images/comparative-dashboard/02-avg-response-time.png)
 
 **Query:**
+
 ```promql
 # Node.js
 rate(http_request_duration_seconds_sum{pilot="nodejs"}[1m])
@@ -76,17 +81,20 @@ rate(http_request_duration_seconds_count{job="dotnet-api"}[1m]) * 1000
 ```
 
 **What it shows:**
+
 - Response time in milliseconds (ms)
 - Lower is better
 - Average across all requests in the time window
 
 **How to interpret:**
+
 - **< 50ms:** Excellent
 - **50-100ms:** Good
 - **100-500ms:** Acceptable under load
 - **> 500ms:** Degraded performance
 
 **What to look for:**
+
 - ✅ .NET stays low (10-30ms) even under stress
 - ⚠️ Node.js increases significantly under stress (100-500ms)
 - Consistent gap = architectural difference
@@ -101,6 +109,7 @@ rate(http_request_duration_seconds_count{job="dotnet-api"}[1m]) * 1000
 ![CPU Usage](./images/comparative-dashboard/03-cpu-usage.png)
 
 **Query:**
+
 ```promql
 # Node.js
 rate(container_cpu_usage_seconds_total{name="nodejs-api"}[1m]) * 100
@@ -110,17 +119,20 @@ rate(container_cpu_usage_seconds_total{name="dotnet-api"}[1m]) * 100
 ```
 
 **What it shows:**
+
 - CPU utilization percentage
 - Can exceed 100% (multi-core usage)
 - Node.js typically limited to ~100% (single core)
 - .NET can go 200-400%+ (multiple cores)
 
 **How to interpret:**
+
 - **Node.js at ~100%:** Single core fully utilized (bottleneck)
 - **.NET at 200%+:** Using 2+ cores effectively
 - Higher CPU with higher throughput = efficient scaling
 
 **What to look for:**
+
 - ✅ .NET scales beyond 100% CPU
 - ⚠️ Node.js caps at ~100% regardless of load
 - .NET CPU correlates with increased throughput
@@ -135,6 +147,7 @@ rate(container_cpu_usage_seconds_total{name="dotnet-api"}[1m]) * 100
 ![Memory Usage](./images/comparative-dashboard/04-memory-usage.png)
 
 **Query:**
+
 ```promql
 # Node.js
 container_memory_working_set_bytes{name="nodejs-api"} / 1024 / 1024
@@ -144,17 +157,20 @@ container_memory_working_set_bytes{name="dotnet-api"} / 1024 / 1024
 ```
 
 **What it shows:**
+
 - Memory consumption in MB
 - Working set (actively used memory)
 - Trends over time
 
 **How to interpret:**
+
 - **Stable line:** Healthy memory management
 - **Gradual increase:** Normal under load
 - **Sudden spikes:** GC events or memory leaks
 - **Sawtooth pattern:** Regular GC cycles (normal)
 
 **What to look for:**
+
 - Both should remain stable
 - .NET may show sawtooth (GC generations)
 - Neither should grow unbounded
@@ -169,6 +185,7 @@ container_memory_working_set_bytes{name="dotnet-api"} / 1024 / 1024
 ![Error Rate](./images/comparative-dashboard/05-error-rate.png)
 
 **Query:**
+
 ```promql
 # Node.js - only 5xx errors
 (sum(rate(http_requests_total{pilot="nodejs",status_code=~"5.."}[1m])) or vector(0))
@@ -182,17 +199,20 @@ container_memory_working_set_bytes{name="dotnet-api"} / 1024 / 1024
 ```
 
 **What it shows:**
+
 - Percentage of requests returning 5xx errors
 - **409 responses ARE NOT counted** (valid business logic)
 - Only server errors (500, 502, 503, 504)
 
 **How to interpret:**
+
 - **0%:** Perfect (goal)
 - **< 0.1%:** Excellent
 - **0.1-1%:** Acceptable
 - **> 1%:** Investigation needed
 
 **What to look for:**
+
 - Both should stay at 0% under normal conditions
 - Spikes indicate real errors, not "FULL" responses
 
@@ -210,6 +230,7 @@ container_memory_working_set_bytes{name="dotnet-api"} / 1024 / 1024
 **Purpose:** Demonstrate .NET's ability to utilize multiple CPU cores vs Node.js single-core limitation.
 
 **Queries:**
+
 ```promql
 # CPU Usage (multi-line)
 rate(container_cpu_usage_seconds_total{name="nodejs-api"}[1m]) * 100
@@ -221,6 +242,7 @@ sum(rate(http_request_duration_seconds_count{job="dotnet-api"}[1m]))
 ```
 
 **What it shows:**
+
 - Two Y-axes: Left (CPU %), Right (Requests/s)
 - Shows correlation between CPU usage and throughput
 - Visualizes scaling behavior
@@ -228,11 +250,13 @@ sum(rate(http_request_duration_seconds_count{job="dotnet-api"}[1m]))
 **How to interpret:**
 
 **Node.js Pattern:**
+
 - CPU capped at ~100% (single core limit)
 - Throughput plateaus when CPU hits ceiling
 - No further scaling possible
 
 **.NET Pattern:**
+
 - CPU grows beyond 100% (200-400%+)
 - Throughput continues increasing with CPU
 - Multi-core scaling in action
@@ -241,6 +265,7 @@ sum(rate(http_request_duration_seconds_count{job="dotnet-api"}[1m]))
 > **This panel proves .NET can use your server hardware better.** When Node.js saturates 1 core, .NET spreads load across multiple cores, processing more requests with the same machine.
 
 **What to look for:**
+
 - ✅ .NET: Linear relationship between CPU and throughput
 - ⚠️ Node.js: Throughput plateaus despite available CPU cores
 - Gap widens under stress
@@ -257,6 +282,7 @@ sum(rate(http_request_duration_seconds_count{job="dotnet-api"}[1m]))
 **Purpose:** Visualize fundamental architectural difference between the two technologies.
 
 **Queries:**
+
 ```promql
 # .NET ThreadPool threads
 dotnet_threadpool_num_threads{job="dotnet-api"}
@@ -274,22 +300,26 @@ vector(1)  # Represents single main thread
 **What it shows:**
 
 **.NET metrics:**
+
 - Active threads in ThreadPool (scales 5-50+)
 - ThreadPool throughput (items processed per second)
 - Queue length (work items waiting)
 
 **Node.js metrics:**
+
 - Flat line at 1 (single main thread, never changes)
 
 **How to interpret:**
 
 **.NET ThreadPool scaling:**
+
 - **Starts:** 5-10 threads (minimum pool size)
 - **Under load:** Grows to 20-50+ threads dynamically
 - **Throughput:** Thousands of items/second
 - **Queue:** Should stay near zero (work not backing up)
 
 **Node.js Event Loop:**
+
 - **Always:** 1 thread (architectural constant)
 - **No scaling:** Cannot grow, regardless of load
 - **Concurrency:** Achieved through async I/O, not parallelism
@@ -298,6 +328,7 @@ vector(1)  # Represents single main thread
 > **This panel shows WHY .NET handles concurrency better.** .NET can create more threads to handle more simultaneous requests. Node.js does everything on 1 thread sequentially.
 
 **What to look for:**
+
 - ✅ .NET threads increase under load (10 → 30+)
 - ✅ .NET throughput in thousands (healthy)
 - ✅ Queue length near 0 (not overwhelmed)
@@ -315,6 +346,7 @@ vector(1)  # Represents single main thread
 **Purpose:** Measure how efficiently each technology converts CPU usage into throughput.
 
 **Queries:**
+
 ```promql
 # Node.js efficiency
 sum(rate(http_requests_total{pilot="nodejs"}[1m]))
@@ -328,6 +360,7 @@ scalar(rate(container_cpu_usage_seconds_total{name="dotnet-api"}[1m]) * 100 + 0.
 ```
 
 **What it shows:**
+
 - Requests processed per 1% of CPU used
 - Higher = more efficient
 - Measures "bang for buck" of CPU investment
@@ -335,11 +368,13 @@ scalar(rate(container_cpu_usage_seconds_total{name="dotnet-api"}[1m]) * 100 + 0.
 **How to interpret:**
 
 **At low-moderate load (< 50 req/s):**
+
 - Node.js may be slightly more efficient
 - Lower overhead, simpler architecture
 - Both typically 10-20 req/s per % CPU
 
 **At high load (100+ concurrent workers):**
+
 - .NET becomes more efficient
 - Better thread distribution
 - .NET: 5-15 req/s per % CPU
@@ -349,6 +384,7 @@ scalar(rate(container_cpu_usage_seconds_total{name="dotnet-api"}[1m]) * 100 + 0.
 > **Context matters.** Node.js wins efficiency at low load (less overhead). .NET wins at high load (better parallelization). Since vacation systems have concurrent users, .NET's high-load efficiency is more relevant.
 
 **What to look for:**
+
 - At low load: Lines close together (both efficient)
 - Under stress: .NET line stays higher (maintains efficiency)
 - Node.js drops = single thread becomes bottleneck
@@ -365,6 +401,7 @@ scalar(rate(container_cpu_usage_seconds_total{name="dotnet-api"}[1m]) * 100 + 0.
 **Purpose:** **THE KEY METRIC** - Shows why .NET is recommended for production.
 
 **Queries:**
+
 ```promql
 # Node.js p95
 histogram_quantile(0.95,
@@ -380,6 +417,7 @@ histogram_quantile(0.95,
 ```
 
 **What it shows:**
+
 - **p95:** 95% of requests complete faster than this
 - **p99:** 99% of requests complete faster than this
 - Measures "worst case" user experience
@@ -388,16 +426,19 @@ histogram_quantile(0.95,
 **How to interpret:**
 
 **Normal load:**
+
 - Node.js p95: ~40-60ms
 - .NET p95: ~10-20ms
 - Both acceptable
 
 **Under extreme stress (100 workers):**
+
 - **Node.js p95: 500-1000ms** ⚠️
 - **.NET p95: 100-200ms** ✅
 - **5-10X difference**
 
 **Why this matters:**
+
 - p95/p99 measures **worst experience**, not average
 - Users competing for limited vacation slots
 - 1 second delay = poor user experience
@@ -407,6 +448,7 @@ histogram_quantile(0.95,
 > **THIS IS THE MOST IMPORTANT PANEL.** It proves .NET maintains user experience quality under the concurrent load expected in production. Node.js degrades significantly.
 
 **What to look for:**
+
 - ✅ .NET lines stay low (< 200ms) throughout
 - ⚠️ Node.js lines spike dramatically under stress
 - Gap appears when concurrent load increases
@@ -455,7 +497,7 @@ cd ..
 
 ### 2. Open Grafana
 
-- URL: http://localhost:3002
+- URL: <http://localhost:3002>
 - Dashboard: "Node.js vs .NET Comparative Analysis"
 - Time range: "Last 5 minutes" (auto-refresh)
 
@@ -466,6 +508,7 @@ pwsh scripts/EXTREME-load-test.ps1
 ```
 
 **What the test does:**
+
 - 100 concurrent workers (50 per pilot)
 - 3 minutes duration
 - Resets quotas every 20 seconds
@@ -474,15 +517,18 @@ pwsh scripts/EXTREME-load-test.ps1
 ### 4. Watch Key Panels in Order
 
 **First 30 seconds (warm-up):**
+
 - Watch "Requests/s" climb
 - Both should be similar initially
 
 **Minute 1-2 (stress builds):**
+
 - Watch "CPU Usage" - .NET goes >100%, Node.js caps
 - Watch "ThreadPool" - .NET threads increase, Node.js stays flat
 - Watch "Avg Response Time" - Gap starts appearing
 
 **Minute 2-3 (full stress):**
+
 - Watch "Latency p95/p99" - **KEY OBSERVATION**
 - Node.js degrades to 500-1000ms
 - .NET maintains 100-200ms
@@ -498,6 +544,7 @@ pwsh scripts/EXTREME-load-test.ps1
 
 **If Node.js wins:**
 🤔 Check for:
+
 - .NET configuration issues
 - Database performance problems
 - Network latency
@@ -508,21 +555,25 @@ pwsh scripts/EXTREME-load-test.ps1
 ## Common Patterns and What They Mean
 
 ### Pattern 1: "The Ceiling"
+
 **Observation:** Node.js throughput/CPU plateaus, .NET continues growing
 **Meaning:** Node.js hit single-thread limit, .NET still has cores available
 **Action:** This validates .NET recommendation for scalability
 
 ### Pattern 2: "The Divergence"
+
 **Observation:** Initially similar, then .NET pulls ahead under stress
 **Meaning:** Architectural difference becomes visible under load
 **Action:** Use this to show stakeholders when advantages appear
 
 ### Pattern 3: "The Spike"
+
 **Observation:** Sudden latency spike on both
 **Meaning:** Database or network event affecting both equally
 **Action:** Not a technology difference, investigate infrastructure
 
 ### Pattern 4: "The Sawtooth"
+
 **Observation:** .NET memory shows regular up/down pattern
 **Meaning:** Garbage collection cycles (normal)
 **Action:** No concern if pattern is regular and memory returns to baseline
@@ -534,28 +585,34 @@ pwsh scripts/EXTREME-load-test.ps1
 ### No Data Showing
 
 **Check Prometheus targets:**
+
 ```
 http://localhost:9090/targets
 ```
+
 All should be "UP"
 
 **Check metric endpoints:**
-- Node.js: http://localhost:3000/metrics
-- .NET: http://localhost:5000/metrics
+
+- Node.js: <http://localhost:3000/metrics>
+- .NET: <http://localhost:5000/metrics>
 
 ### Data Looks Wrong
 
 **Verify time range:**
+
 - Use "Last 5 minutes" during active test
 - Use "Last 30 minutes" to review completed test
 
 **Check for stale data:**
+
 - Stop and restart services
 - Clear Prometheus data if needed
 
 ### Panels Show Errors
 
 **Common issues:**
+
 - `vector(0)` or `vector(1)` fails = Prometheus version issue
 - Division by zero = No traffic when query ran
 - No samples = Time range too narrow
@@ -567,6 +624,7 @@ All should be "UP"
 ### For Technical Teams
 
 **Present these panels:**
+
 1. Latency p95/p99 (KEY)
 2. Multi-core CPU efficiency
 3. ThreadPool vs Event Loop
@@ -577,6 +635,7 @@ All should be "UP"
 ### For Management
 
 **Present these panels:**
+
 1. Latency p95/p99 (KEY)
 2. Requests per second
 
@@ -586,6 +645,7 @@ All should be "UP"
 ### For Executives
 
 **Show this panel:**
+
 1. Latency p95/p99 only
 
 **Script:**

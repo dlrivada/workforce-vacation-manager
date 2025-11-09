@@ -7,9 +7,11 @@
 ## 📊 Available Dashboards
 
 ### 1. [Node.js vs .NET Comparative Analysis](./comparative-dashboard-guide.md) ⭐
+
 **Primary use case:** Technology decision-making
 
 **When to use:**
+
 - Before production deployment (validate technology choice)
 - During stress testing (compare performance under load)
 - For stakeholder presentations (show measurable differences)
@@ -25,9 +27,11 @@
 ---
 
 ### 2. [Operational Health Dashboard](./operational-health-dashboard-guide.md)
+
 **Primary use case:** Daily operations monitoring
 
 **When to use:**
+
 - Morning health checks
 - Incident response (first dashboard to check)
 - During deployments (monitor impact)
@@ -44,9 +48,11 @@
 ---
 
 ### 3. [Limits and Scalability Analysis](./limits-scalability-dashboard-guide.md)
+
 **Primary use case:** Capacity planning
 
 **When to use:**
+
 - Load testing analysis
 - Capacity planning exercises
 - Scaling decisions
@@ -64,9 +70,11 @@
 ---
 
 ### 4. [System Viability Assessment](./viability-dashboard-guide.md)
+
 **Primary use case:** Production readiness decision
 
 **When to use:**
+
 - Pre-production review
 - Stakeholder presentations
 - Requirement validation
@@ -85,7 +93,7 @@
 
 ## 🎯 Use Case → Dashboard Quick Reference
 
-### I need to... → Use this dashboard:
+### I need to... → Use this dashboard
 
 | Use Case | Primary Dashboard | Supporting Dashboard |
 |----------|-------------------|---------------------|
@@ -107,11 +115,13 @@
 ## 📸 Screenshot Naming Convention
 
 All screenshots follow this pattern:
+
 ```
 docs/en/observability/images/{dashboard-name}/{panel-number}-{panel-name}.png
 ```
 
-### Directory Structure:
+### Directory Structure
+
 ```
 docs/en/observability/images/
 ├── comparative-dashboard/
@@ -169,6 +179,7 @@ docs/en/observability/images/
 ### For Daily Operations Team
 
 **Morning Routine (5 min):**
+
 1. Open [Operational Health Dashboard](./operational-health-dashboard-guide.md)
 2. Check top row: All services green? ✅
 3. Check error panel: Any red? Investigate
@@ -177,6 +188,7 @@ docs/en/observability/images/
 ### For Performance Engineers
 
 **Load Test Routine (30 min):**
+
 1. Run test: `pwsh scripts/EXTREME-load-test.ps1`
 2. Open [Comparative Analysis Dashboard](./comparative-dashboard-guide.md)
 3. Watch Panel 9 (Latency p95/p99) - KEY METRIC
@@ -187,6 +199,7 @@ docs/en/observability/images/
 ### For Technical Leads
 
 **Production Readiness Review (15 min):**
+
 1. Open [System Viability Dashboard](./viability-dashboard-guide.md)
 2. Verify Panel 1: All requirements green? ✅
 3. Check Panel 3: Uptime > 99.5%? ✅
@@ -197,6 +210,7 @@ docs/en/observability/images/
 ### For Executives
 
 **Business Review (3 min):**
+
 1. Open [System Viability Dashboard](./viability-dashboard-guide.md)
 2. Show Panel 1: All features working ✅
 3. Show Panel 3: 99.95% uptime ✅
@@ -212,6 +226,7 @@ docs/en/observability/images/
 **Goal:** Choose between Node.js and .NET for production
 
 **Steps:**
+
 1. Run stress test (`scripts/EXTREME-load-test.ps1`)
 2. Open [Comparative Dashboard](./comparative-dashboard-guide.md)
 3. Focus on Panel 9: Latency under stress
@@ -231,6 +246,7 @@ docs/en/observability/images/
 **Goal:** Quickly identify and resolve production issue
 
 **Steps:**
+
 1. Alert fires → Open [Operational Health Dashboard](./operational-health-dashboard-guide.md)
 2. Check Panel 1-3: Which pilot is red?
 3. Check Panel 6: Error rate spiking?
@@ -248,6 +264,7 @@ docs/en/observability/images/
 **Goal:** Determine when to scale and by how much
 
 **Steps:**
+
 1. Run load test with increasing traffic
 2. Open [Limits & Scalability Dashboard](./limits-scalability-dashboard-guide.md)
 3. Panel 1: Note where throughput plateaus
@@ -268,6 +285,7 @@ docs/en/observability/images/
 **Goal:** Show business value and system readiness
 
 **Steps:**
+
 1. Open [System Viability Dashboard](./viability-dashboard-guide.md)
 2. **Slide 1 (30s):** Panel 1 - All features validated ✅
 3. **Slide 2 (30s):** Panel 3 - 99.95% uptime ✅
@@ -285,6 +303,7 @@ docs/en/observability/images/
 ### Preparation
 
 1. **Run stress test:**
+
    ```powershell
    pwsh scripts/EXTREME-load-test.ps1
    ```
@@ -294,18 +313,20 @@ docs/en/observability/images/
    - Capture during peak stress (minute 2-3)
 
 3. **Open Grafana:**
-   - URL: http://localhost:3002
+   - URL: <http://localhost:3002>
    - Navigate to dashboard
 
 ### Capture Settings
 
 **Browser setup:**
+
 - Full screen mode (F11)
 - Hide bookmarks bar
 - Zoom: 100% (Ctrl+0)
 - Dark theme (matches dashboard)
 
 **Screenshot tool:**
+
 - Windows: Win+Shift+S (Snipping Tool)
 - Or: Browser extension (FireShot, Awesome Screenshot)
 - Format: PNG
@@ -314,6 +335,7 @@ docs/en/observability/images/
 ### What to Capture
 
 **For each panel:**
+
 1. Include panel title
 2. Include time range indicator
 3. Include legend (if present)
@@ -322,6 +344,7 @@ docs/en/observability/images/
 6. Show data during interesting moment (peak load)
 
 **Timing:**
+
 - Comparative Dashboard: During stress test (minute 2-3)
 - Operational Health: During normal traffic
 - Limits & Scalability: During load test ramp-up
@@ -330,11 +353,13 @@ docs/en/observability/images/
 ### File Naming
 
 Follow exact convention:
+
 ```
 {panel-number}-{descriptive-name}.png
 ```
 
 Examples:
+
 - ✅ `01-requests-per-second.png`
 - ✅ `09-latency-stress.png`
 - ❌ `panel1.png`
@@ -343,6 +368,7 @@ Examples:
 ### Verification
 
 After capturing, verify:
+
 - [ ] Readable text (not too small)
 - [ ] Clear axes labels
 - [ ] Visible legend
@@ -371,10 +397,10 @@ After capturing, verify:
 
 | Dashboard | Node.js Grafana | .NET Grafana |
 |-----------|-----------------|--------------|
-| Comparative | http://localhost:3001 | http://localhost:3002 |
-| Operational | http://localhost:3001 | http://localhost:3002 |
-| Limits | http://localhost:3001 | http://localhost:3002 |
-| Viability | http://localhost:3001 | http://localhost:3002 |
+| Comparative | <http://localhost:3001> | <http://localhost:3002> |
+| Operational | <http://localhost:3001> | <http://localhost:3002> |
+| Limits | <http://localhost:3001> | <http://localhost:3002> |
+| Viability | <http://localhost:3001> | <http://localhost:3002> |
 
 **Note:** Both Grafana instances show same dashboards (data from both pilots)
 
@@ -398,6 +424,7 @@ After capturing, verify:
 ```
 
 **Quick decision tree:**
+
 1. **Daily ops?** → Operational Health
 2. **Load testing?** → Limits & Scalability
 3. **Choosing tech?** → Comparative Analysis
@@ -407,6 +434,7 @@ After capturing, verify:
 ---
 
 **Remember:**
+
 - Capture screenshots during **active load** for best visuals
 - Use **exact file naming convention** for documentation to work
 - **Comparative Dashboard Panel 9** is the KEY metric for .NET recommendation

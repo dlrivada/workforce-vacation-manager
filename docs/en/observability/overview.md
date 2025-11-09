@@ -9,7 +9,6 @@ Note on pilots' runtime evidence:
 - .NET API logs at startup the processor count and ThreadPool min/max threads. These logs are useful markers to verify true in-process parallelism on multi-core hosts.
 - Node.js API relies on the event loop; CPU usage typically concentrates on a single core unless you explicitly run multiple processes or worker threads.
 
-
 ## Components
 
 The observability solution consists of several interconnected components:
@@ -21,6 +20,7 @@ The observability solution consists of several interconnected components:
 **Location**: `observability/prometheus/`
 
 **Key Features**:
+
 - Metric collection via HTTP in standard format
 - Time-series storage
 - PromQL query engine for data analysis
@@ -33,6 +33,7 @@ The observability solution consists of several interconnected components:
 **Location**: `observability/grafana/`
 
 **Key Features**:
+
 - Customizable dashboards
 - Support for multiple data sources (Prometheus, Loki)
 - Annotations to correlate events with metrics
@@ -45,6 +46,7 @@ The observability solution consists of several interconnected components:
 **Location**: `observability/loki/`
 
 **Key Features**:
+
 - Efficient log storage
 - Prometheus-like labeling for structured queries
 - Integration with Grafana for visualization
@@ -56,6 +58,7 @@ The observability solution consists of several interconnected components:
 **Location**: `observability/promtail/`
 
 **Key Features**:
+
 - Automatic log file discovery
 - Labeling based on source and content
 - Tracking of rotated files
@@ -101,6 +104,7 @@ Services are instrumented to generate relevant metrics:
 ### Prometheus
 
 The `prometheus.yml` file defines:
+
 - Scrape interval: 15s
 - Target endpoints to monitor
 - Alerting rules
@@ -108,6 +112,7 @@ The `prometheus.yml` file defines:
 ### Grafana
 
 Pre-configured with:
+
 - Datasource connections (Prometheus, Loki)
 - Provisioned dashboards
 - Authentication settings
@@ -115,6 +120,7 @@ Pre-configured with:
 ### Loki
 
 Configured for:
+
 - Log retention policies
 - Index optimization
 - Label extraction rules
@@ -126,6 +132,7 @@ Configured for:
 **Purpose**: Daily system monitoring focused on availability, errors, and critical performance metrics.
 
 **Key Panels**:
+
 - Service status
 - Database status
 - Errors per minute
@@ -138,6 +145,7 @@ Configured for:
 - MySQL commands per second
 
 **Use Cases**:
+
 - Daily operations monitoring
 - Quick incident detection
 - SLA compliance verification
@@ -147,6 +155,7 @@ Configured for:
 **Purpose**: Analyzes system behavior under different load levels to aid capacity planning.
 
 **Key Panels**:
+
 - Performance vs concurrency
 - CPU and memory utilization
 - Database load
@@ -157,6 +166,7 @@ Configured for:
 - Scalability forecast
 
 **Use Cases**:
+
 - Capacity planning
 - Load testing analysis
 - Performance bottleneck identification
@@ -169,6 +179,7 @@ Configured for:
 **Key Panels**:
 
 **Basic Performance Metrics**:
+
 - Requests per second
 - Response time (avg, p95, p99)
 - CPU usage
@@ -181,6 +192,7 @@ Configured for:
 - Database queries
 
 **Advanced Concurrency Analysis** (Added after stress testing):
+
 - ⚡ **Multi-core CPU Efficiency**: .NET can utilize multiple cores simultaneously (>100% CPU possible), Node.js is limited to ~1 core. Under high load, .NET scales better using available hardware.
 - 🔀 **Concurrency Architecture - ThreadPool vs Event Loop**: .NET uses a scalable ThreadPool with multiple threads (advantage in CPU-bound and high concurrency scenarios). Node.js uses a single-threaded event loop (excellent for I/O-bound tasks). Each excels in its context.
 - 📊 **Efficiency per Core - Requests/s per % CPU**: At low-moderate load, Node.js may be more efficient (lower overhead). At high load, .NET leverages multiple cores better. Context determines the winner.
@@ -194,9 +206,9 @@ Startup log markers to look for (in .NET):
 - "ThreadPool Min (Worker/IO): X/Y"
 - "ThreadPool Max (Worker/IO): X/Y"
 
-
 **Technology Recommendation**:
 **✅ .NET is recommended** for this vacation management system due to:
+
 1. **Superior latency stability under stress** - Critical for business applications with concurrent users
 2. **Better multi-core utilization** - More efficient use of modern server hardware
 3. **Scalable ThreadPool architecture** - Handles concurrency spikes gracefully
@@ -205,6 +217,7 @@ Startup log markers to look for (in .NET):
 Node.js remains competitive for I/O-bound workloads at moderate traffic levels, but .NET's advantages become clear under realistic production conditions with multiple concurrent users.
 
 **Use Cases**:
+
 - Technology decision-making (⭐ Primary use case)
 - Performance comparison under stress
 - Resource optimization and capacity planning
@@ -215,6 +228,7 @@ Node.js remains competitive for I/O-bound workloads at moderate traffic levels, 
 **Purpose**: Evaluates overall system viability from technical and business perspectives.
 
 **Key Panels**:
+
 - Validated functional requirements
 - Requests by type
 - System availability
@@ -225,6 +239,7 @@ Node.js remains competitive for I/O-bound workloads at moderate traffic levels, 
 - Business model performance
 
 **Use Cases**:
+
 - Production readiness assessment
 - Business requirement validation
 - Strategic decision support
@@ -234,10 +249,10 @@ Node.js remains competitive for I/O-bound workloads at moderate traffic levels, 
 
 | Tool | Node.js Pilot | .NET Pilot | Port |
 |------|---------------|------------|------|
-| **API** | http://localhost:3000 | http://localhost:5000 | 3000/5000 |
-| **Frontend** | http://localhost:5173 | http://localhost:5174 | 5173/5174 |
-| **Grafana** | http://localhost:3001 | http://localhost:3002 | 3001/3002 |
-| **Jaeger** | http://localhost:16686 | http://localhost:16686 | 16686 |
+| **API** | <http://localhost:3000> | <http://localhost:5000> | 3000/5000 |
+| **Frontend** | <http://localhost:5173> | <http://localhost:5174> | 5173/5174 |
+| **Grafana** | <http://localhost:3001> | <http://localhost:3002> | 3001/3002 |
+| **Jaeger** | <http://localhost:16686> | <http://localhost:16686> | 16686 |
 
 **Default Grafana Credentials**: admin/admin
 
