@@ -9,7 +9,7 @@ using System.Diagnostics;
 
 // ========== Configuración ==========
 var NODE_URL = "http://localhost:3000";  // API Node.js
-var NET_URL = "http://localhost:5000";   // API .NET
+var NET_URL = "https://localhost:5000";  // API .NET (HTTPS)
 
 // ========== Funciones ==========
 void WriteHeader(string title)
@@ -152,7 +152,7 @@ async Task<bool> ResetDataMySQL()
         DELETE FROM audit_events;
         ";
 
-        await DockerHelpers.MySqlQuery(query, "nodejs-mysql-1");
+        await DockerHelpers.MySqlQuery(query, "nodejs-mysql");
 
         Console.ForegroundColor = ConsoleColor.Green;
         Console.WriteLine("Datos reseteados correctamente");

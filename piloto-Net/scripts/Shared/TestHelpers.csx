@@ -115,6 +115,7 @@ public class ApiResponse
     public int StatusCode { get; set; }
     public string BodyRaw { get; set; }
     public dynamic Body { get; set; }
+    public long ResponseTime { get; set; }  // Time in milliseconds
 }
 
 // Global HttpClient with SSL certificate bypass for self-signed certs
@@ -160,10 +161,12 @@ public static async Task<ApiResponse> ApiPost(string url, object body, Dictionar
         }
     }
 
+    var sw = System.Diagnostics.Stopwatch.StartNew();
     try
     {
         var response = await client.PostAsync(url, content);
         var responseBody = await response.Content.ReadAsStringAsync();
+        sw.Stop();
 
         dynamic bodyObj = null;
         try
@@ -179,25 +182,30 @@ public static async Task<ApiResponse> ApiPost(string url, object body, Dictionar
         {
             StatusCode = (int)response.StatusCode,
             BodyRaw = responseBody,
-            Body = bodyObj
+            Body = bodyObj,
+            ResponseTime = sw.ElapsedMilliseconds
         };
     }
     catch (HttpRequestException ex)
     {
+        sw.Stop();
         return new ApiResponse
         {
             StatusCode = 0,
             BodyRaw = ex.Message,
-            Body = null
+            Body = null,
+            ResponseTime = sw.ElapsedMilliseconds
         };
     }
     catch (TaskCanceledException)
     {
+        sw.Stop();
         return new ApiResponse
         {
             StatusCode = 0,
             BodyRaw = "Request timeout",
-            Body = null
+            Body = null,
+            ResponseTime = sw.ElapsedMilliseconds
         };
     }
 }
@@ -216,10 +224,12 @@ public static async Task<ApiResponse> ApiGet(string url, Dictionary<string, stri
         }
     }
 
+    var sw = System.Diagnostics.Stopwatch.StartNew();
     try
     {
         var response = await client.SendAsync(request);
         var responseBody = await response.Content.ReadAsStringAsync();
+        sw.Stop();
 
         dynamic bodyObj = null;
         try
@@ -235,25 +245,30 @@ public static async Task<ApiResponse> ApiGet(string url, Dictionary<string, stri
         {
             StatusCode = (int)response.StatusCode,
             BodyRaw = responseBody,
-            Body = bodyObj
+            Body = bodyObj,
+            ResponseTime = sw.ElapsedMilliseconds
         };
     }
     catch (HttpRequestException ex)
     {
+        sw.Stop();
         return new ApiResponse
         {
             StatusCode = 0,
             BodyRaw = ex.Message,
-            Body = null
+            Body = null,
+            ResponseTime = sw.ElapsedMilliseconds
         };
     }
     catch (TaskCanceledException)
     {
+        sw.Stop();
         return new ApiResponse
         {
             StatusCode = 0,
             BodyRaw = "Request timeout",
-            Body = null
+            Body = null,
+            ResponseTime = sw.ElapsedMilliseconds
         };
     }
 }

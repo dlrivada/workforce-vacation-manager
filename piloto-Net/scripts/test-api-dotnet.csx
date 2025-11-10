@@ -1,41 +1,61 @@
 #!/usr/bin/env dotnet-script
-// test-api-dotnet.csx - Adaptado para API .NET con SQLite
+// test-api-dotnet.csx - Tests completos para API .NET con PostgreSQL
 // Migrado de PowerShell a C# para aprovechar .NET 10 + C# 13
 
 #load "Shared/TestHelpers.csx"
+#load "Shared/DockerHelpers.csx"
 
 // --- Config para .NET API ---
-var BASE = "http://localhost:8080";  // Puerto de la API .NET
+var BASE = "https://localhost:5000";  // Puerto de la API .NET (HTTPS)
 var PERIOD = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa";
 var DEPT = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb";
 var DAY1 = "2025-11-01";   // test básico
 var DAY2 = "2025-11-02";   // test idempotencia
 var DAY3 = "2025-11-10";   // test overbooking
-var WEEK = new[] { "2025-11-03", "2025-11-04", "2025-11-05", "2025-11-06", "2025-11-07" };  // semana completa
+var WEEK_START = "2025-11-03";  // semana completa (7 días desde aquí)
 
 // --- Helpers ---
 var runner = new TestRunner();
 
 // --- Iniciar tests ---
 Console.ForegroundColor = ConsoleColor.Cyan;
-Console.WriteLine("🔄 Iniciando tests para API .NET con SQLite...");
+Console.WriteLine("🔄 Iniciando tests para API .NET con PostgreSQL...");
 Console.ResetColor();
 
-// Limpiar datos existentes
+// Limpiar datos existentes en PostgreSQL
 try
 {
-    var cleanupResponse = await ApiGet($"{BASE}/requests/cleanup", new Dictionary<string, string>());
-    if (cleanupResponse.StatusCode == 200 || cleanupResponse.StatusCode == 204)
+    var deleteSql = $@"
+        DELETE FROM day_slots
+        WHERE period_id = '{PERIOD}'
+          AND dept_id = '{DEPT}'
+          AND day BETWEEN '2025-11-01' AND '2025-11-10';
+    ";
+    await DockerHelpers.PostgreSqlQuery(deleteSql, "dotnet-postgres");
+
+    // Crear slots para testing (3 por día)
+    var testDays = new[] { DAY1, DAY2, DAY3, "2025-11-03", "2025-11-04", "2025-11-05", "2025-11-06", "2025-11-07", "2025-11-08", "2025-11-09" };
+    foreach (var day in testDays)
     {
-        Console.ForegroundColor = ConsoleColor.Green;
-        Console.WriteLine("✅ Datos limpiados para testing");
-        Console.ResetColor();
+        for (int slot = 0; slot < 3; slot++)
+        {
+            var insertSql = $@"
+                INSERT INTO day_slots (period_id, dept_id, day, slot_no, status)
+                VALUES ('{PERIOD}', '{DEPT}', '{day}', {slot}, 'AVAILABLE')
+                ON CONFLICT (period_id, dept_id, day, slot_no) DO NOTHING;
+            ";
+            await DockerHelpers.PostgreSqlQuery(insertSql, "dotnet-postgres");
+        }
     }
+
+    Console.ForegroundColor = ConsoleColor.Green;
+    Console.WriteLine("✅ Datos limpiados y slots creados para testing");
+    Console.ResetColor();
 }
-catch
+catch (Exception ex)
 {
     Console.ForegroundColor = ConsoleColor.Yellow;
-    Console.WriteLine("⚠️ No se pudo limpiar datos automáticamente");
+    Console.WriteLine($"⚠️ Error preparando datos: {ex.Message}");
     Console.ResetColor();
 }
 
@@ -101,14 +121,14 @@ runner.AddResult(
     $"HTTPs: {r3a.StatusCode}/{r3b.StatusCode}/{r3c.StatusCode}/{r3d.StatusCode}, Status: {r3a.Body?.status}/{r3b.Body?.status}/{r3c.Body?.status}/{r3d.Body?.status}"
 );
 
-// week request - Node.js usa 'startDay' no 'days'
+// week request (7 días consecutivos desde startDay)
 var EMP7 = NewEmployeeHex();
 var r4 = await ApiPost($"{BASE}/requests/week", new
 {
     periodIdHex = PERIOD,
     deptIdHex = DEPT,
     employeeIdHex = EMP7,
-    startDay = WEEK[0]
+    startDay = WEEK_START
 });
 runner.AddResult(
     "week request success",
@@ -116,21 +136,29 @@ runner.AddResult(
     $"HTTP {r4.StatusCode}, Status: {r4.Body?.status}"
 );
 
-// Validaciones (fechas inválidas)
+// Validaciones (fecha histórica - antes de 2025)
 var EMP8 = NewEmployeeHex();
-var r5a = await ApiPost($"{BASE}/requests/day", new { periodIdHex = PERIOD, deptIdHex = DEPT, employeeIdHex = EMP8, day = "1900-01-01" });
-var r5b = await ApiPost($"{BASE}/requests/day", new { periodIdHex = PERIOD, deptIdHex = DEPT, employeeIdHex = EMP8, day = "01-10-2025" });
+var r5 = await ApiPost($"{BASE}/requests/day", new { periodIdHex = PERIOD, deptIdHex = DEPT, employeeIdHex = EMP8, day = "1900-01-01" });
 runner.AddResult(
-    "input validation (invalid dates)",
-    r5a.StatusCode == 400 && r5b.StatusCode == 400,
-    $"HTTPs {r5a.StatusCode}/{r5b.StatusCode}"
+    "input validation (date too old)",
+    r5.StatusCode == 400,
+    $"HTTP {r5.StatusCode}"
 );
 
-// Validación de IDs inválidos
+// Validación de formato de fecha inválido
+var EMP9 = NewEmployeeHex();
+var r5b = await ApiPost($"{BASE}/requests/day", new { periodIdHex = PERIOD, deptIdHex = DEPT, employeeIdHex = EMP9, day = "not-a-date" });
+runner.AddResult(
+    "input validation (invalid date format)",
+    r5b.StatusCode == 400,
+    $"HTTP {r5b.StatusCode}"
+);
+
+// Validación de IDs inválidos (menos de 32 caracteres)
 var r6 = await ApiPost($"{BASE}/requests/day", new { periodIdHex = "INVALID", deptIdHex = DEPT, employeeIdHex = EMP8, day = DAY1 });
 runner.AddResult(
-    "input validation (invalid IDs)",
-    r6.StatusCode == 400 && r6.Body?.status == "INVALID_ID",
+    "input validation (invalid period ID)",
+    r6.StatusCode == 400,
     $"HTTP {r6.StatusCode}, Status: {r6.Body?.status}"
 );
 

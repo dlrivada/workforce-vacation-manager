@@ -7,21 +7,28 @@
 #load "Shared/DockerHelpers.csx"
 
 using System.Diagnostics;
-using System.Management;
+
+// Clase para configuración de tests
+class TestConfig
+{
+    public string Name { get; set; }
+    public int Users { get; set; }
+    public int Duration { get; set; }
+}
 
 // ========== Configuración Optimizada ==========
-var BASE_URL = "http://localhost:5000";
+var BASE_URL = "https://localhost:5000"; // HTTPS
 var PERIOD = "11111111111111111111111111111111";
 var DEPT = "22222222222222222222222222222222";
 
 // Tests escalados para múltiples núcleos
 var TESTS = new[]
 {
-    new { Name = "Warm Up", Users = 2, Duration = 15 },
-    new { Name = "Single User Optimized", Users = 1, Duration = 30 },
-    new { Name = "Multi Core Test", Users = 8, Duration = 30 },
-    new { Name = "High Concurrency", Users = 16, Duration = 30 },
-    new { Name = "Stress Test", Users = 32, Duration = 45 }
+    new TestConfig { Name = "Warm Up", Users = 2, Duration = 15 },
+    new TestConfig { Name = "Single User Optimized", Users = 1, Duration = 30 },
+    new TestConfig { Name = "Multi Core Test", Users = 8, Duration = 30 },
+    new TestConfig { Name = "High Concurrency", Users = 16, Duration = 30 },
+    new TestConfig { Name = "Stress Test", Users = 32, Duration = 45 }
 };
 
 // ========== Funciones ==========
@@ -165,7 +172,7 @@ class BenchmarkResult
     public bool Failed { get; set; }
 }
 
-async Task<BenchmarkResult?> StartLoadTest(dynamic testConfig)
+async Task<BenchmarkResult> StartLoadTest(TestConfig testConfig)
 {
     WriteSection(testConfig.Name);
     Console.ForegroundColor = ConsoleColor.Cyan;

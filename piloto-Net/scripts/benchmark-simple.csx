@@ -9,18 +9,26 @@ using System.Diagnostics;
 using System.Text.Json;
 
 // ========== Configuración ==========
-var BASE_URL = "http://localhost:5000"; // Puerto 5000 para la versión .NET
+var BASE_URL = "https://localhost:5000"; // Puerto 5000 HTTPS para la versión .NET
 var PERIOD = "11111111111111111111111111111111";
 var DEPT = "22222222222222222222222222222222";
+
+// Clase para configuración de tests
+class TestConfig
+{
+    public string Name { get; set; }
+    public int Users { get; set; }
+    public int Duration { get; set; }
+}
 
 // Configuración de pruebas
 var TESTS = new[]
 {
-    new { Name = "Single User", Users = 1, Duration = 30 },
-    new { Name = "Light Load", Users = 3, Duration = 45 },
-    new { Name = "Medium Load", Users = 8, Duration = 60 },
-    new { Name = "Heavy Load", Users = 15, Duration = 60 },
-    new { Name = "Stress Test", Users = 25, Duration = 90 }
+    new TestConfig { Name = "Single User", Users = 1, Duration = 30 },
+    new TestConfig { Name = "Light Load", Users = 3, Duration = 45 },
+    new TestConfig { Name = "Medium Load", Users = 8, Duration = 60 },
+    new TestConfig { Name = "Heavy Load", Users = 15, Duration = 60 },
+    new TestConfig { Name = "Stress Test", Users = 25, Duration = 90 }
 };
 
 // ========== Funciones ==========
@@ -158,7 +166,7 @@ class BenchmarkResult
     public bool Failed { get; set; }
 }
 
-async Task<BenchmarkResult> StartLoadTest(dynamic testConfig)
+async Task<BenchmarkResult> StartLoadTest(TestConfig testConfig)
 {
     WriteSection(testConfig.Name);
     Console.ForegroundColor = ConsoleColor.Cyan;

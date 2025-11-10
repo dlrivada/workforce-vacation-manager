@@ -554,21 +554,30 @@ Durante la migración se descubrió y corrigió un **race condition crítico** e
 |---|---|---|
 | `test-api.ps1` | `test-api.csx` | ✅ Migrado & Testeado (8/8 passing) |
 | `test-api-extended.ps1` | `test-api-extended.csx` | ✅ Migrado & Testeado (12/12 passing) |
-| `test-api-dotnet.ps1` | `test-api-dotnet.csx` | ⚠️ Migrado (SQLite tests - needs review) |
+| `test-api-dotnet.ps1` | `test-api-dotnet.csx` | ✅ Migrado & Testeado (8/8 passing) |
 | `reset-test-data.ps1` | `reset-test-data.csx` | ✅ Migrado & Testeado |
 | `initialize-test-data.ps1` | `initialize-test-data.csx` | ✅ Migrado & Testeado |
 | `generate-dev-cert.ps1` | `generate-dev-cert.csx` | ✅ Migrado & Testeado |
-| `benchmark-simple.ps1` | `benchmark-simple.csx` | ⚠️ Migrado (compilation errors - deferred) |
-| `benchmark-optimized.ps1` | `benchmark-optimized.csx` | ⚠️ Migrado (compilation errors - deferred) |
-| `run-benchmarks.ps1` | `run-benchmarks.csx` | ⚠️ Migrado (compilation errors - deferred) |
+| `benchmark-simple.ps1` | `benchmark-simple.csx` | ✅ Migrado & Funcionando |
+| `benchmark-optimized.ps1` | `benchmark-optimized.csx` | ✅ Migrado & Funcionando |
+| `run-benchmarks.ps1` | `run-benchmarks.csx` | ✅ Migrado & Funcionando |
+
+**Migración completada 100% (9/9 scripts funcionales)**
 
 **Cambios clave durante migración:**
 
+**Phase 1:**
 1. **PostgreSQL Fixes**: Fixed `decode()` usage - columns are TEXT, not bytea
 2. **Container Names**: Updated from `piloto-net-*-1` to `dotnet-*`
 3. **JSON Casing**: Fixed property casing (lowercase `status` instead of `Status`)
 4. **SQL Syntax**: Fixed HAVING clauses and column names for PostgreSQL
 5. **Race Condition Fix**: Implemented PostgreSQL advisory locks in repository (commit 7097099)
+
+**Phase 2:**
+6. **Dynamic to Strong Typing**: Replaced `dynamic` with `TestConfig` class in benchmarks
+7. **Response Time Tracking**: Added `ResponseTime` property to `ApiResponse` with `Stopwatch`
+8. **HTTPS Support**: Updated all URLs from HTTP to HTTPS (port 5000)
+9. **Test Fixes**: Fixed test-api-dotnet.csx from SQLite to PostgreSQL (8/8 passing)
 
 ### Reglas de mantenimiento de scripts
 
@@ -945,3 +954,4 @@ Para reforzar esta política, configurar en GitHub:
 - ❌ NO crear archivos `CONTRIBUTING.md` o `CODE_OF_CONDUCT.md`
 - ✅ SÍ usar badge "Private Repository" en README.md
 - ✅ SÍ documentar la naturaleza privada del proyecto
+- allwais use ./CLAUDE.md
