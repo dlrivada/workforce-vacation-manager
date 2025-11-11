@@ -44,15 +44,15 @@ Use **.NET 10 Preview** with **C# 13** for piloto-Net:
 - **Language:** C# 13 (language version 13.0)
 - **Web Framework:** ASP.NET Core 10 Minimal APIs
 - **Key Features Used:**
-  - C# 13 script capabilities for automation (`dotnet run script.csx`)
+  - C# 13 file-based program capabilities for automation (`dotnet run --file script.cs`)
   - Primary constructors in non-record classes
   - Collection expressions
   - Params collections (ReadOnlySpan<T>)
   - Improved pattern matching
 
 ```csharp
-// Example: C# 13 script for database initialization
-#!/usr/bin/env dotnet script
+// Example: C# 13 single-file program for database initialization
+#:project Shared/ScriptSupport
 
 using Npgsql;
 
@@ -206,10 +206,10 @@ ENTRYPOINT ["dotnet", "VacationApi.dll"]
 
 ```bash
 # Run database initialization script
-dotnet script initialize-db.csx
+dotnet run --file initialize-db.cs
 
 # Run performance benchmark script
-dotnet script benchmark-api.csx
+dotnet run --file benchmark-api.cs
 ```
 
 **Benefits:**

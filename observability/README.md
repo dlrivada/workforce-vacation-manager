@@ -46,10 +46,10 @@ docker-compose -f docker-compose.observability.yml up -d
 
 ### Access the Services
 
-- **Grafana**: http://localhost:3002 (admin/admin)
-- **Prometheus**: http://localhost:9090
-- **Jaeger**: http://localhost:16686
-- **Loki**: http://localhost:3100
+- **Grafana**: <http://localhost:3002> (admin/admin)
+- **Prometheus**: <http://localhost:9090>
+- **Jaeger**: <http://localhost:16686>
+- **Loki**: <http://localhost:3100>
 
 ### Start Pilots with Observability
 
@@ -71,18 +71,21 @@ pwsh scripts/start-benchmarks.ps1
 **Configuration Location**: `grafana/`
 
 **Features**:
+
 - Pre-configured datasources (Prometheus, Loki, Jaeger)
 - Four production-ready dashboards
 - Automatic provisioning on startup
 - Persistent storage for custom dashboards
 
 **Key Files**:
+
 - `provisioning/datasources/ds.yaml` - Datasource definitions
 - `provisioning/dashboards/dash.yaml` - Dashboard auto-discovery
 - `dashboards/*.json` - Pre-built dashboard definitions
 
 **Custom Dashboards**:
 Dashboards are automatically loaded from `grafana/dashboards/`. To add a new dashboard:
+
 1. Export dashboard JSON from Grafana UI
 2. Save to `grafana/dashboards/your-dashboard.json`
 3. Restart Grafana container
@@ -94,13 +97,14 @@ Dashboards are automatically loaded from `grafana/dashboards/`. To add a new das
 **Configuration Location**: `prometheus/prometheus-shared.yml`
 
 **Scrape Targets**:
-- piloto-0: http://api-legacy:3001/metrics
-- piloto-NodeJs: http://api-nodejs:3000/metrics
-- piloto-Net: http://api-dotnet:5000/metrics
-- MySQL exporter: http://mysql-exporter:9104
-- PostgreSQL exporter: http://postgres-exporter:9187
-- MongoDB exporter: http://mongodb-exporter:9216
-- Redis exporter: http://redis-exporter:9121
+
+- piloto-0: <http://api-legacy:3001/metrics>
+- piloto-NodeJs: <http://api-nodejs:3000/metrics>
+- piloto-Net: <http://api-dotnet:5000/metrics>
+- MySQL exporter: <http://mysql-exporter:9104>
+- PostgreSQL exporter: <http://postgres-exporter:9187>
+- MongoDB exporter: <http://mongodb-exporter:9216>
+- Redis exporter: <http://redis-exporter:9121>
 
 **Scrape Interval**: 5 seconds
 
@@ -115,12 +119,14 @@ Dashboards are automatically loaded from `grafana/dashboards/`. To add a new das
 **Configuration Location**: `loki/config.yml`
 
 **Features**:
+
 - Collects logs from all Docker containers
 - Queryable via LogQL in Grafana
 - Retention policy: 168 hours (7 days)
 - Automatic log parsing and labeling
 
 **Log Labels**:
+
 - `job` - Service name
 - `container_name` - Docker container name
 - `pilot` - Pilot identifier (nodejs, dotnet, legacy)
@@ -130,11 +136,13 @@ Dashboards are automatically loaded from `grafana/dashboards/`. To add a new das
 **Purpose**: Distributed tracing
 
 **Configuration**:
+
 - OTLP receiver: port 4317 (gRPC), 4318 (HTTP)
 - Jaeger UI: port 16686
 - Storage: In-memory (ephemeral)
 
 **Tracing Enabled In**:
+
 - ✅ piloto-NodeJs - OpenTelemetry instrumentation
 - ✅ piloto-Net - OpenTelemetry instrumentation
 - ❌ piloto-0 - No tracing (legacy)
@@ -146,6 +154,7 @@ Dashboards are automatically loaded from `grafana/dashboards/`. To add a new das
 **Configuration Location**: `promtail/config.yml`
 
 **Features**:
+
 - Collects logs from Docker socket
 - Forwards to Loki
 - Automatic container discovery
@@ -160,6 +169,7 @@ Dashboards are automatically loaded from `grafana/dashboards/`. To add a new das
 **Purpose**: Technology decision-making and performance comparison
 
 **Key Panels**:
+
 - Request rate comparison
 - Response time percentiles (p50, p95, p99)
 - CPU utilization per pilot
@@ -169,9 +179,10 @@ Dashboards are automatically loaded from `grafana/dashboards/`. To add a new das
 - Latency under stress (KEY METRIC)
 
 **When to Use**:
+
 - Evaluating pilot performance
 - Validating architecture decisions
-- Running stress tests with `scripts/EXTREME-load-test.ps1`
+- Running stress tests with `dotnet run --file scripts/EXTREME-load-test.cs`
 
 ### 2. Operational Health Dashboard
 
@@ -180,6 +191,7 @@ Dashboards are automatically loaded from `grafana/dashboards/`. To add a new das
 **Purpose**: Daily system monitoring
 
 **Key Panels**:
+
 - Service availability
 - Database connection status
 - Error rates
@@ -187,6 +199,7 @@ Dashboards are automatically loaded from `grafana/dashboards/`. To add a new das
 - Response time SLAs
 
 **When to Use**:
+
 - Daily operations monitoring
 - Incident detection
 - SLA compliance tracking
@@ -198,6 +211,7 @@ Dashboards are automatically loaded from `grafana/dashboards/`. To add a new das
 **Purpose**: Performance analysis and capacity planning
 
 **Key Panels**:
+
 - Performance vs concurrency
 - CPU and memory saturation
 - Database load patterns
@@ -205,6 +219,7 @@ Dashboards are automatically loaded from `grafana/dashboards/`. To add a new das
 - Throughput limits
 
 **When to Use**:
+
 - Capacity planning
 - Identifying bottlenecks
 - Load testing analysis
@@ -216,12 +231,14 @@ Dashboards are automatically loaded from `grafana/dashboards/`. To add a new das
 **Purpose**: Business and functional metrics
 
 **Key Panels**:
+
 - Vacation slot utilization
 - Allocation success rates
 - System availability (uptime)
 - Functional requirements compliance
 
 **When to Use**:
+
 - Business reporting
 - Executive summaries
 - ROI analysis
@@ -242,6 +259,7 @@ scrape_configs:
 ```
 
 Restart Prometheus:
+
 ```bash
 docker-compose -f docker-compose.observability.yml restart prometheus
 ```
@@ -260,7 +278,7 @@ Edit `grafana/provisioning/datasources/ds.yaml`:
 
 ### Customize Dashboard
 
-1. Access Grafana at http://localhost:3002
+1. Access Grafana at <http://localhost:3002>
 2. Open dashboard and make changes
 3. Click "Dashboard settings" → "JSON Model"
 4. Copy JSON
@@ -291,6 +309,7 @@ This allows Prometheus to scrape metrics from all pilots.
 ### Grafana Shows No Data
 
 **Check Prometheus targets**:
+
 ```bash
 curl http://localhost:9090/api/v1/targets | jq '.data.activeTargets[] | {job, health}'
 ```
@@ -298,6 +317,7 @@ curl http://localhost:9090/api/v1/targets | jq '.data.activeTargets[] | {job, he
 All targets should show `health: "up"`.
 
 **Check if APIs expose metrics**:
+
 ```bash
 curl http://localhost:3000/metrics  # Node.js
 curl -k https://localhost:5000/metrics  # .NET
@@ -306,16 +326,19 @@ curl -k https://localhost:5000/metrics  # .NET
 ### Logs Not Appearing in Loki
 
 **Verify Promtail is running**:
+
 ```bash
 docker-compose -f docker-compose.observability.yml ps promtail
 ```
 
 **Check Promtail logs**:
+
 ```bash
 docker-compose -f docker-compose.observability.yml logs promtail
 ```
 
 **Verify Loki API**:
+
 ```bash
 curl http://localhost:3100/ready
 ```
@@ -323,10 +346,12 @@ curl http://localhost:3100/ready
 ### Jaeger Shows No Traces
 
 **Verify tracing is enabled** in pilot configuration:
+
 - Node.js: Check `OTEL_EXPORTER_OTLP_ENDPOINT` environment variable
 - .NET: Check `TelemetryConfiguration.cs` has Jaeger exporter
 
 **Verify Jaeger is receiving spans**:
+
 ```bash
 curl http://localhost:16686/api/services
 ```
@@ -335,6 +360,7 @@ curl http://localhost:16686/api/services
 
 **Reduce Prometheus retention**:
 Edit `prometheus/prometheus-shared.yml`:
+
 ```yaml
 storage:
   tsdb:
@@ -343,6 +369,7 @@ storage:
 
 **Reduce Loki retention**:
 Edit `loki/config.yml`:
+
 ```yaml
 limits_config:
   retention_period: 72h  # Reduced from 168h
@@ -351,6 +378,7 @@ limits_config:
 ## Performance Considerations
 
 **Resource Requirements** (approximate):
+
 - Grafana: ~200-300 MB RAM
 - Prometheus: ~500-800 MB RAM (depends on retention)
 - Loki: ~200-400 MB RAM
@@ -360,6 +388,7 @@ limits_config:
 **Total**: ~1.5-2 GB RAM for observability stack
 
 **Disk Usage**:
+
 - Prometheus: ~500 MB per day (3 pilots)
 - Loki: ~200 MB per day (all logs)
 - Grafana: ~50 MB (dashboards + settings)
@@ -367,6 +396,7 @@ limits_config:
 ## Best Practices
 
 1. **Regular Cleanup**:
+
    ```bash
    # Remove old data (careful!)
    docker-compose -f docker-compose.observability.yml down -v
@@ -374,6 +404,7 @@ limits_config:
    ```
 
 2. **Dashboard Backups**:
+
    ```bash
    # Backup all dashboards
    cp -r observability/grafana/dashboards /backup/location/
@@ -443,10 +474,10 @@ docker-compose -f docker-compose.observability.yml up -d
 
 ### Acceder a los Servicios
 
-- **Grafana**: http://localhost:3002 (admin/admin)
-- **Prometheus**: http://localhost:9090
-- **Jaeger**: http://localhost:16686
-- **Loki**: http://localhost:3100
+- **Grafana**: <http://localhost:3002> (admin/admin)
+- **Prometheus**: <http://localhost:9090>
+- **Jaeger**: <http://localhost:16686>
+- **Loki**: <http://localhost:3100>
 
 ### Iniciar Pilotos con Observabilidad
 
@@ -468,18 +499,21 @@ pwsh scripts/start-benchmarks.ps1
 **Ubicación de Configuración**: `grafana/`
 
 **Características**:
+
 - Datasources pre-configurados (Prometheus, Loki, Jaeger)
 - Cuatro dashboards listos para producción
 - Aprovisionamiento automático al iniciar
 - Almacenamiento persistente para dashboards personalizados
 
 **Archivos Clave**:
+
 - `provisioning/datasources/ds.yaml` - Definiciones de datasources
 - `provisioning/dashboards/dash.yaml` - Auto-descubrimiento de dashboards
 - `dashboards/*.json` - Definiciones de dashboards pre-construidos
 
 **Dashboards Personalizados**:
 Los dashboards se cargan automáticamente desde `grafana/dashboards/`. Para añadir un nuevo dashboard:
+
 1. Exportar JSON del dashboard desde la UI de Grafana
 2. Guardar en `grafana/dashboards/tu-dashboard.json`
 3. Reiniciar el contenedor de Grafana
@@ -491,13 +525,14 @@ Los dashboards se cargan automáticamente desde `grafana/dashboards/`. Para aña
 **Ubicación de Configuración**: `prometheus/prometheus-shared.yml`
 
 **Targets de Scrape**:
-- piloto-0: http://api-legacy:3001/metrics
-- piloto-NodeJs: http://api-nodejs:3000/metrics
-- piloto-Net: http://api-dotnet:5000/metrics
-- MySQL exporter: http://mysql-exporter:9104
-- PostgreSQL exporter: http://postgres-exporter:9187
-- MongoDB exporter: http://mongodb-exporter:9216
-- Redis exporter: http://redis-exporter:9121
+
+- piloto-0: <http://api-legacy:3001/metrics>
+- piloto-NodeJs: <http://api-nodejs:3000/metrics>
+- piloto-Net: <http://api-dotnet:5000/metrics>
+- MySQL exporter: <http://mysql-exporter:9104>
+- PostgreSQL exporter: <http://postgres-exporter:9187>
+- MongoDB exporter: <http://mongodb-exporter:9216>
+- Redis exporter: <http://redis-exporter:9121>
 
 **Intervalo de Scrape**: 5 segundos
 
@@ -512,12 +547,14 @@ Los dashboards se cargan automáticamente desde `grafana/dashboards/`. Para aña
 **Ubicación de Configuración**: `loki/config.yml`
 
 **Características**:
+
 - Recolecta logs de todos los contenedores Docker
 - Consultable vía LogQL en Grafana
 - Política de retención: 168 horas (7 días)
 - Parsing automático y etiquetado de logs
 
 **Etiquetas de Log**:
+
 - `job` - Nombre del servicio
 - `container_name` - Nombre del contenedor Docker
 - `pilot` - Identificador de piloto (nodejs, dotnet, legacy)
@@ -527,11 +564,13 @@ Los dashboards se cargan automáticamente desde `grafana/dashboards/`. Para aña
 **Propósito**: Rastreo distribuido
 
 **Configuración**:
+
 - Receptor OTLP: puerto 4317 (gRPC), 4318 (HTTP)
 - UI de Jaeger: puerto 16686
 - Almacenamiento: En memoria (efímero)
 
 **Rastreo Habilitado En**:
+
 - ✅ piloto-NodeJs - Instrumentación OpenTelemetry
 - ✅ piloto-Net - Instrumentación OpenTelemetry
 - ❌ piloto-0 - Sin rastreo (legacy)
@@ -543,6 +582,7 @@ Los dashboards se cargan automáticamente desde `grafana/dashboards/`. Para aña
 **Ubicación de Configuración**: `promtail/config.yml`
 
 **Características**:
+
 - Recolecta logs del socket de Docker
 - Envía a Loki
 - Descubrimiento automático de contenedores
@@ -557,6 +597,7 @@ Los dashboards se cargan automáticamente desde `grafana/dashboards/`. Para aña
 **Propósito**: Toma de decisiones tecnológicas y comparación de rendimiento
 
 **Paneles Clave**:
+
 - Comparación de tasa de solicitudes
 - Percentiles de tiempo de respuesta (p50, p95, p99)
 - Utilización de CPU por piloto
@@ -566,9 +607,10 @@ Los dashboards se cargan automáticamente desde `grafana/dashboards/`. Para aña
 - Latencia bajo estrés (MÉTRICA CLAVE)
 
 **Cuándo Usar**:
+
 - Evaluar rendimiento de pilotos
 - Validar decisiones arquitectónicas
-- Ejecutar pruebas de estrés con `scripts/EXTREME-load-test.ps1`
+- Ejecutar pruebas de estrés con `dotnet run --file scripts/EXTREME-load-test.cs`
 
 ### 2. Dashboard de Salud Operacional
 
@@ -577,6 +619,7 @@ Los dashboards se cargan automáticamente desde `grafana/dashboards/`. Para aña
 **Propósito**: Monitoreo diario del sistema
 
 **Paneles Clave**:
+
 - Disponibilidad de servicios
 - Estado de conexión de base de datos
 - Tasas de error
@@ -584,6 +627,7 @@ Los dashboards se cargan automáticamente desde `grafana/dashboards/`. Para aña
 - SLAs de tiempo de respuesta
 
 **Cuándo Usar**:
+
 - Monitoreo de operaciones diarias
 - Detección de incidentes
 - Seguimiento de cumplimiento de SLA
@@ -595,6 +639,7 @@ Los dashboards se cargan automáticamente desde `grafana/dashboards/`. Para aña
 **Propósito**: Análisis de rendimiento y planificación de capacidad
 
 **Paneles Clave**:
+
 - Rendimiento vs concurrencia
 - Saturación de CPU y memoria
 - Patrones de carga de base de datos
@@ -602,6 +647,7 @@ Los dashboards se cargan automáticamente desde `grafana/dashboards/`. Para aña
 - Límites de throughput
 
 **Cuándo Usar**:
+
 - Planificación de capacidad
 - Identificación de cuellos de botella
 - Análisis de pruebas de carga
@@ -613,12 +659,14 @@ Los dashboards se cargan automáticamente desde `grafana/dashboards/`. Para aña
 **Propósito**: Métricas de negocio y funcionales
 
 **Paneles Clave**:
+
 - Utilización de slots de vacaciones
 - Tasas de éxito de asignación
 - Disponibilidad del sistema (uptime)
 - Cumplimiento de requisitos funcionales
 
 **Cuándo Usar**:
+
 - Reportes de negocio
 - Resúmenes ejecutivos
 - Análisis de ROI

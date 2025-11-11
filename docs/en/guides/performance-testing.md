@@ -55,28 +55,32 @@ graph TB
 ```
 
 This starts:
-- ✅ Grafana (http://localhost:3001)
-- ✅ Prometheus (http://localhost:9090)
-- ✅ Jaeger (http://localhost:16686)
-- ✅ Loki (http://localhost:3100)
-- ✅ Node.js API (http://localhost:3000)
-- ✅ .NET API (http://localhost:5000)
+
+- ✅ Grafana (<http://localhost:3001>)
+- ✅ Prometheus (<http://localhost:9090>)
+- ✅ Jaeger (<http://localhost:16686>)
+- ✅ Loki (<http://localhost:3100>)
+- ✅ Node.js API (<http://localhost:3000>)
+- ✅ .NET API (<http://localhost:5000>)
 
 ### 2. Access Grafana
 
-Open http://localhost:3001
+Open <http://localhost:3001>
+
 - **Username**: admin
 - **Password**: admin
 
 ### 3. Run Benchmarks
 
 #### Node.js Benchmark
+
 ```powershell
 cd piloto-NodeJs
 docker-compose run --rm artillery run /scripts/your-test.yml
 ```
 
 #### .NET Benchmark
+
 ```powershell
 cd piloto-Net
 docker-compose run --rm artillery run /scripts/your-test.yml
@@ -85,6 +89,7 @@ docker-compose run --rm artillery run /scripts/your-test.yml
 ### 4. View Results
 
 Go to Grafana dashboards to see:
+
 - Real-time metrics comparison
 - Response times
 - Throughput (requests/second)
@@ -124,11 +129,13 @@ Go to Grafana dashboards to see:
 If you prefer manual control:
 
 ### Start Observability Stack
+
 ```bash
 docker-compose -f docker-compose.observability.yml up -d
 ```
 
 ### Start Node.js Pilot
+
 ```bash
 cd piloto-NodeJs
 docker-compose up -d
@@ -136,6 +143,7 @@ cd ..
 ```
 
 ### Start .NET Pilot
+
 ```bash
 cd piloto-Net
 docker-compose up -d
@@ -143,6 +151,7 @@ cd ..
 ```
 
 ### Stop Everything
+
 ```bash
 # Stop pilots
 cd piloto-NodeJs && docker-compose down && cd ..
@@ -166,8 +175,9 @@ The shared Grafana instance includes dashboards for comprehensive performance mo
      - 🔀 **Concurrency Architecture**: ThreadPool scaling (. NET) vs Event loop (Node.js)
      - 📊 **Efficiency per Core**: Requests/s per % CPU used
      - 🚀 **Latency Under Stress** (p95/p99): **KEY METRIC** - .NET maintains 100-200ms, Node.js degrades to 500-1000ms under load
-   - **Test Script**: `scripts/EXTREME-load-test.ps1` (100 concurrent workers)
-   - **Recommendation**: ✅ Use this dashboard to validate .NET's performance advantages
+
+- **Test Script**: `dotnet run --file scripts/EXTREME-load-test.cs` (100 concurrent workers)
+- **Recommendation**: ✅ Use this dashboard to validate .NET's performance advantages
 
 2. **Operational Health Dashboard**
    - Daily system monitoring
@@ -190,7 +200,7 @@ The shared Grafana instance includes dashboards for comprehensive performance mo
 
 ### Creating Custom Dashboards
 
-1. Access Grafana at http://localhost:3001
+1. Access Grafana at <http://localhost:3001>
 2. Click "+" → "Dashboard"
 3. Add panel
 4. Select data source: Prometheus
@@ -201,12 +211,14 @@ The shared Grafana instance includes dashboards for comprehensive performance mo
 ### Example Queries
 
 **Compare request rates:**
+
 ```promql
 rate(http_requests_total{pilot="nodejs"}[5m])
 rate(http_requests_total{pilot="dotnet"}[5m])
 ```
 
 **Compare response times (p95):**
+
 ```promql
 histogram_quantile(0.95,
   rate(http_request_duration_seconds_bucket{pilot="nodejs"}[5m])
@@ -221,11 +233,13 @@ histogram_quantile(0.95,
 ### Services Not Starting
 
 **Check if observability network exists:**
+
 ```bash
 docker network ls | grep observability
 ```
 
 If not, create it:
+
 ```bash
 docker network create observability
 ```
@@ -233,24 +247,26 @@ docker network create observability
 ### Grafana Shows No Data
 
 1. Check if Prometheus is scraping targets:
-   - Go to http://localhost:9090/targets
+   - Go to <http://localhost:9090/targets>
    - Verify all targets are "UP"
 
 2. Check if APIs are exposing metrics:
-   - Node.js: http://localhost:3000/metrics
-   - .NET: http://localhost:5000/metrics
+   - Node.js: <http://localhost:3000/metrics>
+   - .NET: <http://localhost:5000/metrics>
 
 ### Port Conflicts
 
 If ports are already in use:
 
 **Change Grafana port** (edit `docker-compose.observability.yml`):
+
 ```yaml
 grafana:
   ports: ["3002:3000"]  # Changed from 3001
 ```
 
 **Change API ports** (edit pilot docker-compose):
+
 ```yaml
 # Node.js
 api:
@@ -266,11 +282,13 @@ api:
 To limit resource consumption:
 
 **For Docker Desktop:**
+
 - Settings → Resources
 - Adjust CPU/Memory limits
 
 **For individual services:**
 Edit docker-compose with deploy limits:
+
 ```yaml
 api:
   deploy:
@@ -285,6 +303,7 @@ api:
 ### 1. Warm-up Period
 
 Always include a warm-up before measuring:
+
 ```yaml
 # Artillery config
 config:
@@ -307,6 +326,7 @@ config:
 ### 3. Multiple Runs
 
 Take average of at least 3 runs:
+
 ```powershell
 for ($i = 1; $i -le 3; $i++) {
     Write-Host "Run $i of 3"
@@ -318,6 +338,7 @@ for ($i = 1; $i -le 3; $i++) {
 ### 4. Monitor System Metrics
 
 Watch for:
+
 - CPU saturation (>80% sustained)
 - Memory pressure (swapping)
 - Disk I/O bottlenecks
@@ -331,17 +352,19 @@ To validate .NET's performance advantages under realistic concurrent load:
 
 ```powershell
 # Run the extreme load test
-pwsh scripts/EXTREME-load-test.ps1
+dotnet run --file scripts/EXTREME-load-test.cs
 ```
 
 **What this test does:**
+
 - Launches 100 concurrent workers (50 per pilot)
 - Runs for 3 minutes with maximum stress
 - Resets quotas every 20 seconds to maintain load
 - Generates real-time metrics in Grafana
 
 **What to observe in Grafana:**
-1. Open http://localhost:3002 (Grafana for both pilots)
+
+1. Open <http://localhost:3002> (Grafana for both pilots)
 2. Navigate to "Node.js vs .NET Comparative Analysis" dashboard
 3. Watch the last 4 panels showing .NET's advantages:
    - Multi-core CPU utilization
@@ -350,6 +373,7 @@ pwsh scripts/EXTREME-load-test.ps1
    - Efficiency per CPU core
 
 **Expected Results:**
+
 - .NET: Stable 100-200ms p95 latency throughout
 - Node.js: Degrades to 500-1000ms p95 latency under stress
 - .NET: Uses multiple CPU cores effectively
@@ -358,12 +382,14 @@ pwsh scripts/EXTREME-load-test.ps1
 ### Interpreting Results
 
 **✅ .NET Wins When:**
+
 - Latency p95/p99 stays low under stress
 - CPU usage scales across multiple cores
 - ThreadPool grows to handle load (10-50+ threads)
 - Throughput remains stable despite high concurrency
 
 **⚠️ Node.js Limitations:**
+
 - Single thread becomes bottleneck
 - Latency degrades significantly under stress
 - CPU capped at ~1 core usage
@@ -374,6 +400,7 @@ pwsh scripts/EXTREME-load-test.ps1
 **Based on comprehensive stress testing:**
 
 ✅ **.NET is recommended for production** because:
+
 1. **Latency stability under concurrent load** - 5-10X better than Node.js under stress
 2. **Multi-core utilization** - Better hardware ROI
 3. **Scalable architecture** - ThreadPool handles concurrency gracefully

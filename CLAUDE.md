@@ -409,101 +409,110 @@ docker-compose up artillery
 
 ## Scripts de automatización y testing
 
-El proyecto incluye scripts para benchmarking, testing y gestión de datos. **Migración PowerShell → C# (2025-11-09)**: El piloto-Net ahora usa scripts C# (.csx) con dotnet-script para mejor integración con .NET 10 + C# 13.
+El proyecto incluye scripts para benchmarking, testing y gestión de datos. **Migración PowerShell → C# (2025-11-11)**: El piloto-Net ahora usa aplicaciones C# de archivo único (`.cs`) ejecutadas con `dotnet run --file`, integrando las utilidades compartidas en la librería `Shared/ScriptSupport`. El piloto-NodeJs comenzó la misma transición y ya cuenta con scripts `.cs` canónicos (`test-api.cs`, `test-api-extended.cs`, `initialize-test-data.cs`, `reset-test-data.cs`, `monitor-system.cs`) más una librería compartida análoga bajo `piloto-NodeJs/scripts/Shared/ScriptSupport`.
 
-### Scripts raíz (9 scripts PowerShell)
+### Scripts raíz (migración PowerShell → C# en curso)
 
 #### Benchmarking cruzado
 
-- **`scripts/start-benchmarks.ps1`**: ⭐ Script principal de inicio de benchmarks y observabilidad
-- **`scripts/benchmark-nodejs.ps1`**: Benchmark completo piloto Node.js
-- **`scripts/benchmark-dotnet.ps1`**: Benchmark completo piloto .NET
-- **`scripts/run-benchmarks-comparison.ps1`**: Comparación automatizada entre pilotos
+- **`scripts/start-benchmarks.cs`**: ⭐ Script principal de inicio de benchmarks y observabilidad
+- **`scripts/benchmark-nodejs.cs`**: Benchmark completo piloto Node.js
+- **`scripts/benchmark-dotnet.cs`**: Benchmark completo piloto .NET
+- **`scripts/run-benchmarks-comparison.cs`**: Comparación automatizada entre pilotos
 
 #### Testing de carga
 
-- **`scripts/EXTREME-load-test.ps1`**: ⭐ Prueba de estrés extremo (usado en docs/observability)
-- **`scripts/generate-load-all-pilots.ps1`**: Generación de carga multi-piloto
+- **`scripts/EXTREME-load-test.cs`**: ⭐ Prueba de estrés extremo (usado en docs/observability)
+- **`scripts/generate-load-all-pilots.cs`**: Generación de carga multi-piloto
 
 #### Análisis y utilidades
 
-- **`scripts/compare-results.ps1`**: Comparación y análisis de resultados de benchmarks
+- **`scripts/compare-results.cs`**: Comparación y análisis de resultados de benchmarks
 - **`scripts/update_dashboards.py`**: Actualización de dashboards Grafana con etiquetas de piloto
 
 ### Scripts por piloto
 
-#### piloto-0 (Implementación base) - PowerShell
+#### piloto-0 (Implementación base) - C# (`dotnet run`)
 
-- **`piloto-0/scripts/test-api.ps1`**: Testing de API de la implementación base
+- **`piloto-0/scripts/test-api.cs`**: Testing de API que documenta fallos conocidos (idempotencia, overbooking)
+- **`piloto-0/scripts/Shared/ScriptSupport/`**: Librería compartida con utilidades HTTP y Docker para MongoDB
 
-#### piloto-NodeJs - PowerShell (9 scripts)
+#### piloto-NodeJs - Migración en curso (C# + PowerShell)
 
-**Benchmarking (scripts/):**
+**Infraestructura C# (desde 2025-11-11):**
+
+- **`scripts/test-api.cs`**: ⭐ CANÓNICO - Validación de API (equivalente al flujo de piloto-Net)
+- **`scripts/test-api-extended.cs`**: ⭐ CANÓNICO - Pruebas extendidas de concurrencia e idempotencia
+- **`scripts/initialize-test-data.cs`**: ⭐ CANÓNICO - Inicializar datos de prueba (MySQL)
+- **`scripts/reset-test-data.cs`**: ⭐ CANÓNICO - Resetear datos de prueba (MySQL)
+- **`scripts/monitor-system.cs`**: ⭐ CANÓNICO - Monitor en tiempo real durante benchmarks
+- **`scripts/Shared/ScriptSupport/`**: Librería compartida (`ScriptGlobals`, `DockerHelpers`, `TestRunner`)
+
+**Benchmarking (scripts/ PowerShell):**
 
 - **`benchmark-performance-v2.ps1`**: ⭐ CANÓNICO - Benchmark comprehensivo (usar este)
-- **`benchmark-nodejs-optimized.ps1`**: ⭐ CANÓNICO - Benchmark optimizado
+- **`benchmark-nodejs-optimized.cs`**: ⭐ CANÓNICO - Benchmark optimizado
 
-**Testing (scripts/):**
+**Testing adicional (legado en `.backup/20251111_legacy_scripts`):**
 
-- **`test-api.ps1`**: ⭐ CANÓNICO - Validación de API
-- **`test-api-extended-fixed.ps1`**: ⭐ CANÓNICO - Tests extendidos de API
-
-**Utilidades (scripts/):**
-
-- **`reset-test-data.ps1`**: Resetear datos de prueba
-- **`initialize-test-data.ps1`**: Inicializar datos de prueba
-- **`monitor-system.ps1`**: Monitorización del sistema
-- **`update-observability.ps1`**: Actualizar configuración de observabilidad
+- **`test-api.ps1`**: Copia histórica para comparaciones puntuales (ahora almacenada en backup)
+- **`test-api-extended.ps1`**: Stub PowerShell preservado en backup; redirige a `test-api-extended.cs`
 
 **Tests rápidos (tests/scripts/):**
 
-- **`benchmark-simple.ps1`**: ⭐ CANÓNICO - Benchmark rápido para tests (diferente del de scripts/)
+- **`benchmark-simple.ps1`**: ⭐ CANÓNICO - Benchmark rápido para tests (diferente del de `scripts/`)
 
-#### piloto-Net - C# Scripts (.csx) con dotnet-script
+**Utilidades (scripts/):**
 
-**Fecha migración**: 2025-11-09
+- **`reset-test-data.cs`**: ⭐ Resetear datos de prueba (el stub `reset-test-data.ps1` imprime aviso)
+- **`initialize-test-data.cs`**: ⭐ Inicializar datos de prueba (el stub `initialize-test-data.ps1` imprime aviso)
+- **`monitor-system.cs`**: ⭐ Monitorización del sistema (el stub `monitor-system.ps1` imprime aviso)
+- **`update-observability.cs`**: Actualizar configuración de observabilidad (reinicios, build opcional)
+
+#### piloto-Net - Aplicaciones C# de archivo único (`dotnet run --file`)
+
+**Fecha migración**: 2025-11-11
 **PowerShell scripts movidos a**: `.backup/scripts-ps1-20251109/`
-**Herramienta**: [dotnet-script](https://github.com/dotnet-script/dotnet-script) v1.6.0
-**Beneficios**: Mejor integración .NET 10 + C# 13, top-level statements, async/await nativo, fuertemente tipado
+**Infraestructura**: Librería compartida `piloto-Net/scripts/Shared/ScriptSupport`
+**Beneficios**: Tooling oficial .NET 10 + C# 14, top-level statements, async/await nativo, tipado fuerte, sin dependencia de herramientas externas
 
 **Testing y validación (scripts/):**
 
-- **`test-api.csx`**: ⭐ CANÓNICO - Validación de API (8 tests: health, day, week, idempotency)
-- **`test-api-extended.csx`**: ⭐ CANÓNICO - Tests de concurrencia (12 tests: race conditions, límites de slots)
-- **`test-api-dotnet.csx`**: Tests SQLite específicos (pendiente revisión)
+- **`test-api.cs`**: ⭐ CANÓNICO - Validación de API (8 tests: health, day, week, idempotency)
+- **`test-api-extended.cs`**: ⭐ CANÓNICO - Tests de concurrencia (12 tests: race conditions, límites de slots)
+- **`test-api-dotnet.cs`**: Tests de integración específicos piloto-Net
 
 **Utilidades de datos (scripts/):**
 
-- **`reset-test-data.csx`**: ⭐ Resetear datos de prueba (PostgreSQL)
-- **`initialize-test-data.csx`**: ⭐ Inicializar datos de prueba
-- **`generate-dev-cert.csx`**: ⭐ Generar certificados HTTPS de desarrollo
+- **`reset-test-data.cs`**: ⭐ Resetear datos de prueba (PostgreSQL)
+- **`initialize-test-data.cs`**: ⭐ Inicializar datos de prueba
+- **`generate-dev-cert.cs`**: ⭐ Generar certificados HTTPS de desarrollo
 
 **Benchmarking (scripts/):**
 
-- **`benchmark-simple.csx`**: ⚠️ Migrado (errores de compilación - pendiente)
-- **`benchmark-optimized.csx`**: ⚠️ Migrado (errores de compilación - pendiente)
-- **`run-benchmarks.csx`**: ⚠️ Migrado (errores de compilación - pendiente)
+- **`benchmark-simple.cs`**: Benchmark ligero de smoke testing
+- **`benchmark-optimized.cs`**: Benchmark completo optimizado
+- **`run-benchmarks.cs`**: Orquestación y comparación .NET vs Node
 
-**Helpers compartidos (scripts/Shared/):**
+**Helpers compartidos (`scripts/Shared/ScriptSupport/`):**
 
-- **`TestHelpers.csx`**: Funciones de testing (ApiPost, TestRunner, NewEmployeeHex)
-- **`DockerHelpers.csx`**: Funciones Docker (PostgreSqlQuery, container management)
+- **`ScriptSupport.csproj`**: Librería común (.NET 10)
+- **`ScriptGlobals.cs`**: Configuración, DI ligera y helpers de HTTP
+- **`DockerHelpers.cs`**: Utilidades Docker/PostgreSQL
+- **`TestRunner.cs`** y amigos: Reporting de resultados, auditoría, medición de latencia
 
 **Ejecutar scripts C#:**
 
 ```bash
-# Instalar dotnet-script (una sola vez)
-dotnet tool install -g dotnet-script
+# Desde la raíz del repositorio
+dotnet run --file piloto-Net/scripts/test-api.cs -- --base-url https://localhost:5299
 
-# Ejecutar script
+# Desde el directorio de scripts
 cd piloto-Net/scripts
-dotnet script test-api.csx
-dotnet script test-api-extended.csx
-dotnet script reset-test-data.csx
+dotnet run --file test-api.cs -- --base-url https://localhost:5299
 
-# Cargar helpers compartidos (automático via #load)
-#load "Shared/TestHelpers.csx"
-#load "Shared/DockerHelpers.csx"
+# Argumentos adicionales se pasan tras --
+dotnet run --file run-benchmarks.cs -- --duration 60s --pilots dotnet,node
 ```
 
 **Logro importante durante migración (commit 7097099):**
@@ -512,7 +521,7 @@ Durante la migración se descubrió y corrigió un **race condition crítico** e
 
 - **Problema**: Solicitudes concurrentes podían exceder el límite variable de slots por día
 - **Solución**: PostgreSQL advisory locks (`pg_advisory_xact_lock()`) para crear mutex por (period, dept, day)
-- **Resultado**: test-api-extended.csx ahora pasa 12/12 tests perfectamente
+- **Resultado**: `test-api-extended.cs` ahora pasa 12/12 tests perfectamente
 - **Implementado en**: VacationRepository.cs:101-169
 - **Verificado también en**: piloto-NodeJs (allocation.service.ts) con estrategia similar
 - **Documentado en**: `.backup/scripts-ps1-20251109/README.md`
@@ -521,23 +530,23 @@ Durante la migración se descubrió y corrigió un **race condition crítico** e
 
 **Benchmarking:**
 
-1. **Comparación entre pilotos**: Usar `scripts/run-benchmarks-comparison.ps1`
+1. **Comparación entre pilotos**: Usar `scripts/run-benchmarks-comparison.cs`
 2. **Benchmark individual Node.js**: Usar `piloto-NodeJs/scripts/benchmark-performance-v2.ps1`
-3. **Benchmark individual .NET**: Usar `piloto-Net/scripts/benchmark-optimized.csx` (cuando se arreglen errores de compilación)
-4. **Test rápido**: Usar `piloto-{X}/tests/scripts/benchmark-simple.{ps1|csx}`
+3. **Benchmark individual .NET**: Usar `piloto-Net/scripts/benchmark-optimized.cs`
+4. **Test rápido**: Usar `piloto-{X}/tests/scripts/benchmark-simple.{ps1|cs}`
 
 **Testing:**
 
 1. **Validación de API Node.js**: `piloto-NodeJs/scripts/test-api.ps1`
-2. **Validación de API .NET**: `piloto-Net/scripts/test-api.csx`
+2. **Validación de API .NET**: `piloto-Net/scripts/test-api.cs`
 3. **Tests extendidos Node.js**: `piloto-NodeJs/scripts/test-api-extended-fixed.ps1`
-4. **Tests extendidos .NET**: `piloto-Net/scripts/test-api-extended.csx`
+4. **Tests extendidos .NET**: `piloto-Net/scripts/test-api-extended.cs`
 
 **Datos de prueba:**
 
 1. **Resetear Node.js**: `piloto-NodeJs/scripts/reset-test-data.ps1`
-2. **Resetear .NET**: `piloto-Net/scripts/reset-test-data.csx`
-3. **Inicializar**: Usar `initialize-test-data.{ps1|csx}` en scripts/ del piloto
+2. **Resetear .NET**: `piloto-Net/scripts/reset-test-data.cs`
+3. **Inicializar**: Usar `initialize-test-data.{ps1|cs}` en scripts/ del piloto
 
 ### Scripts movidos a backup
 
@@ -552,21 +561,22 @@ Durante la migración se descubrió y corrigió un **race condition crítico** e
 
 | PowerShell Script | C# Script | Estado |
 |---|---|---|
-| `test-api.ps1` | `test-api.csx` | ✅ Migrado & Testeado (8/8 passing) |
-| `test-api-extended.ps1` | `test-api-extended.csx` | ✅ Migrado & Testeado (12/12 passing) |
-| `test-api-dotnet.ps1` | `test-api-dotnet.csx` | ✅ Migrado & Testeado (8/8 passing) |
-| `reset-test-data.ps1` | `reset-test-data.csx` | ✅ Migrado & Testeado |
-| `initialize-test-data.ps1` | `initialize-test-data.csx` | ✅ Migrado & Testeado |
-| `generate-dev-cert.ps1` | `generate-dev-cert.csx` | ✅ Migrado & Testeado |
-| `benchmark-simple.ps1` | `benchmark-simple.csx` | ✅ Migrado & Funcionando |
-| `benchmark-optimized.ps1` | `benchmark-optimized.csx` | ✅ Migrado & Funcionando |
-| `run-benchmarks.ps1` | `run-benchmarks.csx` | ✅ Migrado & Funcionando |
+| `test-api.ps1` | `test-api.cs` | ✅ Migrado & Testeado (8/8 passing) |
+| `test-api-extended.ps1` | `test-api-extended.cs` | ✅ Migrado & Testeado (12/12 passing) |
+| `test-api-dotnet.ps1` | `test-api-dotnet.cs` | ✅ Migrado & Testeado (8/8 passing) |
+| `reset-test-data.ps1` | `reset-test-data.cs` | ✅ Migrado & Testeado |
+| `initialize-test-data.ps1` | `initialize-test-data.cs` | ✅ Migrado & Testeado |
+| `generate-dev-cert.ps1` | `generate-dev-cert.cs` | ✅ Migrado & Testeado |
+| `benchmark-simple.ps1` | `benchmark-simple.cs` | ✅ Migrado & Funcionando |
+| `benchmark-optimized.ps1` | `benchmark-optimized.cs` | ✅ Migrado & Funcionando |
+| `run-benchmarks.ps1` | `run-benchmarks.cs` | ✅ Migrado & Funcionando |
 
 **Migración completada 100% (9/9 scripts funcionales)**
 
 **Cambios clave durante migración:**
 
 **Phase 1:**
+
 1. **PostgreSQL Fixes**: Fixed `decode()` usage - columns are TEXT, not bytea
 2. **Container Names**: Updated from `piloto-net-*-1` to `dotnet-*`
 3. **JSON Casing**: Fixed property casing (lowercase `status` instead of `Status`)
@@ -577,7 +587,7 @@ Durante la migración se descubrió y corrigió un **race condition crítico** e
 6. **Dynamic to Strong Typing**: Replaced `dynamic` with `TestConfig` class in benchmarks
 7. **Response Time Tracking**: Added `ResponseTime` property to `ApiResponse` with `Stopwatch`
 8. **HTTPS Support**: Updated all URLs from HTTP to HTTPS (port 5000)
-9. **Test Fixes**: Fixed test-api-dotnet.csx from SQLite to PostgreSQL (8/8 passing)
+9. **Test Fixes**: Fixed test-api-dotnet.cs from SQLite to PostgreSQL (8/8 passing)
 
 ### Reglas de mantenimiento de scripts
 
@@ -585,9 +595,9 @@ Durante la migración se descubrió y corrigió un **race condition crítico** e
 2. **NO crear scripts -fixed**: Arreglar el original y commitear
 3. **NO crear scripts debug-***: Usar debugger del IDE o añadir logging temporal
 4. **SÍ documentar propósito**: Añadir comentario al inicio del script
-5. **SÍ nombrar claramente**: `{propósito}-{variante}.{ps1|csx}` (ej: `benchmark-optimized.csx`)
+5. **SÍ nombrar claramente**: `{propósito}-{variante}.{ps1|cs}` (ej: `benchmark-optimized.cs`)
 6. **SÍ limpiar periódicamente**: Mover scripts obsoletos a `.backup/scripts-{fecha}/`
-7. **Para piloto-Net**: Preferir C# scripts (.csx) sobre PowerShell para mejor integración con .NET 10
+7. **Para piloto-Net**: Preferir aplicaciones C# de archivo único (.cs) ejecutadas con `dotnet run --file`
 
 ## Observabilidad y monitoreo
 

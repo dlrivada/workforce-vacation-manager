@@ -70,8 +70,8 @@ This project evaluates modern technology stacks for a high-concurrency vacation 
 
 This project includes **30+ PowerShell scripts** for:
 
-- Benchmarking (`benchmark-*.ps1`, `run-benchmarks-comparison.ps1`)
-- Load testing (`EXTREME-load-test.ps1`, `test-api.ps1`)
+- Benchmarking (`benchmark-*.cs`, `run-benchmarks-comparison.cs`)
+- Load testing (`EXTREME-load-test.cs`, `test-api.ps1`)
 - Data management (`initialize-test-data.ps1`, `reset-test-data.ps1`)
 - Coverage reporting (`run-coverage-local.ps1`)
 
@@ -478,7 +478,7 @@ docker-compose run --rm artillery run opening-window.yml  # Opening day scenario
 
 ```bash
 # Run extreme concurrent load test across all pilots
-pwsh scripts/EXTREME-load-test.ps1
+dotnet run --file scripts/EXTREME-load-test.cs
 
 # Monitor results in Grafana
 # http://localhost:3002 - "Node.js vs .NET Comparative Analysis" dashboard
@@ -524,7 +524,7 @@ For detailed testing procedures and reference:
 | **Concurrency Model** | Single-threaded | ThreadPool (10-50+ threads) | **.NET** |
 | **Latency Stability** | Degrades under stress | Remains stable | **.NET** |
 
-**Test Script:** `scripts/EXTREME-load-test.ps1`
+**Test Script:** `scripts/EXTREME-load-test.cs`
 **Monitoring Dashboard:** Grafana at <http://localhost:3002> - "Node.js vs .NET Comparative Analysis"
 
 ### Recommendation
@@ -600,7 +600,7 @@ MIT License — see [LICENSE](./LICENSE).
 ## Next Steps
 
 1. **Review** [Executive Summary](./docs/en/executive/EXECUTIVE_SUMMARY.md) for comprehensive decision analysis
-2. **Run stress test** `pwsh scripts/EXTREME-load-test.ps1` to validate .NET advantages
+2. **Run stress test** `dotnet run --file scripts/EXTREME-load-test.cs` to validate .NET advantages
 3. **Monitor in Grafana** <http://localhost:3002> - "Node.js vs .NET Comparative Analysis" dashboard
 4. **Review** [Performance Results](./docs/en/benchmarks/PERFORMANCE_RESULTS.md) for detailed metrics
 
@@ -648,8 +648,8 @@ Este proyecto evalúa stacks tecnológicos modernos para un sistema de asignaci�
 
 Este proyecto incluye **más de 30 scripts PowerShell** para:
 
-- Benchmarking (`benchmark-*.ps1`, `run-benchmarks-comparison.ps1`)
-- Pruebas de carga (`EXTREME-load-test.ps1`, `test-api.ps1`)
+- Benchmarking (`benchmark-*.cs`, `run-benchmarks-comparison.cs`)
+- Pruebas de carga (`EXTREME-load-test.cs`, `test-api.ps1`)
 - Gestión de datos (`initialize-test-data.ps1`, `reset-test-data.ps1`)
 - Reportes de cobertura (`run-coverage-local.ps1`)
 
@@ -933,14 +933,14 @@ dotnet test                                 # Todas las pruebas (258 tests: unit
 dotnet test --collect:"XPlat Code Coverage" # Generar reporte de cobertura (84.1% cobertura de líneas)
 cd ../scripts
 pwsh ./test-api.ps1                        # Pruebas de integración de API
-pwsh ./EXTREME-load-test.ps1               # Pruebas de estrés
+dotnet run --file EXTREME-load-test.cs     # Pruebas de estrés
 ```
 
 ### Pruebas de Estrés (Ambos)
 
 ```bash
 # Ejecutar prueba de carga concurrente extrema
-pwsh scripts/EXTREME-load-test.ps1
+dotnet run --file scripts/EXTREME-load-test.cs
 ```
 
 ---
@@ -965,7 +965,7 @@ pwsh scripts/EXTREME-load-test.ps1
 | **Modelo de Concurrencia** | Un solo hilo | ThreadPool (10-50+ hilos) | **.NET** |
 | **Estabilidad de Latencia** | Se degrada bajo estrés | Permanece estable | **.NET** |
 
-**Script de Prueba:** `scripts/EXTREME-load-test.ps1`
+**Script de Prueba:** `scripts/EXTREME-load-test.cs`
 **Dashboard de Monitoreo:** Grafana en <http://localhost:3002> - "Node.js vs .NET Comparative Analysis"
 
 ### Recomendación
@@ -1041,7 +1041,7 @@ Licencia MIT — ver [LICENSE](./LICENSE).
 ## Próximos Pasos
 
 1. **Revisar** [Resumen Ejecutivo](./docs/es/executive/RESUMEN_EJECUTIVO.md) para análisis de decisión comprehensivo
-2. **Ejecutar prueba de estrés** `pwsh scripts/EXTREME-load-test.ps1` para validar ventajas de .NET
+2. **Ejecutar prueba de estrés** `dotnet run --file scripts/EXTREME-load-test.cs` para validar ventajas de .NET
 3. **Monitorear en Grafana** <http://localhost:3002> - dashboard "Node.js vs .NET Comparative Analysis"
 4. **Revisar** [Resultados de Rendimiento](./docs/en/benchmarks/PERFORMANCE_RESULTS.md) para métricas detalladas
 

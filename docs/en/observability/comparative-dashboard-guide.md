@@ -4,7 +4,7 @@
 
 **Access:** <http://localhost:3002> → "Node.js vs .NET Comparative Analysis"
 
-**Recommended Test:** `pwsh scripts/EXTREME-load-test.ps1`
+**Recommended Test:** `dotnet run --file scripts/EXTREME-load-test.cs`
 
 ---
 
@@ -504,7 +504,7 @@ cd ..
 ### 3. Run Stress Test
 
 ```powershell
-pwsh scripts/EXTREME-load-test.ps1
+dotnet run --file scripts/EXTREME-load-test.cs
 ```
 
 **What the test does:**

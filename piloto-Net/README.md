@@ -379,6 +379,7 @@ Health check endpoint
 ### Comprehensive Test Suite (322 Tests)
 
 **Total: 322 tests across all layers**
+
 - 290 backend tests (xUnit)
 - 24 Blazor frontend tests (bUnit)
 - 8 React frontend tests (Vitest)
@@ -465,11 +466,11 @@ pwsh ./test-api-extended.ps1
 
 ### Stress Testing
 
-```powershell
+```bash
 # Extreme concurrent load test (100 workers)
 # Demonstrates .NET's superior concurrency performance
 cd scripts
-pwsh ./EXTREME-load-test.ps1
+dotnet run --file EXTREME-load-test.cs
 
 # Monitor results in Grafana
 open http://localhost:3002
@@ -596,7 +597,7 @@ piloto-Net/
 │   └── Integration/         # Integration tests
 ├── scripts/
 │   ├── test-api.ps1         # API validation
-│   └── EXTREME-load-test.ps1 # Stress testing
+│   └── EXTREME-load-test.cs # Stress testing
 ├── docker-compose.yml       # Service orchestration
 └── VacationsPilot.csproj   # Project file
 ```
@@ -805,7 +806,7 @@ This is an **internal pilot project** for technical evaluation.
 
 **This pilot is RECOMMENDED for production deployment.**
 
-1. **Validate Performance** - Run `pwsh scripts/EXTREME-load-test.ps1` to see .NET advantages
+1. **Validate Performance** - Run `dotnet run --file scripts/EXTREME-load-test.cs` to see .NET advantages
 2. **Review Architecture** - Study the ThreadPool concurrency model
 3. **Plan Migration** - Design transition from legacy system
 4. **Deploy to Production** - Follow deployment checklist above
@@ -1188,6 +1189,7 @@ Endpoint de verificación de salud
 ### Suite de Tests Comprehensiva (322 Tests)
 
 **Total: 322 tests en todas las capas**
+
 - 290 tests backend (xUnit)
 - 24 tests frontend Blazor (bUnit)
 - 8 tests frontend React (Vitest)
@@ -1278,7 +1280,7 @@ pwsh ./test-api-extended.ps1
 # Prueba de carga concurrente extrema (100 workers)
 # Demuestra el rendimiento de concurrencia superior de .NET
 cd scripts
-pwsh ./EXTREME-load-test.ps1
+dotnet run --file EXTREME-load-test.cs
 
 # Monitorear resultados en Grafana
 open http://localhost:3002
@@ -1405,7 +1407,7 @@ piloto-Net/
 │   └── Integration/         # Pruebas de integración
 ├── scripts/
 │   ├── test-api.ps1         # Validación de API
-│   └── EXTREME-load-test.ps1 # Pruebas de estrés
+│   └── EXTREME-load-test.cs # Pruebas de estrés
 ├── docker-compose.yml       # Orquestación de servicios
 └── VacationsPilot.csproj   # Archivo de proyecto
 ```
@@ -1614,7 +1616,7 @@ Este es un **proyecto piloto interno** para evaluación técnica.
 
 **Este piloto es RECOMENDADO para despliegue en producción.**
 
-1. **Validar Rendimiento** - Ejecutar `pwsh scripts/EXTREME-load-test.ps1` para ver ventajas de .NET
+1. **Validar Rendimiento** - Ejecutar `dotnet run --file scripts/EXTREME-load-test.cs` para ver ventajas de .NET
 2. **Revisar Arquitectura** - Estudiar el modelo de concurrencia ThreadPool
 3. **Planificar Migración** - Diseñar transición desde sistema legacy
 4. **Desplegar a Producción** - Seguir checklist de despliegue arriba

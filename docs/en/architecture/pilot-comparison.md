@@ -68,6 +68,7 @@ graph TB
 ```
 
 **Technologies:**
+
 - **Node.js + Express.js**: Single-threaded event loop architecture
 - **Pug Templates**: SSR (Server-Side Rendering) frontend with 3 tabs (Worker, HR, Admin)
 - **MongoDB**: NoSQL document database without schema enforcement
@@ -75,6 +76,7 @@ graph TB
 - **Port 3001**: API and frontend on same port (SSR)
 
 **Characteristics:**
+
 - Simple, minimal implementation
 - Basic frontend with Bootstrap 5
 - No slot-based allocation (legacy approach)
@@ -98,12 +100,14 @@ graph TB
 ```
 
 **Technologies:**
+
 - **TypeScript**: Static typing for improved code quality
 - **TypeORM**: Full-featured ORM with migration support
 - **MySQL 8.0**: Mature, widely-adopted relational database
 - **React + Vite**: Modern frontend with fast development experience
 
 **Characteristics:**
+
 - Type-safe codebase
 - Database migrations for schema management
 - Comprehensive testing (32 tests)
@@ -130,6 +134,7 @@ graph TB
 ```
 
 **Technologies:**
+
 - **C# 13 + .NET 9**: Compiled, statically-typed language with modern features
 - **ASP.NET Core**: Cross-platform, high-performance web framework
 - **Dapper**: Lightweight micro-ORM with raw SQL control
@@ -139,6 +144,7 @@ graph TB
 - **React (alternative)**: JavaScript frontend alternative for comparison (port 5175)
 
 **Characteristics:**
+
 - Compiled code with JIT/AOT optimization
 - HTTP/3 (QUIC) support for improved network performance
 - Multi-threaded ThreadPool architecture
@@ -179,6 +185,7 @@ graph TB
 #### piloto-0 (Problematic)
 
 **Approach:** Simple SELECT + UPDATE pattern
+
 ```javascript
 // PROBLEMATIC CODE - Race conditions possible
 const slot = await Slot.findOne({ day, status: 'AVAILABLE' });
@@ -189,6 +196,7 @@ if (slot) {
 ```
 
 **Issues:**
+
 - No database-level locking
 - Read and write happen separately
 - Multiple requests can read the same slot
@@ -197,6 +205,7 @@ if (slot) {
 #### piloto-NodeJs (Correct)
 
 **Approach:** Pessimistic locking with transactions
+
 ```typescript
 // Node.js - TypeORM with pessimistic locking
 const queryRunner = this.dataSource.createQueryRunner();
@@ -218,6 +227,7 @@ await queryRunner.commitTransaction();
 ```
 
 **Benefits:**
+
 - Database-level row locking
 - Atomic read + write operation
 - Clear error when no slots available
@@ -226,6 +236,7 @@ await queryRunner.commitTransaction();
 #### piloto-Net (Optimal)
 
 **Approach:** Same locking pattern + multi-threading
+
 ```csharp
 // .NET - Dapper with explicit SQL control
 using var connection = new NpgsqlConnection(_connectionString);
@@ -254,6 +265,7 @@ await transaction.CommitAsync();
 ```
 
 **Benefits:**
+
 - Same correctness guarantees as Node.js
 - ThreadPool scales across multiple CPU cores
 - Lower latency under high concurrency
@@ -290,17 +302,20 @@ flowchart TD
 ```
 
 **Error Responses (All Pilots):**
+
 - `200 OK`: Allocation successful
 - `400 Bad Request`: Invalid input (missing fields, invalid dates)
 - `409 Conflict`: No slots available (expected under high demand)
 - `500 Internal Server Error`: Unexpected system errors
 
 **piloto-0 Issues:**
+
 - Silent failures (no clear error codes)
 - Inconsistent responses
 - No correlation IDs for debugging
 
 **piloto-NodeJs & piloto-Net:**
+
 - Clear HTTP status codes
 - Correlation IDs in all responses
 - Structured error messages
@@ -337,6 +352,7 @@ sequenceDiagram
 ```
 
 **Why this pattern works:**
+
 1. `FOR UPDATE` locks the selected row until transaction completes
 2. `SKIP LOCKED` tells other transactions to skip locked rows
 3. Each transaction gets a different unlocked slot
@@ -385,6 +401,7 @@ await queryRunner.manager.save(IdempotencyKey, {
 ```
 
 **Characteristics:**
+
 - Persistent across API restarts
 - Grows over time (cleanup needed)
 - Slower lookup (database query)
@@ -411,6 +428,7 @@ await _redisCache.SetAsync(
 ```
 
 **Characteristics:**
+
 - Automatic expiration (24 hours)
 - Fast in-memory lookup
 - Lost on Redis restart (acceptable for idempotency)
@@ -435,12 +453,14 @@ stateDiagram-v2
 ```
 
 **Implementation Steps:**
+
 1. **Phase 1:** Lock and mark all 7 days as `HELD` with 60-second timeout
 2. **Validation:** If any day fails to lock, rollback entire transaction
 3. **Phase 2:** Convert all `HELD` slots to `ALLOCATED` in single transaction
 4. **Safety:** Background job releases `HELD` slots after timeout
 
 **Why two phases:**
+
 - Prevents partial week allocations
 - Atomic all-or-nothing semantics
 - Safe timeout mechanism
@@ -478,9 +498,10 @@ graph TD
 #### Grafana Observability - Extreme Concurrent Load
 
 **Test Configuration:**
+
 - 100 concurrent workers (50 per pilot)
 - 3 minutes duration
-- Test script: `scripts/EXTREME-load-test.ps1`
+- Test script: `dotnet run --file scripts/EXTREME-load-test.cs`
 - Monitoring: Real-time Grafana dashboard
 
 | Metric | piloto-NodeJs | piloto-Net | Winner |
@@ -514,6 +535,7 @@ graph LR
 ```
 
 **Node.js Characteristics:**
+
 - Single-threaded event loop
 - CPU-bound operations block the event loop
 - Limited to one CPU core
@@ -521,6 +543,7 @@ graph LR
 - Best for I/O-bound workloads
 
 **.NET Characteristics:**
+
 - Multi-threaded ThreadPool
 - Automatic thread scaling based on demand
 - Utilizes multiple CPU cores
@@ -536,12 +559,14 @@ graph LR
 | **piloto-Net** | ThreadPool | All cores | ✅ Automatic |
 
 **Node.js Scaling Options:**
+
 - Cluster module (manual setup)
 - Multiple PM2 processes
 - Kubernetes horizontal scaling
 - Load balancer distribution
 
 **.NET Scaling:**
+
 - Built-in ThreadPool (automatic)
 - No code changes required
 - Efficient core utilization out of the box
@@ -612,6 +637,7 @@ sequenceDiagram
 ```
 
 **Impact:**
+
 - Silent data corruption
 - Employees think they have vacation when they don't
 - No error returned to affected employee
@@ -641,6 +667,7 @@ sequenceDiagram
 ```
 
 **Impact:**
+
 - Duplicate allocations on network failures
 - Business rules violated
 - Unfair advantage for some employees
@@ -669,6 +696,7 @@ sequenceDiagram
 ```
 
 **Impact:**
+
 - Partial allocations left in database
 - Wasted slots (can't form complete week)
 - Employee has incomplete vacation
@@ -677,12 +705,14 @@ sequenceDiagram
 ### Problem 4: No Audit Trail
 
 **Issues:**
+
 - No logging of allocation attempts
 - Cannot debug production issues
 - No compliance evidence
 - No visibility into system behavior
 
 **Impact:**
+
 - Cannot investigate user complaints
 - Cannot prove regulatory compliance
 - Cannot analyze system performance
@@ -740,50 +770,58 @@ flowchart TD
     style DotNet6 fill:#9f9
 ```
 
-### Choose piloto-NodeJs if:
+### Choose piloto-NodeJs if
 
 ✅ **Team Expertise**
+
 - Team has strong JavaScript/TypeScript skills
 - Limited budget for training on new technologies
 - Existing Node.js infrastructure and tooling
 
 ✅ **Scale Requirements**
+
 - Expected load < 50 concurrent users
 - I/O-bound workload with minimal CPU processing
 - Can implement horizontal scaling (clustering/load balancing)
 
 ✅ **Infrastructure**
+
 - Existing MySQL infrastructure
 - Node.js monitoring tools already in place
 - Integration with JavaScript ecosystem required
 
 ⚠️ **Trade-offs to Accept:**
+
 - Single-threaded performance limitations
 - Higher latency under concurrent load (500-1000ms p95 under stress)
 - Manual clustering setup for multi-core usage
 - Performance degrades under CPU saturation
 
-### Choose piloto-Net if:
+### Choose piloto-Net if
 
 ✅ **Performance Requirements** (Recommended)
+
 - High concurrent load expected (>100 users competing for slots)
 - Latency stability is critical for user experience
 - Need efficient hardware utilization
 - Production workload involves CPU + I/O mixed operations
 
 ✅ **Technology Goals**
+
 - Team willing to invest in .NET training
 - Want HTTP/3 (QUIC) support
 - Need superior observability and debugging tools
 - Value compiled code performance benefits
 
 ✅ **Scale Requirements**
+
 - Automatic multi-core utilization required
 - Need 5-10X better latency under stress (100-200ms p95)
 - Vertical scaling preferred (better ROI on server hardware)
 - Production-proven performance under concurrent load
 
 ✅ **Infrastructure**
+
 - PostgreSQL infrastructure available
 - Redis for caching acceptable
 - .NET hosting environment (Linux/Windows/Docker)
@@ -791,6 +829,7 @@ flowchart TD
 ### Do NOT Choose piloto-0
 
 ❌ **Never use for production:**
+
 - Race conditions cause data corruption
 - No idempotency support
 - Non-atomic operations
@@ -859,12 +898,14 @@ graph TB
 **Node.js ↔ .NET Migration:**
 
 Both pilots share:
+
 - Identical REST API contracts
 - Same database schema concepts
 - Same business logic (slot allocation, two-phase weeks)
 - Same error handling patterns
 
 **Migration effort:** Low to Medium
+
 - Rewrite business logic in target language
 - Adapt ORM/data access patterns
 - Port tests to target framework
@@ -939,12 +980,14 @@ Based on comprehensive testing including Grafana observability analysis:
 **⚠️ Alternative: piloto-NodeJs**
 
 Acceptable for production if:
+
 - Team expertise strongly favors JavaScript/TypeScript
 - Expected load is consistently low (<50 concurrent users)
 - Integration with existing Node.js infrastructure is critical
 - Training budget for .NET is unavailable
 
 **Must implement:**
+
 - Clustering for multi-core usage
 - Aggressive caching
 - Load balancing
@@ -962,7 +1005,7 @@ Educational reference only - demonstrates concurrency problems to avoid.
 - `docs/en/architecture/OVERVIEW.md` - System architecture patterns
 - `docs/en/benchmarks/PERFORMANCE_RESULTS.md` - Comprehensive performance testing
 - `docs/en/observability/overview.md` - Grafana dashboard descriptions
-- `scripts/EXTREME-load-test.ps1` - Concurrent load test script
+- `dotnet run --file scripts/EXTREME-load-test.cs` - Concurrent load test script
 - `CLAUDE.md` - Project structure and implementation guidelines
 
 ---

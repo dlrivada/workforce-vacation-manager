@@ -7,9 +7,11 @@
 ## 📊 Paneles Disponibles
 
 ### 1. [Análisis Comparativo Node.js vs .NET](./comparative-dashboard-guide.md) ⭐
+
 **Caso de uso principal:** Toma de decisiones de tecnología
 
 **Cuándo usar:**
+
 - Antes del despliegue a producción (validar elección de tecnología)
 - Durante pruebas de estrés (comparar rendimiento bajo carga)
 - Para presentaciones a stakeholders (mostrar diferencias medibles)
@@ -25,9 +27,11 @@
 ---
 
 ### 2. [Panel de Salud Operacional](./operational-health-dashboard-guide.md)
+
 **Caso de uso principal:** Monitoreo de operaciones diarias
 
 **Cuándo usar:**
+
 - Chequeos de salud matutinos
 - Respuesta a incidentes (primer panel a revisar)
 - Durante despliegues (monitorear impacto)
@@ -44,9 +48,11 @@
 ---
 
 ### 3. [Análisis de Límites y Escalabilidad](./limits-scalability-dashboard-guide.md)
+
 **Caso de uso principal:** Planificación de capacidad
 
 **Cuándo usar:**
+
 - Análisis de pruebas de carga
 - Ejercicios de planificación de capacidad
 - Decisiones de escalamiento
@@ -64,9 +70,11 @@
 ---
 
 ### 4. [Evaluación de Viabilidad del Sistema](./viability-dashboard-guide.md)
+
 **Caso de uso principal:** Decisión de preparación para producción
 
 **Cuándo usar:**
+
 - Revisión pre-producción
 - Presentaciones a stakeholders
 - Validación de requisitos
@@ -85,7 +93,7 @@
 
 ## 🎯 Caso de Uso → Referencia Rápida de Panel
 
-### Necesito... → Usar este panel:
+### Necesito... → Usar este panel
 
 | Caso de Uso | Panel Principal | Panel de Apoyo |
 |----------|-------------------|---------------------|
@@ -107,11 +115,13 @@
 ## 📸 Convención de Nombres de Capturas de Pantalla
 
 Todas las capturas siguen este patrón:
+
 ```
 docs/en/observability/images/{dashboard-name}/{panel-number}-{panel-name}.png
 ```
 
-### Estructura de Directorios:
+### Estructura de Directorios
+
 ```
 docs/en/observability/images/
 ├── comparative-dashboard/
@@ -169,6 +179,7 @@ docs/en/observability/images/
 ### Para Equipo de Operaciones Diarias
 
 **Rutina Matutina (5 min):**
+
 1. Abrir [Panel de Salud Operacional](./operational-health-dashboard-guide.md)
 2. Revisar fila superior: ¿Todos los servicios en verde? ✅
 3. Revisar panel de errores: ¿Algo rojo? Investigar
@@ -177,7 +188,8 @@ docs/en/observability/images/
 ### Para Ingenieros de Rendimiento
 
 **Rutina de Prueba de Carga (30 min):**
-1. Ejecutar prueba: `pwsh scripts/EXTREME-load-test.ps1`
+
+1. Ejecutar prueba: `dotnet run --file scripts/EXTREME-load-test.cs`
 2. Abrir [Panel de Análisis Comparativo](./comparative-dashboard-guide.md)
 3. Observar Panel 9 (Latencia p95/p99) - MÉTRICA CLAVE
 4. Abrir [Panel de Límites y Escalabilidad](./limits-scalability-dashboard-guide.md)
@@ -187,6 +199,7 @@ docs/en/observability/images/
 ### Para Líderes Técnicos
 
 **Revisión de Preparación para Producción (15 min):**
+
 1. Abrir [Panel de Viabilidad del Sistema](./viability-dashboard-guide.md)
 2. Verificar Panel 1: ¿Todos los requisitos en verde? ✅
 3. Revisar Panel 3: ¿Uptime > 99.5%? ✅
@@ -197,6 +210,7 @@ docs/en/observability/images/
 ### Para Ejecutivos
 
 **Revisión de Negocio (3 min):**
+
 1. Abrir [Panel de Viabilidad del Sistema](./viability-dashboard-guide.md)
 2. Mostrar Panel 1: Todas las funcionalidades funcionando ✅
 3. Mostrar Panel 3: 99.95% uptime ✅
@@ -212,7 +226,8 @@ docs/en/observability/images/
 **Objetivo:** Elegir entre Node.js y .NET para producción
 
 **Pasos:**
-1. Ejecutar prueba de estrés (`scripts/EXTREME-load-test.ps1`)
+
+1. Ejecutar prueba de estrés (`dotnet run --file scripts/EXTREME-load-test.cs`)
 2. Abrir [Panel Comparativo](./comparative-dashboard-guide.md)
 3. Enfocarse en Panel 9: Latencia bajo estrés
    - .NET: 100-200ms ✅
@@ -231,6 +246,7 @@ docs/en/observability/images/
 **Objetivo:** Identificar y resolver rápidamente problema de producción
 
 **Pasos:**
+
 1. Alerta se dispara → Abrir [Panel de Salud Operacional](./operational-health-dashboard-guide.md)
 2. Revisar Panel 1-3: ¿Qué pilot está rojo?
 3. Revisar Panel 6: ¿Tasa de errores aumentando?
@@ -248,6 +264,7 @@ docs/en/observability/images/
 **Objetivo:** Determinar cuándo escalar y cuánto
 
 **Pasos:**
+
 1. Ejecutar prueba de carga con tráfico creciente
 2. Abrir [Panel de Límites y Escalabilidad](./limits-scalability-dashboard-guide.md)
 3. Panel 1: Anotar dónde se estanca el throughput
@@ -268,6 +285,7 @@ docs/en/observability/images/
 **Objetivo:** Mostrar valor de negocio y preparación del sistema
 
 **Pasos:**
+
 1. Abrir [Panel de Viabilidad del Sistema](./viability-dashboard-guide.md)
 2. **Diapositiva 1 (30s):** Panel 1 - Todas las funcionalidades validadas ✅
 3. **Diapositiva 2 (30s):** Panel 3 - 99.95% uptime ✅
@@ -285,8 +303,9 @@ docs/en/observability/images/
 ### Preparación
 
 1. **Ejecutar prueba de estrés:**
+
    ```powershell
-   pwsh scripts/EXTREME-load-test.ps1
+   dotnet run --file scripts/EXTREME-load-test.cs
    ```
 
 2. **Esperar estado estable:**
@@ -294,18 +313,20 @@ docs/en/observability/images/
    - Capturar durante pico de estrés (minutos 2-3)
 
 3. **Abrir Grafana:**
-   - URL: http://localhost:3002
+   - URL: <http://localhost:3002>
    - Navegar al panel
 
 ### Configuración de Captura
 
 **Configuración del navegador:**
+
 - Modo pantalla completa (F11)
 - Ocultar barra de marcadores
 - Zoom: 100% (Ctrl+0)
 - Tema oscuro (coincide con panel)
 
 **Herramienta de captura:**
+
 - Windows: Win+Shift+S (Snipping Tool)
 - O: Extensión de navegador (FireShot, Awesome Screenshot)
 - Formato: PNG
@@ -314,6 +335,7 @@ docs/en/observability/images/
 ### Qué Capturar
 
 **Para cada panel:**
+
 1. Incluir título del panel
 2. Incluir indicador de rango de tiempo
 3. Incluir leyenda (si está presente)
@@ -322,6 +344,7 @@ docs/en/observability/images/
 6. Mostrar datos durante momento interesante (carga pico)
 
 **Momento:**
+
 - Panel Comparativo: Durante prueba de estrés (minutos 2-3)
 - Salud Operacional: Durante tráfico normal
 - Límites y Escalabilidad: Durante aumento de prueba de carga
@@ -330,11 +353,13 @@ docs/en/observability/images/
 ### Nomenclatura de Archivos
 
 Seguir convención exacta:
+
 ```
 {panel-number}-{descriptive-name}.png
 ```
 
 Ejemplos:
+
 - ✅ `01-requests-per-second.png`
 - ✅ `09-latency-stress.png`
 - ❌ `panel1.png`
@@ -343,6 +368,7 @@ Ejemplos:
 ### Verificación
 
 Después de capturar, verificar:
+
 - [ ] Texto legible (no demasiado pequeño)
 - [ ] Etiquetas de ejes claras
 - [ ] Leyenda visible
@@ -363,18 +389,18 @@ Después de capturar, verificar:
 
 ### Scripts
 
-- `scripts/EXTREME-load-test.ps1` - Prueba de estrés para Panel Comparativo
-- `scripts/generate-load-all-pilots.ps1` - Carga general para otros paneles
+- `dotnet run --file scripts/EXTREME-load-test.cs` - Prueba de estrés para Panel Comparativo
+- `dotnet run --file scripts/generate-load-all-pilots.cs` - Carga general para otros paneles
 - `scripts/DEMO-INSTRUCCIONES.md` - Instrucciones de demostración
 
 ### Acceso a Paneles
 
 | Panel | Grafana Node.js | Grafana .NET |
 |-----------|-----------------|--------------|
-| Comparativo | http://localhost:3001 | http://localhost:3002 |
-| Operacional | http://localhost:3001 | http://localhost:3002 |
-| Límites | http://localhost:3001 | http://localhost:3002 |
-| Viabilidad | http://localhost:3001 | http://localhost:3002 |
+| Comparativo | <http://localhost:3001> | <http://localhost:3002> |
+| Operacional | <http://localhost:3001> | <http://localhost:3002> |
+| Límites | <http://localhost:3001> | <http://localhost:3002> |
+| Viabilidad | <http://localhost:3001> | <http://localhost:3002> |
 
 **Nota:** Ambas instancias de Grafana muestran los mismos paneles (datos de ambos pilots)
 
@@ -398,6 +424,7 @@ Después de capturar, verificar:
 ```
 
 **Árbol de decisión rápido:**
+
 1. **¿Ops diarias?** → Salud Operacional
 2. **¿Pruebas de carga?** → Límites y Escalabilidad
 3. **¿Elegir tech?** → Análisis Comparativo
@@ -407,6 +434,7 @@ Después de capturar, verificar:
 ---
 
 **Recuerda:**
+
 - Capturar capturas durante **carga activa** para mejores visuales
 - Usar **convención exacta de nombres de archivo** para que la documentación funcione
 - **Panel Comparativo Panel 9** es la métrica CLAVE para recomendación de .NET

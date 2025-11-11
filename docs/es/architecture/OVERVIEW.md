@@ -69,6 +69,7 @@ flowchart TD
 ```
 
 **Implementación Node.js:**
+
 ```sql
 -- MySQL: Bloquear fila para actualización, saltar si ya bloqueada
 SELECT * FROM day_slots
@@ -79,6 +80,7 @@ LIMIT 1
 ```
 
 **Implementación .NET:**
+
 ```sql
 -- PostgreSQL: Mismo patrón, sintaxis diferente
 SELECT id FROM day_slots
@@ -90,6 +92,7 @@ FOR UPDATE SKIP LOCKED
 ```
 
 **Por qué funciona:**
+
 - `FOR UPDATE` bloquea la fila hasta que la transacción confirme
 - `SKIP LOCKED` permite que otras solicitudes procedan con diferentes slots
 - Cada solicitud ve solo slots no bloqueados
@@ -125,6 +128,7 @@ sequenceDiagram
 ```
 
 **Por qué transacciones:**
+
 - Aseguran semántica todo-o-nada (especialmente para asignaciones de semana)
 - Revierten automáticamente si cualquier paso falla
 - Aíslan operaciones concurrentes
@@ -153,6 +157,7 @@ graph TB
 ```
 
 **Cómo funciona:**
+
 1. Verificar si la clave existe en tabla `idempotency_keys`
 2. Si existe, retornar respuesta en caché inmediatamente
 3. Si no existe, procesar solicitud y almacenar resultado
@@ -186,11 +191,13 @@ graph TB
 ```
 
 **Tecnologías Clave:**
+
 - **Express.js:** Framework web minimalista y rápido
 - **TypeORM:** Mapeo Objeto-Relacional para acceso a base de datos con tipos seguros
 - **MySQL 8.0:** Base de datos relacional madura, ampliamente usada
 
 **Características:**
+
 - Arquitectura asíncrona, basada en eventos
 - Pool de conexiones básico
 - Logging estructurado
@@ -222,12 +229,14 @@ graph TB
 ```
 
 **Tecnologías Clave:**
+
 - **ASP.NET Core:** Framework web de alto rendimiento, multiplataforma
 - **Dapper:** Micro-ORM ligero y rápido
 - **PostgreSQL 16:** Base de datos relacional avanzada, rica en características
 - **Redis:** Caché en memoria para idempotencia
 
 **Características:**
+
 - Arquitectura multi-hilo, compilada
 - Soporte HTTP/3 (QUIC)
 - Pool de conexiones agresivo
@@ -293,6 +302,7 @@ CREATE TABLE day_slots (
 ```
 
 **Por qué este diseño:**
+
 - `slot_no` permite múltiples empleados por día (máximo 3)
 - `status` rastrea la máquina de estados de asignación
 - `held_until` soporta reservas temporales durante reserva semanal
@@ -333,9 +343,11 @@ stateDiagram-v2
 Ambas implementaciones exponen APIs REST idénticas:
 
 ### POST `/requests/day`
+
 Asignar un único día de vacaciones
 
 **Request:**
+
 ```json
 {
   "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -346,14 +358,17 @@ Asignar un único día de vacaciones
 ```
 
 **Responses:**
+
 - `200 OK`: Asignación exitosa
 - `409 Conflict`: Sin slots disponibles
 - `400 Bad Request`: Entrada inválida
 
 ### POST `/requests/week`
+
 Asignar 7 días consecutivos de vacaciones
 
 **Request:**
+
 ```json
 {
   "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -398,6 +413,7 @@ sequenceDiagram
 ```
 
 **Por qué la reserva de semana es compleja:**
+
 - Debe reservar atómicamente los 7 días o ninguno
 - Usa estado temporal `HELD` con timeout
 - Previene bloqueos muertos con SKIP LOCKED
@@ -428,6 +444,7 @@ graph TB
 ```
 
 **Puertos Expuestos:**
+
 - `3000` - API HTTP
 - `3306` - MySQL (acceso directo para testing)
 
@@ -454,6 +471,7 @@ graph TB
 ```
 
 **Puertos Expuestos:**
+
 - `5000/tcp` - HTTP/2, HTTP/1.1
 - `5000/udp` - HTTP/3 (QUIC)
 - `5432` - PostgreSQL (acceso directo para testing)
@@ -499,6 +517,7 @@ flowchart TD
    - Excepciones inesperadas
 
 **Por qué códigos de error claros:**
+
 - Los clientes pueden distinguir entre errores reintentables y no reintentables
 - 409 = no reintentar (sin slots disponibles)
 - 500 = reintentar con backoff exponencial
@@ -601,11 +620,13 @@ sequenceDiagram
 ```
 
 **Ventajas:**
+
 - Previene condiciones de carrera completamente
 - Garantías fuertes de consistencia
 - Simple de razonar
 
 **Desventajas:**
+
 - Potencial contención bajo carga extrema
 - Requiere soporte de base de datos
 
@@ -659,6 +680,7 @@ graph TB
 **Ambas arquitecturas resuelven el problema de concurrencia correctamente usando patrones estándar de la industria. Sin embargo, las pruebas de estrés revelan diferencias significativas de rendimiento bajo carga de producción realista.**
 
 **Conclusión Clave:**
+
 - Implementación diferente, mismas garantías de corrección
 - Ambas son funcionalmente listas para producción
 - **✅ Se recomienda .NET para producción** - Estabilidad de latencia superior bajo carga concurrente (5-10X mejor bajo estrés)
@@ -687,7 +709,8 @@ graph TB
    - Mejor utilización de hardware y experiencia de usuario bajo condiciones realistas
 
 **Ver:**
+
 - `docs/es/benchmarks/RESULTADOS_RENDIMIENTO.md` - Comparación detallada de rendimiento
 - `docs/es/observability/overview.md` - Descripciones de dashboards Grafana
 - Dashboard Grafana: "Node.js vs .NET Comparative Analysis"
-- Script de prueba: `scripts/EXTREME-load-test.ps1`
+- Script de prueba: `dotnet run --file scripts/EXTREME-load-test.cs`

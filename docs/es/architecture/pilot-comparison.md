@@ -68,6 +68,7 @@ graph TB
 ```
 
 **Tecnologías:**
+
 - **Node.js + Express.js**: Arquitectura de event loop de un solo hilo
 - **Pug Templates**: Frontend SSR (Server-Side Rendering) con 3 pestañas (Worker, HR, Admin)
 - **MongoDB**: Base de datos NoSQL de documentos sin imposición de esquema
@@ -75,6 +76,7 @@ graph TB
 - **Puerto 3001**: API y frontend en el mismo puerto (SSR)
 
 **Características:**
+
 - Implementación simple y minimalista
 - Frontend básico con Bootstrap 5
 - Sin asignación basada en slots (enfoque legacy)
@@ -98,12 +100,14 @@ graph TB
 ```
 
 **Tecnologías:**
+
 - **TypeScript**: Tipado estático para mejor calidad de código
 - **TypeORM**: ORM completo con soporte de migraciones
 - **MySQL 8.0**: Base de datos relacional madura y ampliamente adoptada
 - **React + Vite**: Frontend moderno con experiencia de desarrollo rápida
 
 **Características:**
+
 - Código type-safe
 - Migraciones de base de datos para gestión de esquema
 - Testing exhaustivo (32 tests)
@@ -130,6 +134,7 @@ graph TB
 ```
 
 **Tecnologías:**
+
 - **C# 13 + .NET 9**: Lenguaje compilado, estáticamente tipado con características modernas
 - **ASP.NET Core**: Framework web multiplataforma de alto rendimiento
 - **Dapper**: Micro-ORM ligero con control de SQL crudo
@@ -139,6 +144,7 @@ graph TB
 - **React (alternativo)**: Frontend JavaScript alternativo para comparación (puerto 5175)
 
 **Características:**
+
 - Código compilado con optimización JIT/AOT
 - Soporte HTTP/3 (QUIC) para mejor rendimiento de red
 - Arquitectura ThreadPool multihilo
@@ -179,6 +185,7 @@ graph TB
 #### piloto-0 (Problemático)
 
 **Enfoque:** Patrón simple SELECT + UPDATE
+
 ```javascript
 // CÓDIGO PROBLEMÁTICO - Posibles condiciones de carrera
 const slot = await Slot.findOne({ day, status: 'AVAILABLE' });
@@ -189,6 +196,7 @@ if (slot) {
 ```
 
 **Problemas:**
+
 - Sin bloqueos a nivel de base de datos
 - Lectura y escritura ocurren por separado
 - Múltiples solicitudes pueden leer el mismo slot
@@ -197,6 +205,7 @@ if (slot) {
 #### piloto-NodeJs (Correcto)
 
 **Enfoque:** Bloqueo pesimista con transacciones
+
 ```typescript
 // Node.js - TypeORM con bloqueo pesimista
 const queryRunner = this.dataSource.createQueryRunner();
@@ -218,6 +227,7 @@ await queryRunner.commitTransaction();
 ```
 
 **Beneficios:**
+
 - Bloqueo de filas a nivel de base de datos
 - Operación atómica de lectura + escritura
 - Error claro cuando no hay slots disponibles
@@ -226,6 +236,7 @@ await queryRunner.commitTransaction();
 #### piloto-Net (Óptimo)
 
 **Enfoque:** Mismo patrón de bloqueo + multihilo
+
 ```csharp
 // .NET - Dapper con control explícito de SQL
 using var connection = new NpgsqlConnection(_connectionString);
@@ -254,6 +265,7 @@ await transaction.CommitAsync();
 ```
 
 **Beneficios:**
+
 - Mismas garantías de corrección que Node.js
 - ThreadPool escala a través de múltiples núcleos de CPU
 - Menor latencia bajo alta concurrencia
@@ -290,17 +302,20 @@ flowchart TD
 ```
 
 **Respuestas de Error (Todos los Pilotos):**
+
 - `200 OK`: Asignación exitosa
 - `400 Bad Request`: Entrada inválida (campos faltantes, fechas inválidas)
 - `409 Conflict`: Sin slots disponibles (esperado bajo alta demanda)
 - `500 Internal Server Error`: Errores inesperados del sistema
 
 **Problemas de piloto-0:**
+
 - Fallos silenciosos (sin códigos de error claros)
 - Respuestas inconsistentes
 - Sin IDs de correlación para depuración
 
 **piloto-NodeJs & piloto-Net:**
+
 - Códigos HTTP claros
 - IDs de correlación en todas las respuestas
 - Mensajes de error estructurados
@@ -337,6 +352,7 @@ sequenceDiagram
 ```
 
 **Por qué funciona este patrón:**
+
 1. `FOR UPDATE` bloquea la fila seleccionada hasta que se completa la transacción
 2. `SKIP LOCKED` indica a otras transacciones que salten las filas bloqueadas
 3. Cada transacción obtiene un slot desbloqueado diferente
@@ -385,6 +401,7 @@ await queryRunner.manager.save(IdempotencyKey, {
 ```
 
 **Características:**
+
 - Persistente a través de reinicios de API
 - Crece con el tiempo (requiere limpieza)
 - Búsqueda más lenta (consulta a base de datos)
@@ -411,6 +428,7 @@ await _redisCache.SetAsync(
 ```
 
 **Características:**
+
 - Expiración automática (24 horas)
 - Búsqueda rápida en memoria
 - Se pierde en reinicio de Redis (aceptable para idempotencia)
@@ -435,12 +453,14 @@ stateDiagram-v2
 ```
 
 **Pasos de implementación:**
+
 1. **Fase 1:** Bloquear y marcar todos los 7 días como `HELD` con timeout de 60 segundos
 2. **Validación:** Si cualquier día falla al bloquearse, rollback de toda la transacción
 3. **Fase 2:** Convertir todos los slots `HELD` a `ALLOCATED` en una sola transacción
 4. **Seguridad:** Trabajo en segundo plano libera slots `HELD` después del timeout
 
 **Por qué dos fases:**
+
 - Previene asignaciones de semanas parciales
 - Semántica atómica todo-o-nada
 - Mecanismo de timeout seguro
@@ -478,9 +498,10 @@ graph TD
 #### Observabilidad Grafana - Carga Concurrente Extrema
 
 **Configuración del Test:**
+
 - 100 workers concurrentes (50 por piloto)
 - 3 minutos de duración
-- Script de test: `scripts/EXTREME-load-test.ps1`
+- Script de test: `dotnet run --file scripts/EXTREME-load-test.cs`
 - Monitoreo: Dashboard Grafana en tiempo real
 
 | Métrica | piloto-NodeJs | piloto-Net | Ganador |
@@ -514,6 +535,7 @@ graph LR
 ```
 
 **Características de Node.js:**
+
 - Event loop de un solo hilo
 - Operaciones vinculadas a CPU bloquean el event loop
 - Limitado a un núcleo de CPU
@@ -521,6 +543,7 @@ graph LR
 - Mejor para cargas de trabajo vinculadas a I/O
 
 **Características de .NET:**
+
 - ThreadPool multihilo
 - Escalado automático de hilos basado en demanda
 - Utiliza múltiples núcleos de CPU
@@ -536,12 +559,14 @@ graph LR
 | **piloto-Net** | ThreadPool | Todos los núcleos | ✅ Automático |
 
 **Opciones de Escalado Node.js:**
+
 - Módulo Cluster (configuración manual)
 - Múltiples procesos PM2
 - Escalado horizontal Kubernetes
 - Distribución de balanceador de carga
 
 **Escalado .NET:**
+
 - ThreadPool incorporado (automático)
 - Sin cambios de código requeridos
 - Utilización eficiente de núcleos out of the box
@@ -612,6 +637,7 @@ sequenceDiagram
 ```
 
 **Impacto:**
+
 - Corrupción silenciosa de datos
 - Empleados piensan que tienen vacaciones cuando no es así
 - Sin error devuelto al empleado afectado
@@ -641,6 +667,7 @@ sequenceDiagram
 ```
 
 **Impacto:**
+
 - Asignaciones duplicadas en fallos de red
 - Reglas de negocio violadas
 - Ventaja injusta para algunos empleados
@@ -669,6 +696,7 @@ sequenceDiagram
 ```
 
 **Impacto:**
+
 - Asignaciones parciales dejadas en base de datos
 - Slots desperdiciados (no pueden formar semana completa)
 - Empleado tiene vacaciones incompletas
@@ -677,12 +705,14 @@ sequenceDiagram
 ### Problema 4: Sin Rastro de Auditoría
 
 **Problemas:**
+
 - Sin registro de intentos de asignación
 - No se pueden depurar problemas de producción
 - Sin evidencia de cumplimiento
 - Sin visibilidad del comportamiento del sistema
 
 **Impacto:**
+
 - No se pueden investigar quejas de usuarios
 - No se puede probar cumplimiento regulatorio
 - No se puede analizar rendimiento del sistema
@@ -740,50 +770,58 @@ flowchart TD
     style DotNet6 fill:#9f9
 ```
 
-### Elegir piloto-NodeJs si:
+### Elegir piloto-NodeJs si
 
 ✅ **Experiencia del Equipo**
+
 - El equipo tiene fuertes habilidades en JavaScript/TypeScript
 - Presupuesto limitado para capacitación en nuevas tecnologías
 - Infraestructura y herramientas Node.js existentes
 
 ✅ **Requisitos de Escala**
+
 - Carga esperada < 50 usuarios concurrentes
 - Carga de trabajo vinculada a I/O con procesamiento mínimo de CPU
 - Se puede implementar escalado horizontal (clustering/balanceo de carga)
 
 ✅ **Infraestructura**
+
 - Infraestructura MySQL existente
 - Herramientas de monitoreo Node.js ya en su lugar
 - Integración con ecosistema JavaScript requerida
 
 ⚠️ **Compromisos a Aceptar:**
+
 - Limitaciones de rendimiento de un solo hilo
 - Mayor latencia bajo carga concurrente (500-1000ms p95 bajo estrés)
 - Configuración manual de clustering para uso multi-núcleo
 - El rendimiento se degrada bajo saturación de CPU
 
-### Elegir piloto-Net si:
+### Elegir piloto-Net si
 
 ✅ **Requisitos de Rendimiento** (Recomendado)
+
 - Se espera alta carga concurrente (>100 usuarios compitiendo por slots)
 - La estabilidad de latencia es crítica para la experiencia de usuario
 - Se necesita utilización eficiente de hardware
 - La carga de trabajo de producción involucra operaciones mixtas CPU + I/O
 
 ✅ **Objetivos Tecnológicos**
+
 - El equipo está dispuesto a invertir en capacitación .NET
 - Se desea soporte HTTP/3 (QUIC)
 - Se necesitan herramientas superiores de observabilidad y depuración
 - Se valoran los beneficios de rendimiento del código compilado
 
 ✅ **Requisitos de Escala**
+
 - Se requiere utilización automática multi-núcleo
 - Se necesita latencia 5-10X mejor bajo estrés (100-200ms p95)
 - Se prefiere escalado vertical (mejor ROI en hardware de servidor)
 - Rendimiento probado en producción bajo carga concurrente
 
 ✅ **Infraestructura**
+
 - Infraestructura PostgreSQL disponible
 - Redis para caché aceptable
 - Ambiente de hosting .NET (Linux/Windows/Docker)
@@ -791,6 +829,7 @@ flowchart TD
 ### NO Elegir piloto-0
 
 ❌ **Nunca usar para producción:**
+
 - Las condiciones de carrera causan corrupción de datos
 - Sin soporte de idempotencia
 - Operaciones no atómicas
@@ -859,12 +898,14 @@ graph TB
 **Migración Node.js ↔ .NET:**
 
 Ambos pilotos comparten:
+
 - Contratos de API REST idénticos
 - Mismos conceptos de esquema de base de datos
 - Misma lógica de negocio (asignación de slots, semanas de dos fases)
 - Mismos patrones de manejo de errores
 
 **Esfuerzo de migración:** Bajo a Medio
+
 - Reescribir lógica de negocio en lenguaje objetivo
 - Adaptar patrones de ORM/acceso a datos
 - Portar tests a framework objetivo
@@ -939,12 +980,14 @@ Basado en testing exhaustivo incluyendo análisis de observabilidad con Grafana:
 **⚠️ Alternativa: piloto-NodeJs**
 
 Aceptable para producción si:
+
 - La experiencia del equipo favorece fuertemente JavaScript/TypeScript
 - La carga esperada es consistentemente baja (<50 usuarios concurrentes)
 - La integración con infraestructura Node.js existente es crítica
 - El presupuesto de capacitación para .NET no está disponible
 
 **Debe implementar:**
+
 - Clustering para uso multi-núcleo
 - Caché agresivo
 - Balanceo de carga
@@ -962,7 +1005,7 @@ Solo referencia educativa - demuestra problemas de concurrencia a evitar.
 - `docs/es/architecture/OVERVIEW.md` - Patrones de arquitectura del sistema
 - `docs/es/benchmarks/PERFORMANCE_RESULTS.md` - Testing exhaustivo de rendimiento
 - `docs/es/observability/overview.md` - Descripciones de dashboards Grafana
-- `scripts/EXTREME-load-test.ps1` - Script de test de carga concurrente
+- `dotnet run --file scripts/EXTREME-load-test.cs` - Script de test de carga concurrente
 - `CLAUDE.md` - Estructura del proyecto y guías de implementación
 
 ---

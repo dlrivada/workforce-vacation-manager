@@ -421,7 +421,7 @@ graph TD
 #### Grafana Observability - Extreme Concurrent Load
 
 **Test Configuration:** 100 concurrent workers (50 per pilot), 3 minutes duration
-**Test Script:** `scripts/EXTREME-load-test.ps1`
+**Test Script:** `dotnet run --file scripts/EXTREME-load-test.cs`
 **Monitoring:** Real-time Grafana dashboard - "Node.js vs .NET Comparative Analysis"
 
 | Metric | Node.js | .NET | Winner |

@@ -189,7 +189,7 @@ docs/en/observability/images/
 
 **Load Test Routine (30 min):**
 
-1. Run test: `pwsh scripts/EXTREME-load-test.ps1`
+1. Run test: `dotnet run --file scripts/EXTREME-load-test.cs`
 2. Open [Comparative Analysis Dashboard](./comparative-dashboard-guide.md)
 3. Watch Panel 9 (Latency p95/p99) - KEY METRIC
 4. Open [Limits & Scalability Dashboard](./limits-scalability-dashboard-guide.md)
@@ -227,7 +227,7 @@ docs/en/observability/images/
 
 **Steps:**
 
-1. Run stress test (`scripts/EXTREME-load-test.ps1`)
+1. Run stress test (`dotnet run --file scripts/EXTREME-load-test.cs`)
 2. Open [Comparative Dashboard](./comparative-dashboard-guide.md)
 3. Focus on Panel 9: Latency under stress
    - .NET: 100-200ms ✅
@@ -305,7 +305,7 @@ docs/en/observability/images/
 1. **Run stress test:**
 
    ```powershell
-   pwsh scripts/EXTREME-load-test.ps1
+   dotnet run --file scripts/EXTREME-load-test.cs
    ```
 
 2. **Wait for steady state:**
@@ -389,8 +389,8 @@ After capturing, verify:
 
 ### Scripts
 
-- `scripts/EXTREME-load-test.ps1` - Stress test for Comparative Dashboard
-- `scripts/generate-load-all-pilots.ps1` - General load for other dashboards
+- `dotnet run --file scripts/EXTREME-load-test.cs` - Stress test for Comparative Dashboard
+- `dotnet run --file scripts/generate-load-all-pilots.cs` - General load for other dashboards
 - `scripts/DEMO-INSTRUCCIONES.md` - Demo instructions
 
 ### Dashboards Access

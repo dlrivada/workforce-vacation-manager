@@ -9,7 +9,6 @@ Nota sobre evidencia en tiempo de ejecución de los pilotos:
 - La API .NET registra al inicio el número de procesadores y los valores mínimos/máximos del ThreadPool. Estos logs son marcadores útiles para verificar paralelismo real en proceso en hosts multi-core.
 - La API Node.js se apoya en el event loop; el uso de CPU suele concentrarse en un solo núcleo salvo que se ejecuten múltiples procesos o worker threads.
 
-
 ## Componentes
 
 La solución de observabilidad consiste en varios componentes interconectados:
@@ -21,6 +20,7 @@ La solución de observabilidad consiste en varios componentes interconectados:
 **Ubicación**: `observability/prometheus/`
 
 **Características Clave**:
+
 - Recolección de métricas vía HTTP en formato estándar
 - Almacenamiento de series temporales
 - Motor de consultas PromQL para análisis de datos
@@ -33,6 +33,7 @@ La solución de observabilidad consiste en varios componentes interconectados:
 **Ubicación**: `observability/grafana/`
 
 **Características Clave**:
+
 - Dashboards personalizables
 - Soporte para múltiples fuentes de datos (Prometheus, Loki)
 - Anotaciones para correlacionar eventos con métricas
@@ -45,6 +46,7 @@ La solución de observabilidad consiste en varios componentes interconectados:
 **Ubicación**: `observability/loki/`
 
 **Características Clave**:
+
 - Almacenamiento eficiente de logs
 - Etiquetado tipo Prometheus para consultas estructuradas
 - Integración con Grafana para visualización
@@ -56,6 +58,7 @@ La solución de observabilidad consiste en varios componentes interconectados:
 **Ubicación**: `observability/promtail/`
 
 **Características Clave**:
+
 - Descubrimiento automático de archivos de log
 - Etiquetado basado en fuente y contenido
 - Seguimiento de archivos rotados
@@ -101,6 +104,7 @@ Los servicios están instrumentados para generar métricas relevantes:
 ### Prometheus
 
 El archivo `prometheus.yml` define:
+
 - Intervalo de recolección: 15s
 - Endpoints objetivo a monitorear
 - Reglas de alertas
@@ -108,6 +112,7 @@ El archivo `prometheus.yml` define:
 ### Grafana
 
 Preconfigurado con:
+
 - Conexiones de fuentes de datos (Prometheus, Loki)
 - Dashboards provisionados
 - Configuraciones de autenticación
@@ -115,6 +120,7 @@ Preconfigurado con:
 ### Loki
 
 Configurado para:
+
 - Políticas de retención de logs
 - Optimización de índices
 - Reglas de extracción de etiquetas
@@ -126,6 +132,7 @@ Configurado para:
 **Propósito**: Monitoreo diario del sistema enfocado en disponibilidad, errores y métricas de rendimiento críticas.
 
 **Paneles Clave**:
+
 - Estado del servicio
 - Estado de base de datos
 - Errores por minuto
@@ -138,6 +145,7 @@ Configurado para:
 - Comandos MySQL por segundo
 
 **Casos de Uso**:
+
 - Monitoreo de operaciones diarias
 - Detección rápida de incidentes
 - Verificación de cumplimiento de SLA
@@ -147,6 +155,7 @@ Configurado para:
 **Propósito**: Analiza el comportamiento del sistema bajo diferentes niveles de carga para ayudar en planificación de capacidad.
 
 **Paneles Clave**:
+
 - Rendimiento vs concurrencia
 - Utilización de CPU y memoria
 - Carga de base de datos
@@ -157,6 +166,7 @@ Configurado para:
 - Pronóstico de escalabilidad
 
 **Casos de Uso**:
+
 - Planificación de capacidad
 - Análisis de pruebas de carga
 - Identificación de cuellos de botella de rendimiento
@@ -169,6 +179,7 @@ Configurado para:
 **Paneles Clave**:
 
 **Métricas Básicas de Rendimiento**:
+
 - Solicitudes por segundo
 - Tiempo de respuesta (promedio, p95, p99)
 - Uso de CPU
@@ -181,12 +192,13 @@ Configurado para:
 - Consultas de base de datos
 
 **Análisis Avanzado de Concurrencia** (Añadido después de pruebas de estrés):
+
 - ⚡ **Eficiencia de CPU Multi-core**: .NET puede utilizar múltiples cores simultáneamente (>100% CPU posible), Node.js está limitado a ~1 core. Bajo carga alta, .NET escala mejor usando el hardware disponible.
 - 🔀 **Arquitectura de Concurrencia - ThreadPool vs Event Loop**: .NET usa un ThreadPool escalable con múltiples threads (ventaja en escenarios CPU-bound y alta concurrencia). Node.js usa un event loop single-threaded (excelente para tareas I/O-bound). Cada uno brilla en su contexto.
 - 📊 **Eficiencia por Core - Requests/s por % CPU**: Con carga baja-moderada, Node.js puede ser más eficiente (bajo overhead). Con carga alta, .NET aprovecha mejor múltiples cores. El contexto determina el ganador.
 - 🚀 **Latencia bajo Estrés - p95 y p99**: **VENTAJA CLAVE DE .NET** - Bajo carga alta, .NET mantiene latencias estables (~100-200ms) mientras Node.js puede degradarse significativamente (~500-1000ms). El ThreadPool de .NET distribuye la carga eficientemente.
 
-**Script de Prueba**: `scripts/EXTREME-load-test.ps1` (100 workers, 3 minutos)
+**Script de Prueba**: `dotnet run --file scripts/EXTREME-load-test.cs` (100 workers, 3 minutos)
 
 Marcadores de logs de inicio a buscar (en .NET):
 
@@ -194,9 +206,9 @@ Marcadores de logs de inicio a buscar (en .NET):
 - "ThreadPool Min (Worker/IO): X/Y"
 - "ThreadPool Max (Worker/IO): X/Y"
 
-
 **Recomendación Tecnológica**:
 **✅ Se recomienda .NET** para este sistema de gestión de vacaciones debido a:
+
 1. **Estabilidad superior de latencia bajo estrés** - Crítico para aplicaciones de negocio con usuarios concurrentes
 2. **Mejor utilización de múltiples cores** - Uso más eficiente del hardware de servidores modernos
 3. **Arquitectura ThreadPool escalable** - Maneja picos de concurrencia con gracia
@@ -205,6 +217,7 @@ Marcadores de logs de inicio a buscar (en .NET):
 Node.js permanece competitivo para cargas de trabajo I/O-bound con tráfico moderado, pero las ventajas de .NET se hacen evidentes bajo condiciones de producción realistas con múltiples usuarios concurrentes.
 
 **Casos de Uso**:
+
 - Toma de decisiones tecnológicas (⭐ Caso de uso principal)
 - Comparación de rendimiento bajo estrés
 - Optimización de recursos y planificación de capacidad
@@ -215,6 +228,7 @@ Node.js permanece competitivo para cargas de trabajo I/O-bound con tráfico mode
 **Propósito**: Evalúa la viabilidad general del sistema desde perspectivas técnicas y de negocio.
 
 **Paneles Clave**:
+
 - Requisitos funcionales validados
 - Solicitudes por tipo
 - Disponibilidad del sistema
@@ -225,6 +239,7 @@ Node.js permanece competitivo para cargas de trabajo I/O-bound con tráfico mode
 - Rendimiento del modelo de negocio
 
 **Casos de Uso**:
+
 - Evaluación de preparación para producción
 - Validación de requisitos de negocio
 - Soporte a decisiones estratégicas
@@ -234,10 +249,10 @@ Node.js permanece competitivo para cargas de trabajo I/O-bound con tráfico mode
 
 | Herramienta | Piloto Node.js | Piloto .NET | Puerto |
 |-------------|----------------|-------------|--------|
-| **API** | http://localhost:3000 | http://localhost:5000 | 3000/5000 |
-| **Frontend** | http://localhost:5173 | http://localhost:5174 | 5173/5174 |
-| **Grafana** | http://localhost:3001 | http://localhost:3002 | 3001/3002 |
-| **Jaeger** | http://localhost:16686 | http://localhost:16686 | 16686 |
+| **API** | <http://localhost:3000> | <http://localhost:5000> | 3000/5000 |
+| **Frontend** | <http://localhost:5173> | <http://localhost:5174> | 5173/5174 |
+| **Grafana** | <http://localhost:3001> | <http://localhost:3002> | 3001/3002 |
+| **Jaeger** | <http://localhost:16686> | <http://localhost:16686> | 16686 |
 
 **Credenciales Predeterminadas de Grafana**: admin/admin
 

@@ -78,3 +78,5 @@ obj/
 # (Keeping node_modules/ ignored above)
 !package-lock.json
 !yarn.lock
+
+.fake

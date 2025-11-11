@@ -44,15 +44,15 @@ Usar **.NET 10 Preview** con **C# 13** para piloto-Net:
 - **Lenguaje:** C# 13 (versión de lenguaje 13.0)
 - **Framework Web:** ASP.NET Core 10 Minimal APIs
 - **Características Clave Usadas:**
-  - Capacidades de script C# 13 para automatización (`dotnet run script.csx`)
+  - Programas de archivo único C# 13 para automatización (`dotnet run --file script.cs`)
   - Constructores primarios en clases no-record
   - Expresiones de colección
   - Colecciones params (ReadOnlySpan<T>)
   - Pattern matching mejorado
 
 ```csharp
-// Ejemplo: Script C# 13 para inicialización de base de datos
-#!/usr/bin/env dotnet script
+// Ejemplo: Programa C# 13 de archivo único para inicialización de base de datos
+#:project Shared/ScriptSupport
 
 using Npgsql;
 
@@ -206,10 +206,10 @@ ENTRYPOINT ["dotnet", "VacationApi.dll"]
 
 ```bash
 # Ejecutar script de inicialización de base de datos
-dotnet script initialize-db.csx
+dotnet run --file initialize-db.cs
 
 # Ejecutar script de benchmark de rendimiento
-dotnet script benchmark-api.csx
+dotnet run --file benchmark-api.cs
 ```
 
 **Beneficios:**

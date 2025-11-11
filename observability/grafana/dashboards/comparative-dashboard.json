@@ -795,7 +795,7 @@
       "id": 12,
       "title": "⚡ Uso de CPU Multi-core - .NET vs Node.js",
       "type": "timeseries",
-      "description": ".NET puede usar múltiples cores simultáneamente (>100% CPU posible), Node.js está limitado a ~1 core. Bajo carga alta, .NET escala mejor usando el hardware disponible. Test: scripts/EXTREME-load-test.ps1",
+      "description": ".NET puede usar múltiples cores simultáneamente (>100% CPU posible), Node.js está limitado a ~1 core. Bajo carga alta, .NET escala mejor usando el hardware disponible. Test: dotnet run --file scripts/EXTREME-load-test.cs",
       "gridPos": {"h": 10, "w": 24, "x": 0, "y": 38},
       "targets": [
         {

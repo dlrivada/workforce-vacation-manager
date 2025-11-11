@@ -1,9 +1,9 @@
-# ADR-037: Migración de Scripts PowerShell a Scripts C #
+# ADR-037: Migración de Scripts PowerShell a Aplicaciones C# de Archivo Único
 
 **Estado:** Aceptado
 **Fecha:** 2025-01-09
 **Decisores:** Equipo de Desarrollo
-**Historia Técnica:** Reemplazar scripts PowerShell con scripts C# usando dotnet-script para aprovechar capacidades de .NET 10 y C# 13
+**Historia Técnica:** Reemplazar scripts PowerShell con aplicaciones C# de archivo único aprovechando .NET 10 y C# 14
 
 ## Contexto y Planteamiento del Problema
 
@@ -16,7 +16,7 @@ El proyecto piloto-Net ha acumulado 12 scripts PowerShell para testing, benchmar
 5. **Gestión de dependencias**: Paquetes NuGet son más difíciles de usar en PowerShell
 6. **Carga de mantenimiento**: Lógica de scripts duplica patrones ya en código C#
 
-Dado que piloto-Net usa .NET 10 y C# 13, podemos aprovechar las capacidades modernas de scripting C# via `dotnet-script` para crear scripts fuertemente tipados y mantenibles en el mismo lenguaje que nuestra aplicación.
+Dado que piloto-Net usa .NET 10 y C# 14, podemos aprovechar las nuevas capacidades de **aplicaciones de archivo único** (file-based programs) para crear scripts fuertemente tipados y mantenibles usando el mismo lenguaje que nuestra aplicación, sin depender de herramientas externas como `dotnet-script`.
 
 ## Factores de Decisión
 
@@ -27,7 +27,7 @@ Dado que piloto-Net usa .NET 10 y C# 13, podemos aprovechar las capacidades mode
 - **Mantenibilidad**: Más fácil de evolucionar junto al código de la app
 - **Características modernas**: async/await, pattern matching, top-level statements
 - **Acceso al ecosistema**: Ecosistema completo de paquetes NuGet
-- **Sin archivos de proyecto**: Archivos `.csx` autocontenidos como `.ps1` de PowerShell
+- **Sin proyectos dedicados**: Archivos `.cs` autocontenidos ejecutados con `dotnet run --file`
 
 ## Opciones Consideradas
 
@@ -79,7 +79,7 @@ Dado que piloto-Net usa .NET 10 y C# 13, podemos aprovechar las capacidades mode
 - ❌ Iteración más lenta (editar-compilar-ejecutar)
 - ❌ Excesivo para tareas simples
 
-### Opción 4: Scripts C# con dotnet-script (archivos .csx) ✅
+### Opción 4: Scripts C# con dotnet-script (archivos .csx)
 
 ```csharp
 #!/usr/bin/env dotnet-script
@@ -115,113 +115,113 @@ Environment.Exit(response.StatusCode == 200 ? 0 : 1);
 - ⚠️ Requiere herramienta global `dotnet-script`
 - ⚠️ Esfuerzo de migración
 
+### Opción 5: Aplicaciones C# de archivo único con `dotnet run --file` ✅
+
+```csharp
+#pragma warning disable IDE0005
+#:project Shared/ScriptSupport
+
+using ScriptSupport;
+
+var globals = await ScriptGlobals.CreateAsync();
+await globals.Audit("health-check");
+
+return 0;
+```
+
+**Pros:**
+
+- ✅ Tipado fuerte con verificación de compilador
+- ✅ Mismo lenguaje que la aplicación y acceso a C# 14
+- ✅ Multiplataforma con tooling oficial .NET
+- ✅ Sin dependencias externas (solo SDK .NET 10)
+- ✅ Reutiliza proyectos compartidos mediante `#:project`
+- ✅ Diagnósticos de compilación idénticos a la app
+- ✅ Ejecutable con `dotnet run --file` sin `.csproj` dedicado
+- ✅ Integra Class Library `Shared/ScriptSupport`
+
+**Contras:**
+
+- ⚠️ Requiere SDK .NET 10 (preview a inicios de 2025)
+- ⚠️ Necesita reorganizar utilidades compartidas en Class Library
+
 ## Resultado de la Decisión
 
-**Opción elegida: Opción 4 - Scripts C# con dotnet-script**
+**Opción elegida: Opción 5 - Aplicaciones C# de archivo único con `dotnet run --file`**
 
-Migramos todos los scripts PowerShell a scripts C# (`.csx`) usando la herramienta global `dotnet-script`.
+Migramos todos los scripts PowerShell a aplicaciones C# (`.cs`) que se ejecutan con el comando oficial `dotnet run --file`, eliminando la dependencia de `dotnet-script` y habilitando el uso de una Class Library compartida (`Shared/ScriptSupport`).
 
 ### Estrategia de Implementación
 
 **Fase 1: Infraestructura & Scripts Core** (Completada)
 
-1. Instalar `dotnet-script` globalmente: `dotnet tool install -g dotnet-script`
-2. Crear utilidades compartidas:
-   - `scripts/Shared/TestHelpers.csx` - Utilidades de testing de API
-   - `scripts/Shared/DockerHelpers.csx` - Operaciones Docker/base de datos
-3. Migrar scripts core:
-   - `test-api.csx` - Tests de validación de API
-   - `reset-test-data.csx` - Resetear datos de prueba
-   - `initialize-test-data.csx` - Inicializar datos de benchmark
-   - `generate-dev-cert.csx` - Generación de certificados SSL
+1. Crear la librería compartida `piloto-Net/scripts/Shared/ScriptSupport/ScriptSupport.csproj` con helpers comunes (`ScriptGlobals`, `DockerHelpers`, `AuditLogger`).
+2. Migrar scripts core a `.cs` file-based:
+   - `test-api.cs`
+   - `reset-test-data.cs`
+   - `initialize-test-data.cs`
+   - `generate-dev-cert.cs`
 
-**Fase 2: Benchmarking & Reportes** (Pendiente)
-4. Migrar scripts de benchmark:
+**Fase 2: Benchmarking & Testing Extendido** (Completada)
+3. Convertir scripts de benchmark y stress:
 
-- `benchmark-simple.csx`
-- `benchmark-optimized.csx`
-- `run-benchmarks.csx`
+- `benchmark-simple.cs`
+- `benchmark-optimized.cs`
+- `run-benchmarks.cs`
+- `test-api-extended.cs`
+- `test-api-dotnet.cs`
 
-5. Migrar scripts de cobertura/reportes:
-   - `generate-coverage-report.csx`
-   - `run-coverage-local.csx`
-   - `generate-all-test-reports.csx`
-6. Migrar scripts de testing extendido:
-   - `test-api-extended.csx`
-   - `test-api-dotnet.csx`
+4. Exponer helpers para Artillery y pruebas mixtas desde ScriptSupport.
 
-**Fase 3: Limpieza & Documentación**
-7. Mover scripts PowerShell a `.backup/scripts-ps1-{fecha}/`
-8. Actualizar `piloto-Net/README.md`
-9. Actualizar convenciones en `CLAUDE.md`
-10. Actualizar guías que referencian scripts PowerShell
+**Fase 3: Limpieza & Documentación** (Completada)
+5. Archivar scripts PowerShell legados.
+6. Actualizar `piloto-Net/scripts/README-CSHARP-SCRIPTS.md`.
+7. Ajustar `CLAUDE.md` y guías internas para reflejar `dotnet run --file`.
 
 ### Guías de Implementación
 
-1. **Nombrado de archivos**: Usar extensión `.csx` (C# Script)
+1. **Nombrado de archivos**: Usar extensión `.cs` (file-based program)
 
    ```bash
-   test-api.ps1  →  test-api.csx
+   test-api.ps1  →  test-api.cs
    ```
 
-2. **Shebang para Linux/macOS**:
+2. **Directivas de proyecto** para compartir código**:**
 
    ```csharp
-   #!/usr/bin/env dotnet-script
+   #:project Shared/ScriptSupport
    ```
 
-3. **Cargar utilidades compartidas**:
+3. **Helpers globales**: Crear el objeto `ScriptGlobals` para configurar HTTP clients, acceso a Docker y logging.
+
+4. **Async/await** para todas las llamadas I/O:
 
    ```csharp
-   #load "Shared/TestHelpers.csx"
-   #load "Shared/DockerHelpers.csx"
+   var response = await globals.Api.PostAsync(url, body);
    ```
 
-4. **Paquetes NuGet** (si es necesario):
+5. **Tipado fuerte** y records para datos estructurados:
 
    ```csharp
-   #r "nuget: Newtonsoft.Json, 13.0.3"
+   var body = new DayRequest(config.PeriodId, config.DeptId, globals.NewEmployee(), config.Day1);
    ```
 
-5. **Async/await** para todo I/O:
+6. **Códigos de salida explícitos**:
 
    ```csharp
-   var response = await ApiPost(url, body);
-   ```
-
-6. **Tipado fuerte** en lugar de hashtables:
-
-   ```csharp
-   // PowerShell:
-   $body = @{ periodIdHex = "aaa"; day = "2025-01-01" }
-
-   // C#:
-   var body = new { periodIdHex = "aaa", day = "2025-01-01" };
-   ```
-
-7. **Códigos de salida**:
-
-   ```csharp
-   Environment.Exit(success ? 0 : 1);
+   return results.AllPassed ? 0 : 1;
    ```
 
 ### Estructura de Utilidades Compartidas
 
-**`Shared/TestHelpers.csx`**:
+**`Shared/ScriptSupport` (Class Library)**:
 
-- Clase `TestRunner` para organizar resultados de tests
-- `ApiPost(url, body, headers)` - HTTP POST con bypass SSL
-- `ApiGet(url, headers)` - HTTP GET con bypass SSL
-- `NewEmployeeHex()` - Generar IDs de empleado para testing
-- `TestApiHealth(baseUrl)` - Helper de health check
-- Clase `ApiResponse` para respuestas estructuradas
-
-**`Shared/DockerHelpers.csx`**:
-
-- `PostgreSqlQuery(query, container)` - Ejecutar comandos PostgreSQL
-- `MySqlQuery(query, container)` - Ejecutar comandos MySQL
-- `GetContainerStats(container)` - Obtener stats CPU/memoria
-- Clase `ResourceStats` para tracking de métricas
+- `ScriptGlobals` - Inicializa configuración, HttpClient y logging
+- `TestRunner` - Orquesta resultados de pruebas y reporting
+- `DockerHelpers` - Ejecuta comandos PostgreSQL/MySQL vía Docker Compose
+- `AuditLogger` - Registra eventos en la base de datos `audit_events`
+- `HttpJsonClient` - Envuelve `HttpClient` con serialización System.Text.Json
+- `ResultPrinter` - Renderiza reportes de tests y benchmarks
 
 ### Consecuencias Positivas
 
@@ -238,14 +238,13 @@ Migramos todos los scripts PowerShell a scripts C# (`.csx`) usando la herramient
 
 ### Consecuencias Negativas
 
-⚠️ **Requiere dotnet-script**: Desarrolladores deben instalar herramienta global
+⚠️ **SDK 10 como prerrequisito**: Equipos deben tener instalado el SDK
 ⚠️ **Esfuerzo de migración**: Scripts necesitan reescribirse
-⚠️ **Curva de aprendizaje**: Equipo debe aprender convenciones dotnet-script
+⚠️ **Nueva convención**: Equipo debe interiorizar `dotnet run --file`
 
 **Mitigación**:
 
-- Instalación de `dotnet-script` es un comando: `dotnet tool install -g dotnet-script`
-- Migración es incremental (Fase 1 completa, otras pendientes)
+- Distribuir imagen devcontainer con SDK 10 preinstalado.
 - Documentación proporciona ejemplos claros y patrones
 - Scripts son más simples en C# que PowerShell para mayoría de casos
 
@@ -271,23 +270,19 @@ $runner.AddResult(
     ($response.StatusCode -eq 200 -and $response.Body.Status -eq "SUCCESS"),
     "HTTP $($response.StatusCode)"
 )
-```
-
-**Después (C#)**:
-
 ```csharp
-var emp1 = NewEmployeeHex();
-var response = await ApiPost(
-    $"{config.BaseUrl}/requests/day",
-    new {
-        periodIdHex = config.PeriodId,
-        deptIdHex = config.DeptId,
-        employeeIdHex = emp1,
-        day = config.Day1
-    }
+var globals = await ScriptGlobals.CreateAsync();
+var emp1 = globals.NewEmployee();
+var response = await globals.Api.PostAsync(
+   $"{config.BaseUrl}/requests/day",
+   new DayRequest(config.PeriodId, config.DeptId, emp1, config.Day1)
 );
 
 runner.AddResult(
+   "day request success",
+   response.StatusCode == HttpStatusCode.OK && response.Body?.Status == "SUCCESS",
+   $"HTTP {response.StatusCode}"
+);
     "day request success",
     response.StatusCode == 200 && response.Body?.Status == "SUCCESS",
     $"HTTP {response.StatusCode}"
@@ -310,34 +305,28 @@ $result = docker compose exec -T postgres sh -lc "psql -U app -d vacations -t -c
 **Después (C#)**:
 
 ```csharp
-var query = @"
-SELECT COUNT(*) FROM day_slots
-WHERE status='ALLOCATED' AND day='{day}';
-";
+var query = $$""
+SELECT COUNT(*)
+FROM day_slots
+WHERE status = 'ALLOCATED' AND day = '{targetDay}';
+"";
 
-var result = await DockerHelpers.PostgreSqlQuery(query);
+var result = await globals.Docker.PostgreSqlQueryAsync(query);
 ```
 
 ## Uso
 
-### Instalar dotnet-script
-
-```bash
-dotnet tool install -g dotnet-script
-```
-
 ### Ejecutar scripts
 
 ```bash
-# Con shebang (Linux/macOS)
-./test-api.csx
+# Desde la raíz del repo
+dotnet run --file piloto-Net/scripts/test-api.cs -- \
+   --base-url https://localhost:5299 \
+   --days 2025-11-01
 
-# Con dotnet-script
-dotnet script test-api.csx
-
-# Desde cualquier directorio
+# Desde el directorio scripts
 cd piloto-Net/scripts
-dotnet script test-api.csx
+dotnet run --file test-api.cs -- --base-url https://localhost:5299
 ```
 
 ### Salida esperada
@@ -369,17 +358,17 @@ Passed 8/8
 
 ## Referencias
 
-- [dotnet-script GitHub](https://github.com/dotnet-script/dotnet-script)
-- [C# Scripting](https://learn.microsoft.com/es-es/archive/msdn-magazine/2016/january/essential-net-csharp-scripting)
+- [Aplicaciones de archivo único en .NET 10](https://learn.microsoft.com/dotnet/core/project-sdk/overview#file-based-programs)
+- [`dotnet run --file`](https://learn.microsoft.com/dotnet/core/tools/dotnet-run#run-a-file)
 - [Top-Level Statements en C#](https://learn.microsoft.com/es-es/dotnet/csharp/fundamentals/program-structure/top-level-statements)
-- [C# 13 Novedades](https://learn.microsoft.com/es-es/dotnet/csharp/whats-new/csharp-13)
+- [Novedades de C# 14](https://learn.microsoft.com/es-es/dotnet/csharp/whats-new/csharp-14)
 
 ## Notas
 
-- Todos los scripts C# están en directorio `piloto-Net/scripts/`
-- Scripts PowerShell se moverán a `.backup/scripts-ps1-{fecha}/` después de migración completa
+- La automatización principal vive en `scripts/` (p. ej. `benchmark-*.cs`, `run-benchmarks-comparison.cs`, `start-benchmarks.cs`) con utilidades compartidas en `scripts/Shared/ScriptSupport/`
+- Scripts PowerShell se archivaron en `.backup/scripts-ps1-{fecha}/`
 - Scripts usan características modernas de C#: top-level statements, pattern matching, async/await
 - Validación de certificado SSL automáticamente bypassed para certs auto-firmados
 - Scripts son multiplataforma (Windows, Linux, macOS)
-- No se necesitan archivos `.csproj` - scripts son autocontenidos
-- Migración es incremental: Fase 1 completa, otras en progreso
+- No se necesitan archivos `.csproj` dedicados - `dotnet run --file` compila y ejecuta en un paso
+- Librería `Shared/ScriptSupport` centraliza lógica común y se referencia con `#:project`

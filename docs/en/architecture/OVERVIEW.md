@@ -65,6 +65,7 @@ flowchart TD
 ```
 
 **Node.js Implementation:**
+
 ```sql
 -- MySQL: Lock row for update, skip if already locked
 SELECT * FROM day_slots
@@ -75,6 +76,7 @@ LIMIT 1
 ```
 
 **.NET Implementation:**
+
 ```sql
 -- PostgreSQL: Same pattern, different syntax
 SELECT id FROM day_slots
@@ -86,6 +88,7 @@ FOR UPDATE SKIP LOCKED
 ```
 
 **Why this works:**
+
 - `FOR UPDATE` locks the row until transaction commits
 - `SKIP LOCKED` allows other requests to proceed with different slots
 - Each request only sees unlocked slots
@@ -121,6 +124,7 @@ sequenceDiagram
 ```
 
 **Why transactions:**
+
 - Ensure all-or-nothing semantics (especially for week allocations)
 - Rollback automatically if any step fails
 - Isolate concurrent operations
@@ -149,6 +153,7 @@ graph TB
 ```
 
 **How it works:**
+
 1. Check if key exists in `idempotency_keys` table
 2. If exists, return cached response immediately
 3. If not exists, process request and store result
@@ -182,11 +187,13 @@ graph TB
 ```
 
 **Key Technologies:**
+
 - **Express.js:** Fast, minimalist web framework
 - **TypeORM:** Object-Relational Mapping for type-safe database access
 - **MySQL 8.0:** Mature, widely-used relational database
 
 **Features:**
+
 - Asynchronous, event-driven architecture
 - Basic connection pooling
 - Structured logging
@@ -218,12 +225,14 @@ graph TB
 ```
 
 **Key Technologies:**
+
 - **ASP.NET Core:** Cross-platform, high-performance web framework
 - **Dapper:** Lightweight, fast micro-ORM
 - **PostgreSQL 16:** Advanced, feature-rich relational database
 - **Redis:** In-memory cache for idempotency
 
 **Features:**
+
 - Multi-threaded, compiled architecture
 - HTTP/3 (QUIC) support
 - Aggressive connection pooling
@@ -289,6 +298,7 @@ CREATE TABLE day_slots (
 ```
 
 **Why this design:**
+
 - `slot_no` allows multiple employees per day (max 3)
 - `status` tracks allocation state machine
 - `held_until` supports temporary reservations during week booking
@@ -329,9 +339,11 @@ stateDiagram-v2
 Both implementations expose identical REST APIs:
 
 ### POST `/requests/day`
+
 Allocate a single vacation day
 
 **Request:**
+
 ```json
 {
   "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -342,14 +354,17 @@ Allocate a single vacation day
 ```
 
 **Responses:**
+
 - `200 OK`: Allocation successful
 - `409 Conflict`: No slots available
 - `400 Bad Request`: Invalid input
 
 ### POST `/requests/week`
+
 Allocate 7 consecutive vacation days
 
 **Request:**
+
 ```json
 {
   "periodIdHex": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
@@ -394,6 +409,7 @@ sequenceDiagram
 ```
 
 **Why week booking is complex:**
+
 - Must atomically reserve all 7 days or none
 - Uses temporary `HELD` status with timeout
 - Prevents deadlocks with SKIP LOCKED
@@ -424,6 +440,7 @@ graph TB
 ```
 
 **Exposed Ports:**
+
 - `3000` - HTTP API
 - `3306` - MySQL (direct access for testing)
 
@@ -450,6 +467,7 @@ graph TB
 ```
 
 **Exposed Ports:**
+
 - `5000/tcp` - HTTP/2, HTTP/1.1
 - `5000/udp` - HTTP/3 (QUIC)
 - `5432` - PostgreSQL (direct access for testing)
@@ -495,6 +513,7 @@ flowchart TD
    - Unexpected exceptions
 
 **Why clear error codes:**
+
 - Clients can distinguish between retryable and non-retryable errors
 - 409 = don't retry (no slots available)
 - 500 = retry with exponential backoff
@@ -597,11 +616,13 @@ sequenceDiagram
 ```
 
 **Advantages:**
+
 - Completely prevents race conditions
 - Strong consistency guarantees
 - Simple to reason about
 
 **Trade-offs:**
+
 - Potential contention under extreme load
 - Requires database support
 
@@ -651,6 +672,7 @@ graph TB
 **Both architectures solve the core concurrency problem correctly using industry-standard patterns. However, stress testing reveals significant performance differences under realistic production load.**
 
 **Key Takeaway:**
+
 - Different implementation, same correctness guarantees
 - Both are functionally production-ready
 - **✅ .NET recommended for production** - Superior latency stability under concurrent load (5-10X better under stress)
@@ -679,7 +701,8 @@ graph TB
    - Better hardware utilization and user experience under realistic conditions
 
 **See:**
+
 - `docs/en/benchmarks/PERFORMANCE_RESULTS.md` - Detailed performance comparison
 - `docs/en/observability/overview.md` - Grafana dashboard descriptions
 - Grafana dashboard: "Node.js vs .NET Comparative Analysis"
-- Test script: `scripts/EXTREME-load-test.ps1`
+- Test script: `dotnet run --file scripts/EXTREME-load-test.cs`

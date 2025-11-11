@@ -198,7 +198,7 @@ Configured for:
 - 📊 **Efficiency per Core - Requests/s per % CPU**: At low-moderate load, Node.js may be more efficient (lower overhead). At high load, .NET leverages multiple cores better. Context determines the winner.
 - 🚀 **Latency Under Stress - p95 and p99**: **KEY .NET ADVANTAGE** - Under high load, .NET maintains stable latencies (~100-200ms) while Node.js can degrade significantly (~500-1000ms). .NET's ThreadPool distributes load efficiently.
 
-**Test Script**: `scripts/EXTREME-load-test.ps1` (100 workers, 3 minutes)
+**Test Script**: `dotnet run --file scripts/EXTREME-load-test.cs` (100 workers, 3 minutes)
 
 Startup log markers to look for (in .NET):
 
