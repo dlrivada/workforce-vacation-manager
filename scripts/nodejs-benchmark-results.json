@@ -1,45 +1,43 @@
 {
-  "MaxUsers": 1,
-  "Tests": [
-    true,
-    {
-      "SuccessRequests": 100.0,
-      "RPS": 10.9,
-      "Failed": false,
-      "MaxDbMem": 1,
-      "MaxApiCpu": 9,
-      "ErrorRequests": 227.0,
-      "Users": 1,
-      "TestName": "Single User",
-      "MaxApiMem": 0,
-      "SuccessRate": 30.58,
-      "TotalRequests": 327.0,
-      "ConflictRequests": 0.0,
-      "MaxDbCpu": 5,
-      "Duration": 30,
-      "AvgResponseTime": 22.06
-    },
-    true,
-    {
-      "SuccessRequests": 100.0,
-      "RPS": 33.67,
-      "Failed": true,
-      "MaxDbMem": 1,
-      "MaxApiCpu": 18,
-      "ErrorRequests": 910.0,
-      "Users": 3,
-      "TestName": "Light Load",
-      "MaxApiMem": 0,
-      "SuccessRate": 9.9,
-      "TotalRequests": 1010.0,
-      "ConflictRequests": 0.0,
-      "MaxDbCpu": 11,
-      "Duration": 30,
-      "AvgResponseTime": 21.68
-    }
-  ],
-  "Timestamp": "2025-09-29 18:10:03",
   "Name": "Node.js",
-  "MaxRPS": 10.9,
-  "AvgResponseTime": 22.06
+  "Timestamp": "2025-11-11 17:10:03",
+  "MaxRps": 36,
+  "MaxUsers": 3,
+  "AvgResponseTime": 17.535824598167633,
+  "Tests": [
+    {
+      "TestName": "Single User",
+      "Users": 1,
+      "DurationSeconds": 30,
+      "TotalRequests": 345,
+      "SuccessRequests": 100,
+      "ConflictRequests": 245,
+      "ErrorRequests": 0,
+      "SuccessRate": 28.985507246376812,
+      "Rps": 11,
+      "AvgResponseTimeMs": 18.006430434782594,
+      "MaxApiCpu": 866,
+      "MaxApiMem": 26,
+      "MaxDbCpu": 448,
+      "MaxDbMem": 135,
+      "Failed": true
+    },
+    {
+      "TestName": "Light Load",
+      "Users": 3,
+      "DurationSeconds": 30,
+      "TotalRequests": 1082,
+      "SuccessRequests": 100,
+      "ConflictRequests": 982,
+      "ErrorRequests": 0,
+      "SuccessRate": 9.242144177449168,
+      "Rps": 36,
+      "AvgResponseTimeMs": 17.06521876155267,
+      "MaxApiCpu": 1352,
+      "MaxApiMem": 31,
+      "MaxDbCpu": 888,
+      "MaxDbMem": 137,
+      "Failed": true
+    }
+  ]
 }
