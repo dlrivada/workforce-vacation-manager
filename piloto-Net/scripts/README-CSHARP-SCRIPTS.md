@@ -2,7 +2,7 @@
 
 ## Overview
 
-This directory contains C# scripts (`.csx`) that replace PowerShell scripts (`.ps1`) for piloto-Net operations. The migration leverages .NET 10 and C# 13 capabilities to create maintainable, strongly-typed, cross-platform scripts.
+This directory contains file-based C# programs (`.cs`) that replace PowerShell scripts (`.ps1`) for piloto-Net operations. The migration leverages .NET 10 and C# 14 capabilities to create maintainable, strongly-typed, cross-platform tooling without auxiliary project files.
 
 ## Why C# Scripts?
 
@@ -14,46 +14,29 @@ This directory contains C# scripts (`.csx`) that replace PowerShell scripts (`.p
 - ✅ **Better IDE support**: IntelliSense, debugging, refactoring
 - ✅ **Consistency**: Same language as the application
 - ✅ **Modern C# features**: Top-level statements, pattern matching, async/await
-- ✅ **No project file needed**: Self-contained `.csx` files
-
-## Prerequisites
-
-Install `dotnet-script` globally:
-
-```bash
-dotnet tool install -g dotnet-script
-```
-
-Verify installation:
-
-```bash
-dotnet script --version
-```
+- ✅ **No project file needed**: Single-file `.cs` apps using C# file-based programs (`dotnet run --file`)
 
 ## Script Structure
 
 ### Shared Utilities
 
-Located in `Shared/` directory:
+Located in `Shared/ScriptSupport/` (compiled at runtime via `#:project Shared/ScriptSupport`):
 
-- **`TestHelpers.csx`**: API testing utilities
-  - `TestRunner` class for organizing test results
-  - `ApiPost()`, `ApiGet()` for HTTP requests
-  - `NewEmployeeHex()` for generating test IDs
-  - `TestApiHealth()` for health checks
-  - Automatic SSL certificate validation bypass for self-signed certs
+- **`ScriptGlobals.cs`**
+  - `ApiPost`, `ApiGet`, `NewEmployeeHex`, and `TestApiHealth`
+  - `TestRunner` and `TestResult` helpers for consistent reporting
+  - `HttpClientFactory` with relaxed certificate validation for local HTTPS testing
 
-- **`DockerHelpers.csx`**: Docker and database utilities
-  - `PostgreSqlQuery()` for executing PostgreSQL commands
-  - `MySqlQuery()` for executing MySQL commands
-  - `GetContainerStats()` for resource monitoring
-  - `ResourceStats` class for tracking CPU/memory usage
+- **`DockerHelpers.cs`**
+  - `PostgreSqlQuery()` for executing PostgreSQL commands inside Docker
+  - `MySqlQuery()` for executing MySQL commands inside Docker
+  - Shared `ContainerStats`/`ResourceStats` models for benchmark telemetry
 
 ### Available Scripts
 
 #### Testing
 
-- **`test-api.csx`** - API validation tests (migrated ✅)
+- **`test-api.cs`** - API validation tests (migrated ✅)
   - Health endpoint
   - Day/week requests
   - Idempotency validation
@@ -63,38 +46,38 @@ Located in `Shared/` directory:
 
 #### Data Management
 
-- **`reset-test-data.csx`** - Reset test data to clean state (migrated ✅)
-- **`initialize-test-data.csx`** - Initialize test data for benchmarks (migrated ✅)
+- **`reset-test-data.cs`** - Reset test data to clean state (migrated ✅)
+- **`initialize-test-data.cs`** - Initialize test data for benchmarks (migrated ✅)
 
 #### Development
 
-- **`generate-dev-cert.csx`** - Generate self-signed SSL certificate for HTTP/3 (migrated ✅)
+- **`generate-dev-cert.cs`** - Generate self-signed SSL certificate for HTTP/3 (migrated ✅)
 
 #### Benchmarking
 
-- **`benchmark-simple.csx`** - Simple benchmark (migrated ✅)
+- **`benchmark-simple.cs`** - Simple benchmark (migrated ✅)
   - Load testing with multiple concurrent users
   - Resource monitoring (CPU/memory)
   - Response time analysis
   - Failure point detection
-- **`benchmark-optimized.csx`** - Optimized benchmark for multi-core (migrated ✅)
+- **`benchmark-optimized.cs`** - Optimized benchmark for multi-core (migrated ✅)
   - Hardware configuration detection
   - Staggered request distribution
   - Core efficiency calculation
   - Throughput analysis
-- **`run-benchmarks.csx`** - Comparative benchmark (Node.js vs .NET) (migrated ✅)
+- **`run-benchmarks.cs`** - Comparative benchmark (Node.js vs .NET) (migrated ✅)
   - Sequential performance testing
   - Concurrency testing
   - Cross-platform comparison
 
 #### Extended Testing
 
-- **`test-api-extended.csx`** - Extended concurrency and DB validation (migrated ✅)
+- **`test-api-extended.cs`** - Extended concurrency and DB validation (migrated ✅)
   - Concurrent request testing per day
   - Database integrity validation
   - Bootstrap integration
   - Slot capacity verification
-- **`test-api-dotnet.csx`** - Alternative API configuration tests (migrated ✅)
+- **`test-api-dotnet.cs`** - Alternative API configuration tests (migrated ✅)
   - SQLite configuration testing
   - Alternative port testing (8080)
   - Comprehensive endpoint validation
@@ -111,23 +94,24 @@ Located in `Shared/` directory:
 
 ### Running Scripts
 
-Execute with shebang (Linux/macOS):
+Run from the repository root (Windows, macOS, Linux):
 
 ```bash
-./test-api.csx
+dotnet run --file piloto-Net/scripts/test-api.cs
 ```
 
-Execute with dotnet-script:
-
-```bash
-dotnet script test-api.csx
-```
-
-Execute from anywhere:
+From inside the `scripts/` folder you can omit the path:
 
 ```bash
 cd piloto-Net/scripts
-dotnet script test-api.csx
+dotnet run --file test-api.cs
+```
+
+On Unix shells you can add execute permission and rely on the shebang:
+
+```bash
+chmod +x test-api.cs
+./test-api.cs
 ```
 
 ### API Testing
@@ -139,7 +123,7 @@ docker-compose up -d
 
 # Run API tests
 cd scripts
-dotnet script test-api.csx
+dotnet run --file test-api.cs
 ```
 
 Expected output:
@@ -162,7 +146,7 @@ Passed 8/8
 ### Reset Test Data
 
 ```bash
-dotnet script reset-test-data.csx
+dotnet run --file reset-test-data.cs
 ```
 
 Output:
@@ -178,7 +162,7 @@ Output:
 ### Generate Development Certificate
 
 ```bash
-dotnet script generate-dev-cert.csx
+dotnet run --file generate-dev-cert.cs
 ```
 
 Output:
@@ -206,25 +190,25 @@ Output:
 
 | Script | Lines | Status | Notes |
 |--------|-------|--------|-------|
-| `test-api.csx` | ~240 | ✅ Migrated | Full API validation suite |
-| `reset-test-data.csx` | ~40 | ✅ Migrated | PostgreSQL syntax |
-| `initialize-test-data.csx` | ~60 | ✅ Migrated | PostgreSQL syntax with generate_series |
-| `generate-dev-cert.csx` | ~110 | ✅ Migrated | Interactive certificate generation |
+| `test-api.cs` | ~240 | ✅ Migrated | Full API validation suite |
+| `reset-test-data.cs` | ~40 | ✅ Migrated | PostgreSQL syntax |
+| `initialize-test-data.cs` | ~60 | ✅ Migrated | PostgreSQL syntax with generate_series |
+| `generate-dev-cert.cs` | ~110 | ✅ Migrated | Interactive certificate generation |
 
 ### ✅ Phase 2: Benchmarking Scripts (Completed)
 
 | Script | Lines | Status | Notes |
 |--------|-------|--------|-------|
-| `benchmark-simple.csx` | ~490 | ✅ Migrated | Task-based concurrency |
-| `benchmark-optimized.csx` | ~460 | ✅ Migrated | Multi-core optimizations |
-| `run-benchmarks.csx` | ~280 | ✅ Migrated | Cross-platform comparison |
+| `benchmark-simple.cs` | ~490 | ✅ Migrated | Task-based concurrency |
+| `benchmark-optimized.cs` | ~460 | ✅ Migrated | Multi-core optimizations |
+| `run-benchmarks.cs` | ~280 | ✅ Migrated | Cross-platform comparison |
 
 ### ✅ Phase 3: Extended Testing (Completed)
 
 | Script | Lines | Status | Notes |
 |--------|-------|--------|-------|
-| `test-api-extended.csx` | ~200 | ✅ Migrated | Concurrency + DB validation |
-| `test-api-dotnet.csx` | ~180 | ✅ Migrated | Alternative config testing |
+| `test-api-extended.cs` | ~200 | ✅ Migrated | Concurrency + DB validation |
+| `test-api-dotnet.cs` | ~180 | ✅ Migrated | Alternative config testing |
 
 ### ⚠️ Build Tools (Kept as PowerShell)
 
@@ -236,77 +220,7 @@ Output:
 
 **Summary**: 9/12 scripts migrated (75%). The 3 remaining scripts are build-time development tools that are better suited to PowerShell due to complex CLI interactions.
 
-## Common Patterns
-
-### Loading Shared Utilities
-
-```csharp
-#!/usr/bin/env dotnet-script
-#load "Shared/TestHelpers.csx"
-#load "Shared/DockerHelpers.csx"
-```
-
-### Making API Calls
-
-```csharp
-var response = await ApiPost("https://localhost:5000/requests/day", new {
-    periodIdHex = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
-    deptIdHex = "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
-    employeeIdHex = NewEmployeeHex(),
-    day = "2025-11-01"
-});
-
-if (response.StatusCode == 200)
-{
-    Console.WriteLine($"Success! Status: {response.Body.Status}");
-}
-```
-
-### Database Queries
-
-```csharp
-var query = @"
-    SELECT COUNT(*) FROM day_slots
-    WHERE status = 'ALLOCATED'
-    AND day = '2025-11-01';
-";
-
-var result = await DockerHelpers.PostgreSqlQuery(query);
-Console.WriteLine($"Allocated slots: {result.Trim()}");
-```
-
-### Test Organization
-
-```csharp
-var runner = new TestRunner();
-
-// Add test results
-runner.AddResult(
-    "test name",
-    conditionPassed,
-    "optional detail"
-);
-
-// Print summary and exit
-runner.PrintSummary();
-Environment.Exit(runner.GetExitCode());
-```
-
 ## Troubleshooting
-
-### Script Won't Execute
-
-**Problem**: Permission denied or shebang not recognized
-
-**Solution**:
-
-```bash
-# Make executable (Linux/macOS)
-chmod +x script.csx
-
-# Or use dotnet-script explicitly
-dotnet script script.csx
-```
 
 ### SSL Certificate Errors
 
@@ -325,45 +239,15 @@ dotnet script script.csx
 docker ps
 
 # Update container name in script if different
-// Change in DockerHelpers.csx or pass custom name:
+// Change in DockerHelpers.cs or pass custom name:
 await DockerHelpers.PostgreSqlQuery(query, "your-container-name");
 ```
 
-### dotnet-script Not Found
-
-**Problem**: `command not found: dotnet-script`
-
-**Solution**:
-
-```bash
-# Install globally
-dotnet tool install -g dotnet-script
-
-# Add to PATH (if needed)
-export PATH="$PATH:$HOME/.dotnet/tools"  # Linux/macOS
-$env:PATH += ";$HOME/.dotnet/tools"     # Windows PowerShell
-```
-
-## Contributing
-
-When migrating new PowerShell scripts to C#:
-
-1. Create `.csx` file with same base name
-2. Add shebang: `#!/usr/bin/env dotnet-script`
-3. Load shared utilities: `#load "Shared/TestHelpers.csx"`
-4. Use `async/await` for all I/O operations
-5. Use strongly-typed objects instead of hashtables
-6. Add error handling with try/catch
-7. Use `Environment.Exit(code)` for exit codes
-8. Test thoroughly before committing
-9. Update this README with migration status
-
 ## References
 
-- [dotnet-script Documentation](https://github.com/dotnet-script/dotnet-script)
-- [C# Scripting](https://learn.microsoft.com/en-us/archive/msdn-magazine/2016/january/essential-net-csharp-scripting)
-- [Top-Level Statements](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/program-structure/top-level-statements)
-- [C# 13 What's New](https://learn.microsoft.com/en-us/dotnet/csharp/whats-new/csharp-13)
+- [dotnet run --file (file-based apps)](https://learn.microsoft.com/en-us/dotnet/core/tools/dotnet-run#run-a-specific-source-file)
+- [Build file-based C# programs](https://learn.microsoft.com/en-us/dotnet/csharp/fundamentals/tutorials/file-based-programs)
+- [C# preprocessor directives for file-based apps](https://learn.microsoft.com/en-us/dotnet/csharp/language-reference/preprocessor-directives#file-based-apps)
 
 ## License
 

@@ -1,0 +1,15 @@
+{
+  "RoslynExtensionsOptions": {
+    "enableAnalyzersSupport": true,
+    "enableEditorConfigSupport": true
+  },
+  "dotnet": {
+    "useModernNet": true,
+    "enableRoslynAnalyzers": true
+  },
+  "script": {
+    "enableScriptNuGetReferences": true,
+    "defaultTargetFramework": "net10.0",
+    "enableEditorConfigSupport": true
+  }
+}
