@@ -635,7 +635,9 @@ MIT License — see [LICENSE](./LICENSE).
 Este proyecto evalúa stacks tecnológicos modernos para un sistema de asignación de vacaciones de alta concurrencia.
 
 [📘 Documentación Completa (Español)](./docs/es/README.md) | [📘 Full Documentation (English)](./docs/en/README.md)
+
 [🧭 Gira de Onboarding (ES)](./docs/es/guides/GIRA_ONBOARDING.md) | [🧭 Onboarding Tour (EN)](./docs/en/guides/ONBOARDING_TOUR.md)
+
 [🗺️ Mapa de Documentación](./docs/es/maps/MAPA_DOCUMENTACION.md) | [🗺️ Documentation Map](./docs/en/maps/DOCUMENTATION_MAP.md)
 
 [👔 Resumen Ejecutivo](./docs/es/executive/RESUMEN_EJECUTIVO.md) | [👔 Executive Summary](./docs/en/executive/EXECUTIVE_SUMMARY.md)
