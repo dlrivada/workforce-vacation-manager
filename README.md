@@ -50,6 +50,8 @@
 This project evaluates modern technology stacks for a high-concurrency vacation allocation system.
 
 [📘 Full Documentation (English)](./docs/en/README.md) | [📘 Documentación Completa (Español)](./docs/es/README.md)
+[🧭 Onboarding Tour (EN)](./docs/en/guides/ONBOARDING_TOUR.md) | [🧭 Gira de Onboarding (ES)](./docs/es/guides/GIRA_ONBOARDING.md)
+[🗺️ Documentation Map](./docs/en/maps/DOCUMENTATION_MAP.md) | [🗺️ Mapa de Documentación](./docs/es/maps/MAPA_DOCUMENTACION.md)
 
 [👔 Executive Summary](./docs/en/executive/EXECUTIVE_SUMMARY.md) | [👔 Resumen Ejecutivo](./docs/es/executive/RESUMEN_EJECUTIVO.md)
 
@@ -426,27 +428,21 @@ docker-compose up artillery                # Load test (opening window scenario)
 ### Node.js (Piloto-NodeJs)
 
 ```bash
-cd piloto-NodeJs
+cd piloto-NodeJs/api
 
 # Backend tests
+npm test                                     # Full Jest suite (unit + integration)
+npm run test:unit                            # Unit tests only
+npm run test:integration                     # Integration tests
+npm run test:coverage                        # Coverage report
 ```
-vacations-pilot/
-├── scripts/                     # Automatización multiplataforma (dotnet run --file ...)
-│   ├── Shared/ScriptSupport/    # Utilidades compartidas para los scripts C#
-│   └── benchmark-*, EXTREME-load-test.cs, start-benchmarks.cs, etc.
-├── piloto-0/                    # Implementación base (MongoDB) - documenta problemas
-├── piloto-NodeJs/               # Implementación Node.js + TypeScript + MySQL
-├── piloto-Net/                  # Implementación .NET 10 + C# 14 + PostgreSQL ⭐ Recomendado
-├── observability/               # Configuración de Prometheus, Grafana, Loki y Promtail
-├── docs/
-│   ├── en/                      # Documentación en inglés (maps/, architecture/, guides/, benchmarks/, observability/, standards/)
-│   └── es/                      # Documentación en español (mapa, arquitectura, guías, benchmarks, observabilidad, procedencia)
-├── tests/
-│   └── artillery/               # Escenarios compartidos de pruebas de carga
-├── badges/                      # Insignias SVG de cobertura y calidad
-├── .backup/                     # Scripts PowerShell archivados y utilidades históricas
-└── docker-compose.observability.yml
+
+```bash
+cd ../tests/artillery
+npx artillery run stress-controlled.yml      # Load testing scenario
 ```
+
+### .NET (Piloto-Net)
 
 ```bash
 cd piloto-Net
@@ -637,6 +633,8 @@ MIT License — see [LICENSE](./LICENSE).
 Este proyecto evalúa stacks tecnológicos modernos para un sistema de asignación de vacaciones de alta concurrencia.
 
 [📘 Documentación Completa (Español)](./docs/es/README.md) | [📘 Full Documentation (English)](./docs/en/README.md)
+[🧭 Gira de Onboarding (ES)](./docs/es/guides/GIRA_ONBOARDING.md) | [🧭 Onboarding Tour (EN)](./docs/en/guides/ONBOARDING_TOUR.md)
+[🗺️ Mapa de Documentación](./docs/es/maps/MAPA_DOCUMENTACION.md) | [🗺️ Documentation Map](./docs/en/maps/DOCUMENTATION_MAP.md)
 
 [👔 Resumen Ejecutivo](./docs/es/executive/RESUMEN_EJECUTIVO.md) | [👔 Executive Summary](./docs/en/executive/EXECUTIVE_SUMMARY.md)
 
@@ -936,24 +934,67 @@ Los 7 días deben estar disponibles o la solicitud de semana completa falla (ope
 
 ## Pruebas
 
+> 📊 **Cobertura total de pruebas**: 398 pruebas entre todos los pilotos
+>
+> - **Backend**: 336 pruebas (Mocha, Jest, xUnit)
+> - **Frontend**: 62 pruebas (Vitest, bUnit)
+> - **Carga**: 9 configuraciones de Artillery
+>
+> Para más detalles consulta el [Catálogo de Pruebas](./docs/en/guides/TEST_CATALOG.md)
+
+### Base (Piloto-0)
+
+```bash
+cd piloto-0
+npm test                                   # 14 pruebas unitarias (Mocha + Chai)
+docker-compose up artillery                # Escenario de inicio de ventana
+```
+
+**Estas pruebas documentan los anti-patrones previos**: sin idempotencia, condiciones de carrera, sin transacciones
+
 ### Node.js
 
 ```bash
 cd piloto-NodeJs/api
-npm test                                    # Pruebas unitarias
+
+# Pruebas backend
+npm test                                     # Suite completa de Jest (unitarias + integración)
+npm run test:unit                            # Solo pruebas unitarias
+npm run test:integration                     # Solo pruebas de integración
+npm run test:coverage                        # Reporte de cobertura
+```
+
+```bash
 cd ../tests/artillery
-npx artillery run stress-controlled.yml    # Pruebas de carga
+npx artillery run stress-controlled.yml      # Escenario de pruebas de carga
 ```
 
 ### .NET
 
 ```bash
-cd piloto-Net/tests
-dotnet test                                 # Todas las pruebas (258 tests: unit, integración, property-based, snapshots)
-dotnet test --collect:"XPlat Code Coverage" # Generar reporte de cobertura (84.1% cobertura de líneas)
-cd ../scripts
-dotnet run --file test-api.cs              # Pruebas de integración de API
-dotnet run --file EXTREME-load-test.cs     # Pruebas de estrés
+cd piloto-Net
+
+# Pruebas backend (290 pruebas en total)
+dotnet test                                # Todas las pruebas (unitarias, integración, property-based)
+dotnet test --collect:"XPlat Code Coverage" # Generar reporte de cobertura (84.1%)
+dotnet test --filter "Category=Integration" # Solo pruebas de integración
+dotnet test --filter "Category=Property"    # Pruebas property-based (FsCheck)
+
+# Pruebas avanzadas
+cd tests
+dotnet stryker                             # Mutation testing (verificación de calidad de pruebas)
+cd ../Benchmarks
+dotnet run -c Release                      # Benchmarks de rendimiento (BenchmarkDotNet)
+
+# Pruebas frontend
+cd ../blazor-front.Tests
+dotnet test                                # 24 pruebas de componentes Blazor (bUnit)
+cd ../front
+npm test                                   # 8 pruebas de componentes React (Vitest)
+
+# Pruebas de carga
+cd ..
+docker-compose run --rm artillery run opening-window.yml  # Escenario de apertura
 ```
 
 ### Pruebas de Estrés (Ambos)

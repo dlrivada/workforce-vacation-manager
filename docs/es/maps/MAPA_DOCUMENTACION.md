@@ -113,6 +113,10 @@ mindmap
 
 **Archivo:** [../guides/HTTP3_IMPLEMENTATION.md](../guides/HTTP3_IMPLEMENTATION.md)
 
+### Gira de Onboarding
+
+**Archivo:** [../guides/GIRA_ONBOARDING.md](../guides/GIRA_ONBOARDING.md)
+
 ### Guía de Seguridad en CI
 
 **Archivo:** [../guides/SECURITY_CI.md](../guides/SECURITY_CI.md)

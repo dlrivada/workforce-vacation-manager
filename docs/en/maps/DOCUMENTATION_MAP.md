@@ -111,6 +111,10 @@ File: [performance-testing.md](../guides/performance-testing.md)
 
 File: [HTTP3_IMPLEMENTATION.md](../guides/HTTP3_IMPLEMENTATION.md)
 
+### Onboarding Tour
+
+File: [ONBOARDING_TOUR.md](../guides/ONBOARDING_TOUR.md)
+
 ### Security in CI Guide
 
 File: [SECURITY_CI.md](../guides/SECURITY_CI.md)
