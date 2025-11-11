@@ -50,7 +50,9 @@
 This project evaluates modern technology stacks for a high-concurrency vacation allocation system.
 
 [📘 Full Documentation (English)](./docs/en/README.md) | [📘 Documentación Completa (Español)](./docs/es/README.md)
+
 [🧭 Onboarding Tour (EN)](./docs/en/guides/ONBOARDING_TOUR.md) | [🧭 Gira de Onboarding (ES)](./docs/es/guides/GIRA_ONBOARDING.md)
+
 [🗺️ Documentation Map](./docs/en/maps/DOCUMENTATION_MAP.md) | [🗺️ Mapa de Documentación](./docs/es/maps/MAPA_DOCUMENTACION.md)
 
 [👔 Executive Summary](./docs/en/executive/EXECUTIVE_SUMMARY.md) | [👔 Resumen Ejecutivo](./docs/es/executive/RESUMEN_EJECUTIVO.md)
