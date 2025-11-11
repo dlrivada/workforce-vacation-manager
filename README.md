@@ -5,8 +5,8 @@
 <!-- Tech Stack -->
 [![Node.js](https://img.shields.io/badge/Node.js-20.x-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![.NET](https://img.shields.io/badge/.NET-9.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
-[![C#](https://img.shields.io/badge/C%23-13-239120?logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
+[![.NET](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet&logoColor=white)](https://dotnet.microsoft.com/)
+[![C#](https://img.shields.io/badge/C%23-14-239120?logo=csharp&logoColor=white)](https://learn.microsoft.com/dotnet/csharp/)
 [![Express](https://img.shields.io/badge/Express-4.x-000000?logo=express&logoColor=white)](https://expressjs.com/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=000)](https://react.dev/)
 [![Vite](https://img.shields.io/badge/Vite-5-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -61,29 +61,23 @@ This project evaluates modern technology stacks for a high-concurrency vacation 
 
 ### System Requirements
 
-- **Operating System**: Windows 10/11 (required for PowerShell scripts)
-- **Docker Desktop**: For running Linux containers (APIs and databases)
-- **PowerShell**: 5.1+ or PowerShell Core 7+ for management scripts
+- **Operating System**: Windows 10/11, macOS 13+, or a modern 64-bit Linux distribution
+- **Docker Desktop** (or Docker Engine + docker compose plugin): For running the pilots and observability stack
+- **.NET SDK** 10.0.100 or later: Required for all automation (`dotnet run --file ...`)
+- **Node.js** 20.x and **npm** 10.x: Needed only for local builds outside Docker
 - **Git**: For cloning the repository
+- **Optional**: PowerShell 7+ if you prefer the shell experience used in the docs
 
-### Why Windows?
+### Automation Tooling (Cross-Platform)
 
-This project includes **30+ PowerShell scripts** for:
+All orchestration scripts are now single-file C# apps executed with the .NET CLI, so every workflow runs the same way on Windows, macOS, or Linux:
 
-- Benchmarking (`benchmark-*.cs`, `run-benchmarks-comparison.cs`)
-- Load testing (`EXTREME-load-test.cs`, `test-api.ps1`)
-- Data management (`initialize-test-data.ps1`, `reset-test-data.ps1`)
-- Coverage reporting (`run-coverage-local.ps1`)
+- Benchmarking (`scripts/benchmark-*.cs`, `scripts/run-benchmarks-comparison.cs`)
+- Load testing (`scripts/EXTREME-load-test.cs`, `piloto-NodeJs/tests/scripts/benchmark-simple.cs`)
+- Test data management (`scripts/initialize-test-data.cs`, `scripts/reset-test-data.cs`)
+- Observability helpers (`scripts/start-benchmarks.cs`, `scripts/monitor-system.cs`)
 
-While the **APIs run in Linux Docker containers**, the management and testing infrastructure requires PowerShell.
-
-### Alternative: Linux/macOS with PowerShell Core
-
-You can run the APIs on Linux/macOS, but you'll need:
-
-- **PowerShell Core 7+** installed
-- Some scripts may require adjustments for cross-platform compatibility
-- Testing and benchmarking workflows were designed and validated on Windows
+Windows remains a first-class option (especially if you already use PowerShell), but it is no longer a requirement—the .NET CLI provides the same experience on every platform.
 
 ---
 
@@ -136,6 +130,25 @@ docker-compose up -d
 
 ---
 
+  ## Automation Overview
+
+  ```mermaid
+  flowchart LR
+    Dev[Developer]
+    Dev -->|dotnet run --file scripts/start-benchmarks.cs| Benchmarks[Benchmark Orchestrator]
+    Benchmarks --> Observability[(Prometheus / Grafana)]
+    Dev -->|dotnet run --file scripts/test-api.cs| Quality[Test Suites]
+    Quality --> Reports{Pass?}
+    Reports -- yes --> Deploy[Deploy Pilots]
+    Reports -- no --> Fix[Investigate & Fix]
+    Dev -->|dotnet run --file scripts/initialize-test-data.cs| Data[Seed Databases]
+    Data --> Pilots["Pilots (.NET / Node.js / Baseline)"]
+  ```
+
+  Every automation entrypoint is a `dotnet run --file` command, so the same workflow runs consistently on any operating system with the .NET 10 SDK.
+
+  ---
+
 ## Security results and SBOMs (no Advanced Security)
 
 This repository does not use GitHub Advanced Security (Code Scanning UI is disabled). We still run CodeQL and generate SBOMs on every push. You can download the artifacts from Actions:
@@ -152,25 +165,23 @@ This repository does not use GitHub Advanced Security (Code Scanning UI is disab
     - `piloto-Net/sbom-dotnet-front.json` (.NET React Front)
     - `piloto-Net/sbom-dotnet-blazor/*.json` (.NET Blazor Front)
 
-Notes:
-
-- CodeQL uploads are disabled (no UI alerts). SARIF files are stored as build artifacts.
-- SBOMs are generated with CycloneDX for both Node and .NET projects.
-
----
-
-## Project Structure
-
 ```
 vacations-pilot/
-├── piloto-0/           # Baseline implementation (MongoDB) - demonstrates problems
-├── piloto-NodeJs/      # Node.js + TypeScript + MySQL implementation
-├── piloto-Net/         # .NET 9 + C# + PostgreSQL implementation ⭐ Recommended
-└── docs/               # Complete documentation
-    ├── en/            # English documentation
-    │   ├── README.md
-    │   ├── EXECUTIVE_SUMMARY.md
-    │   ├── about/ABOUT_THIS_PROJECT.md
+├── scripts/                     # Cross-pilot automation (dotnet run --file ...)
+│   ├── Shared/ScriptSupport/    # Shared helpers for single-file C# tooling
+│   └── benchmark-*, EXTREME-load-test.cs, start-benchmarks.cs, etc.
+├── piloto-0/                    # Baseline implementation (MongoDB) - demonstrates problems
+├── piloto-NodeJs/               # Node.js + TypeScript + MySQL implementation
+├── piloto-Net/                  # .NET 10 + C# 14 + PostgreSQL implementation ⭐ Recommended
+├── observability/               # Prometheus, Grafana, Loki, Promtail provisioning
+├── docs/
+│   ├── en/                      # English docs (maps/, architecture/, guides/, benchmarks/, observability/, standards/)
+│   └── es/                      # Spanish docs (mapa, arquitectura, guías, benchmarks, observabilidad, procedencia)
+├── tests/
+│   └── artillery/               # Shared load-testing scenarios
+├── badges/                      # Coverage and quality SVG badges
+├── .backup/                     # Archived PowerShell scripts and historical utilities
+└── docker-compose.observability.yml
     │   ├── http/HTTP_REQUESTS_GUIDE.md
     │   ├── standards/CODE_DOCUMENTATION_STANDARDS.md
     │   ├── architecture/OVERVIEW.md
@@ -240,7 +251,7 @@ vacations-pilot/
 
 **Technology Stack:**
 
-- .NET 9 + C# 13
+- .NET 10 + C# 14
 - ASP.NET Core for HTTP handling
 - PostgreSQL 16 with Dapper
 - Redis for caching
@@ -418,26 +429,24 @@ docker-compose up artillery                # Load test (opening window scenario)
 cd piloto-NodeJs
 
 # Backend tests
-cd api
-npm test                                   # 32 unit + integration tests (Jest)
-npm run test:coverage                      # With coverage report (~48%)
-npm run test:watch                         # Watch mode for development
-
-# Frontend tests
-cd ../front
-npm test                                   # 30 component tests (Vitest)
-npm run test:ui                            # Interactive test UI
-
-# Load tests
-cd ..
-docker-compose run --rm artillery run opening-window.yml     # Opening day scenario
-docker-compose run --rm artillery run high-load.yml          # High concurrency
-docker-compose run --rm artillery run stress-controlled.yml  # Controlled stress
 ```
-
-**Test coverage**: 32 backend + 30 frontend = 62 tests total
-
-### .NET (Piloto-Net) ⭐
+vacations-pilot/
+├── scripts/                     # Automatización multiplataforma (dotnet run --file ...)
+│   ├── Shared/ScriptSupport/    # Utilidades compartidas para los scripts C#
+│   └── benchmark-*, EXTREME-load-test.cs, start-benchmarks.cs, etc.
+├── piloto-0/                    # Implementación base (MongoDB) - documenta problemas
+├── piloto-NodeJs/               # Implementación Node.js + TypeScript + MySQL
+├── piloto-Net/                  # Implementación .NET 10 + C# 14 + PostgreSQL ⭐ Recomendado
+├── observability/               # Configuración de Prometheus, Grafana, Loki y Promtail
+├── docs/
+│   ├── en/                      # Documentación en inglés (maps/, architecture/, guides/, benchmarks/, observability/, standards/)
+│   └── es/                      # Documentación en español (mapa, arquitectura, guías, benchmarks, observabilidad, procedencia)
+├── tests/
+│   └── artillery/               # Escenarios compartidos de pruebas de carga
+├── badges/                      # Insignias SVG de cobertura y calidad
+├── .backup/                     # Scripts PowerShell archivados y utilidades históricas
+└── docker-compose.observability.yml
+```
 
 ```bash
 cd piloto-Net
@@ -561,7 +570,7 @@ Both implementations are functionally correct. However, stress testing reveals .
 | Aspect | Node.js Pilot | .NET Pilot ⭐ |
 |--------|---------------|------------|
 | **Language** | TypeScript | C# |
-| **Runtime** | Node.js 20 | .NET 9 |
+| **Runtime** | Node.js 20 | .NET 10 |
 | **HTTP Framework** | Express.js | ASP.NET Core |
 | **Database** | MySQL 8.0 | PostgreSQL 16 |
 | **ORM** | TypeORM | Dapper (micro-ORM) |
@@ -639,29 +648,23 @@ Este proyecto evalúa stacks tecnológicos modernos para un sistema de asignaci�
 
 ### Requisitos del Sistema
 
-- **Sistema Operativo**: Windows 10/11 (requerido para scripts PowerShell)
-- **Docker Desktop**: Para ejecutar contenedores Linux (APIs y bases de datos)
-- **PowerShell**: 5.1+ o PowerShell Core 7+ para scripts de gestión
+- **Sistema Operativo**: Windows 10/11, macOS 13+ o una distro Linux moderna de 64 bits
+- **Docker Desktop** (o Docker Engine + plugin compose): Para levantar los pilotos y la observabilidad
+- **.NET SDK** 10.0.100 o superior: Requisito para ejecutar la automatización (`dotnet run --file ...`)
+- **Node.js** 20.x y **npm** 10.x: Solo necesario si deseas compilar los proyectos fuera de Docker
 - **Git**: Para clonar el repositorio
+- **Opcional**: PowerShell 7+ si prefieres la misma experiencia de terminal que muestran los ejemplos
 
-### ¿Por qué Windows?
+### Automatización Multiplataforma
 
-Este proyecto incluye **más de 30 scripts PowerShell** para:
+Toda la orquestación se migró a aplicaciones C# de archivo único, por lo que cada flujo funciona igual en cualquier plataforma con .NET 10:
 
-- Benchmarking (`benchmark-*.cs`, `run-benchmarks-comparison.cs`)
-- Pruebas de carga (`EXTREME-load-test.cs`, `test-api.ps1`)
-- Gestión de datos (`initialize-test-data.ps1`, `reset-test-data.ps1`)
-- Reportes de cobertura (`run-coverage-local.ps1`)
+- Benchmarking (`scripts/benchmark-*.cs`, `scripts/run-benchmarks-comparison.cs`)
+- Pruebas de carga (`scripts/EXTREME-load-test.cs`, `piloto-NodeJs/tests/scripts/benchmark-simple.cs`)
+- Gestión de datos (`scripts/initialize-test-data.cs`, `scripts/reset-test-data.cs`)
+- Observabilidad (`scripts/start-benchmarks.cs`, `scripts/monitor-system.cs`)
 
-Aunque las **APIs corren en contenedores Docker Linux**, la infraestructura de gestión y pruebas requiere PowerShell.
-
-### Alternativa: Linux/macOS con PowerShell Core
-
-Puedes ejecutar las APIs en Linux/macOS, pero necesitarás:
-
-- **PowerShell Core 7+** instalado
-- Algunos scripts pueden requerir ajustes para compatibilidad multiplataforma
-- Los flujos de testing y benchmarking fueron diseñados y validados en Windows
+Windows sigue siendo una opción de primera clase (especialmente si ya usas PowerShell), pero dejó de ser un requisito; la CLI de .NET brinda el mismo flujo en cualquier sistema operativo.
 
 ---
 
@@ -714,27 +717,44 @@ docker-compose up -d
 
 ---
 
+  ## Visión de Automatización
+
+  ```mermaid
+  flowchart LR
+    Dev[Equipo Técnico]
+    Dev -->|dotnet run --file scripts/start-benchmarks.cs| Benchmarks[Orquestador de Benchmarks]
+    Benchmarks --> Observabilidad[(Prometheus / Grafana)]
+    Dev -->|dotnet run --file scripts/test-api.cs| Calidad[Suites de Pruebas]
+    Calidad --> Resultado{¿Pasa?}
+    Resultado -- sí --> Entrega[Despliegue de Pilotos]
+    Resultado -- no --> Correccion[Diagnóstico y Correcciones]
+    Dev -->|dotnet run --file scripts/initialize-test-data.cs| Datos[Siembra de Datos]
+    Datos --> Pilotos["Pilotos (.NET / Node.js / Base)"]
+  ```
+
+  La automatización se basa íntegramente en la CLI de .NET, así que todos los comandos funcionan igual en Windows, macOS o Linux.
+
+  ---
+
 ## Estructura del Proyecto
 
 ```
 vacations-pilot/
-├── piloto-0/           # Implementación base (MongoDB) - demuestra problemas
-├── piloto-NodeJs/      # Implementación Node.js + TypeScript + MySQL
-├── piloto-Net/         # Implementación .NET 9 + C# + PostgreSQL ⭐ Recomendado
-└── docs/               # Documentación completa
-    ├── en/            # Documentación en inglés
-    │   ├── README.md
-    │   ├── EXECUTIVE_SUMMARY.md
-    │   ├── about/ABOUT_THIS_PROJECT.md
-    │   ├── http/HTTP_REQUESTS_GUIDE.md
-    │   ├── standards/CODE_DOCUMENTATION_STANDARDS.md
-    │   ├── architecture/OVERVIEW.md
-    │   └── benchmarks/PERFORMANCE_RESULTS.md
-    └── es/            # Documentación en español
-        ├── README.md
-        ├── RESUMEN_EJECUTIVO.md
-        ├── about/ACERCA_DE_ESTE_PROYECTO.md
-        └── http/GUIA_PETICIONES_HTTP.md
+├── scripts/                     # Automatización multiplataforma (dotnet run --file ...)
+│   ├── Shared/ScriptSupport/    # Utilidades compartidas para los scripts C#
+│   └── benchmark-*, EXTREME-load-test.cs, start-benchmarks.cs, etc.
+├── piloto-0/                    # Implementación base (MongoDB) - documenta problemas
+├── piloto-NodeJs/               # Implementación Node.js + TypeScript + MySQL
+├── piloto-Net/                  # Implementación .NET 10 + C# 14 + PostgreSQL ⭐ Recomendado
+├── observability/               # Configuración de Prometheus, Grafana, Loki y Promtail
+├── docs/
+│   ├── en/                      # Documentación en inglés (maps/, architecture/, guides/, benchmarks/, observability/, standards/)
+│   └── es/                      # Documentación en español (mapa, arquitectura, guías, benchmarks, observabilidad, procedencia)
+├── tests/
+│   └── artillery/               # Escenarios compartidos de pruebas de carga
+├── badges/                      # Insignias SVG de cobertura y calidad
+├── .backup/                     # Scripts PowerShell archivados y utilidades históricas
+└── docker-compose.observability.yml
 ```
 
 ---
@@ -796,7 +816,7 @@ vacations-pilot/
 
 **Stack Tecnológico:**
 
-- .NET 9 + C# 13
+- .NET 10 + C# 14
 - ASP.NET Core para manejo HTTP
 - PostgreSQL 16 con Dapper
 - Redis para caché
@@ -932,7 +952,7 @@ cd piloto-Net/tests
 dotnet test                                 # Todas las pruebas (258 tests: unit, integración, property-based, snapshots)
 dotnet test --collect:"XPlat Code Coverage" # Generar reporte de cobertura (84.1% cobertura de líneas)
 cd ../scripts
-pwsh ./test-api.ps1                        # Pruebas de integración de API
+dotnet run --file test-api.cs              # Pruebas de integración de API
 dotnet run --file EXTREME-load-test.cs     # Pruebas de estrés
 ```
 
@@ -1002,7 +1022,7 @@ Ambas implementaciones son funcionalmente correctas. Sin embargo, las pruebas de
 | Aspecto | Piloto Node.js | Piloto .NET ⭐ |
 |---------|----------------|---------------|
 | **Lenguaje** | TypeScript | C# |
-| **Runtime** | Node.js 20 | .NET 9 |
+| **Runtime** | Node.js 20 | .NET 10 |
 | **Framework HTTP** | Express.js | ASP.NET Core |
 | **Base de Datos** | MySQL 8.0 | PostgreSQL 16 |
 | **ORM** | TypeORM | Dapper (micro-ORM) |

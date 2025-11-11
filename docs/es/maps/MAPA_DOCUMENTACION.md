@@ -1,6 +1,6 @@
 # Mapa de Documentación - Proyecto Piloto de Asignación de Vacaciones
 
-**Última Actualización:** 31 de octubre de 2025
+**Última Actualización:** 11 de noviembre de 2025
 **Idioma:** Español
 **Versión:** 2.3
 
