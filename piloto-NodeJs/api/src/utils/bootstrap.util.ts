@@ -46,6 +46,8 @@ export async function bootstrapYearlySlots() {
   const period = Buffer.from(DEMO_PERIOD_ID, 'hex');
   const dept = Buffer.from(DEMO_DEPT_ID, 'hex');
 
+  const slotsPerDay = 3; // Máximo 3 empleados por día
+
   // Obtener año actual del sistema
   const currentYear = new Date().getFullYear();
   const nextYear = currentYear + 1;
@@ -64,15 +66,35 @@ export async function bootstrapYearlySlots() {
     .andWhere('slot.day <= :endOfYear', { endOfYear: endOfNextYear })
     .getCount();
 
-  // Esperamos exactamente 2190 slots para 2 años (730 días * 3 slots)
-  // Si hay cualquier cantidad, significa que ya se ejecutó el bootstrap
-  if (existingCount > 0) {
+  const daysInCurrentYear = Math.round(
+    (Date.UTC(currentYear + 1, 0, 1) - Date.UTC(currentYear, 0, 1)) / (24 * 60 * 60 * 1000)
+  );
+  const daysInNextYear = Math.round(
+    (Date.UTC(nextYear + 1, 0, 1) - Date.UTC(nextYear, 0, 1)) / (24 * 60 * 60 * 1000)
+  );
+  const expectedCount = slotsPerDay * (daysInCurrentYear + daysInNextYear);
+
+  if (existingCount >= expectedCount) {
     console.log(
-      `✅ Found ${existingCount} slots for years ${currentYear}-${nextYear}, skipping bootstrap`
+      `✅ Found expected ${existingCount} slots for years ${currentYear}-${nextYear}, skipping bootstrap`
     );
     return;
   }
-  const slotsPerDay = 3; // Máximo 3 empleados por día
+
+  if (existingCount > 0) {
+    console.log(
+      `⚠️  Found only ${existingCount}/${expectedCount} slots for years ${currentYear}-${nextYear}. Regenerating dataset...`
+    );
+
+    await repo
+      .createQueryBuilder()
+      .delete()
+      .where('period_id = :periodId', { periodId: period })
+      .andWhere('dept_id = :deptId', { deptId: dept })
+      .andWhere('day >= :startOfYear', { startOfYear: startOfCurrentYear })
+      .andWhere('day <= :endOfYear', { endOfYear: endOfNextYear })
+      .execute();
+  }
   let totalSlots = 0;
 
   // Generar slots para ambos años
