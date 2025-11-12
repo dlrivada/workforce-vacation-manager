@@ -407,6 +407,72 @@ docker-compose up artillery
 - Ejecutar tests antes de cada commit
 - Los tests deben ser deterministas (no flaky)
 
+### Política de resolución de fallos en tests (CRÍTICA)
+
+**Principio fundamental**: El código debe hacer aquello para lo que ha sido diseñado, NO pasar tests a toda costa.
+
+**Cuando un test falla, evaluar en este orden**:
+
+1. **¿El test quedó obsoleto?**
+   - ✅ CORRECTO: Actualizar el test para reflejar la nueva implementación correcta
+   - ✅ CORRECTO: Actualizar mocks para reflejar cambios en dependencias
+   - ❌ INCORRECTO: Marcar `.skip`, `.todo`, o comentar el test
+
+2. **¿El código tiene un bug?**
+   - ✅ CORRECTO: Arreglar el código para que haga lo que debe hacer según su diseño
+   - ✅ CORRECTO: Entender el "espíritu" del código y arreglarlo correctamente
+   - ❌ INCORRECTO: Modificar el código solo para pasar el test específico (ej: hardcodear valores)
+
+3. **¿El mock no refleja la realidad?**
+   - ✅ CORRECTO: Actualizar el mock para simular correctamente el comportamiento real
+   - ✅ CORRECTO: Si el código real hace 2 queries, el mock debe simular 2 queries
+   - ❌ INCORRECTO: Simplificar artificialmente el código para que el mock funcione
+
+**ATAJOS PROHIBIDOS**:
+
+- ❌ Marcar tests como `.skip`, `.only`, `.todo` o comentarlos para ocultar fallos
+- ❌ Usar `@Ignore`, `[Ignore]`, `xdescribe`, `xit` para esquivar tests
+- ❌ Mockear artificialmente para evitar testear lógica real
+- ❌ Hardcodear valores de retorno específicos solo para pasar un test (ej: `return 5` en lugar de `return a + b`)
+- ❌ Modificar el test para que acepte comportamiento incorrecto
+- ❌ Añadir condicionales en el código solo para hacer pasar tests
+
+**SOLUCIONES CORRECTAS**:
+
+- ✅ Si el test espera que `sum(2, 3)` devuelva `5`, implementar la suma correctamente, NO hardcodear `return 5`
+- ✅ Si la implementación cambió de 1 query a 2 queries, actualizar los mocks para simular ambas queries
+- ✅ Si un test snapshot falló porque la API mejoró su respuesta, actualizar el snapshot Y verificar que la mejora es correcta
+- ✅ Si un test de integración falla, investigar si es un problema real de comportamiento
+
+**Ejemplo de análisis correcto (caso real en este proyecto)**:
+
+```typescript
+// ❌ INCORRECTO (atajo):
+test.skip('allocates successfully when slot available', async () => {
+  // Test marcado como .skip para ocultar el problema
+});
+
+// ✅ CORRECTO (solución real):
+// El código hace 2 queries secuenciales:
+// 1. SELECT para encontrar slot
+// 2. COUNT para verificar capacidad
+// Por lo tanto, el mock debe simular ambas:
+const queryMock = jest.fn() as any;
+queryMock
+  .mockResolvedValueOnce(rows)           // Primera query
+  .mockResolvedValueOnce([countResult]); // Segunda query
+```
+
+**Justificación de fallos aceptables**:
+
+Solo se acepta que un test falle temporalmente si:
+
+- Se documenta explícitamente el bug conocido en el código
+- Se crea un issue/task para arreglarlo
+- El fallo es intencionado para documentar un problema (ej: piloto-0 documenta problemas de patrones pre-modernos)
+
+En todos los demás casos, los tests deben pasar al 100% antes de commitear.
+
 ## Scripts de automatización y testing
 
 El proyecto incluye scripts para benchmarking, testing y gestión de datos. **Migración PowerShell → C# (2025-11-11)**: El piloto-Net ahora usa aplicaciones C# de archivo único (`.cs`) ejecutadas con `dotnet run --file`, integrando las utilidades compartidas en la librería `Shared/ScriptSupport`. El piloto-NodeJs comenzó la misma transición y ya cuenta con scripts `.cs` canónicos (`test-api.cs`, `test-api-extended.cs`, `initialize-test-data.cs`, `reset-test-data.cs`, `monitor-system.cs`) más una librería compartida análoga bajo `piloto-NodeJs/scripts/Shared/ScriptSupport`.
