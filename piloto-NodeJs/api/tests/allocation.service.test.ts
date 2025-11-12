@@ -22,12 +22,20 @@ async function importWithMocks({
   rows = [],
   updateAffected = 1,
   idemFind: idemFindValue = null,
+  countResult = { allocated_count: 0, max_slots: 3 },
 }: {
   rows?: Array<{ id: number }>;
   updateAffected?: number;
   idemFind?: any;
+  countResult?: { allocated_count: number; max_slots: number };
 }) {
   jest.resetModules();
+
+  // Mock query to handle both SELECT for slot and COUNT for verification
+  const queryMock = jest.fn() as any;
+  queryMock
+    .mockResolvedValueOnce(rows) // First call: SELECT slot
+    .mockResolvedValueOnce([countResult]); // Second call: COUNT verification
 
   const qr: QR = {
     connect: jest.fn(),
@@ -35,7 +43,7 @@ async function importWithMocks({
     commitTransaction: jest.fn(),
     rollbackTransaction: jest.fn(),
     release: jest.fn(),
-    query: (jest.fn() as any).mockResolvedValue(rows),
+    query: queryMock,
     manager: {
       getRepository: jest.fn(),
       createQueryBuilder: jest.fn(),
@@ -105,6 +113,7 @@ describe('AllocationService.allocateDay', () => {
     const { AllocationService, qr, updateBuilder, idemRepo, auditSpy } = await importWithMocks({
       rows: [{ id: 123 }],
       updateAffected: 1,
+      countResult: { allocated_count: 0, max_slots: 3 }, // Space available
     });
 
     const res = await AllocationService.allocateDay({ ...baseReq, idemKey: 'k2' });
@@ -140,6 +149,7 @@ describe('AllocationService.allocateDay', () => {
     const { AllocationService, qr, updateBuilder } = await importWithMocks({
       rows: [{ id: 55 }],
       updateAffected: 0,
+      countResult: { allocated_count: 0, max_slots: 3 }, // Space was available but update failed
     });
 
     const res = await AllocationService.allocateDay({ ...baseReq });
