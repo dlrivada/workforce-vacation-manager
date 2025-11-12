@@ -1,6 +1,6 @@
 # Documentation Map - Vacation Allocation Pilot Project
 
-Last Updated: November 11, 2025
+Last Updated: November 12, 2025
 Language: English
 Version: 2.3
 
@@ -42,6 +42,7 @@ mindmap
 |----------|-------------|----------|
 | [README.md](../README.md) | Project overview and introduction | Everyone |
 | [EXECUTIVE_SUMMARY.md](../executive/EXECUTIVE_SUMMARY.md) | High-level summary for decision makers | Executives, Managers |
+| [LEADERSHIP_PLAYBOOK.md](../executive/LEADERSHIP_PLAYBOOK.md) | Project leadership onboarding and governance checklist | Engineering Leads, Project Managers |
 
 ---
 

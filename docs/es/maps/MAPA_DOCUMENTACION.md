@@ -1,6 +1,6 @@
 # Mapa de Documentación - Proyecto Piloto de Asignación de Vacaciones
 
-**Última Actualización:** 11 de noviembre de 2025
+**Última Actualización:** 12 de noviembre de 2025
 **Idioma:** Español
 **Versión:** 2.3
 
@@ -44,6 +44,7 @@ mindmap
 |----------|-------------|----------|
 | [README.md](../README.md) | Visión general e introducción al proyecto | Todos |
 | [RESUMEN_EJECUTIVO.md](../executive/RESUMEN_EJECUTIVO.md) | Resumen de alto nivel para tomadores de decisiones | Ejecutivos, Gerentes |
+| [GUION_LIDERAZGO.md](../executive/GUION_LIDERAZGO.md) | Guion de onboarding y checklist de gobierno para liderazgo | Líderes de ingeniería, PMs |
 
 ---
 

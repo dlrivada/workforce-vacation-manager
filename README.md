@@ -553,7 +553,9 @@ Both implementations are functionally correct. However, stress testing reveals .
 ### For Decision Makers
 
 - [Executive Summary (EN)](./docs/en/executive/EXECUTIVE_SUMMARY.md) - Business context and recommendations
+- [Project Leadership Playbook](./docs/en/executive/LEADERSHIP_PLAYBOOK.md) - Orientation and governance checklist for tech leads
 - [Resumen Ejecutivo (ES)](./docs/es/executive/RESUMEN_EJECUTIVO.md) - Contexto de negocio y recomendaciones
+- [Guion de Liderazgo del Proyecto](./docs/es/executive/GUION_LIDERAZGO.md) - Orientación y checklist de gobierno para liderazgo técnico
 
 ### For Developers
 
