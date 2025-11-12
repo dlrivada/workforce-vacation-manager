@@ -13,8 +13,8 @@ RUN dotnet publish -c Release -o out
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-alpine AS base
 WORKDIR /app
 
-# Instalar wget para health checks
-RUN apt-get update && apt-get install -y wget && rm -rf /var/lib/apt/lists/*
+# Instalar wget para health checks (Alpine usa apk)
+RUN apk add --no-cache wget
 
 # Variables de entorno para performance
 ENV DOTNET_GCServer=1 \

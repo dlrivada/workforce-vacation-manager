@@ -51,10 +51,10 @@ var day2Response2 = await ApiPost($"{baseUrl}/request", new
 
 var hasIdempotency = day2Response1.StatusCode == 200 &&
                      day2Response2.StatusCode == 200 &&
-                     day2Response1.Body is not null &&
-                     day2Response2.Body is not null &&
-                     Equals(day2Response1.Body.ok, true) &&
-                     Equals(day2Response2.Body.ok, true);
+                     day2Response1.TryGetValue("ok", out var ok1) &&
+                     day2Response2.TryGetValue("ok", out var ok2) &&
+                     ok1 is bool { } b1 && b1 &&
+                     ok2 is bool { } b2 && b2;
 
 AddResult("idempotency protection", hasIdempotency, $"HTTPs {day2Response1.StatusCode}/{day2Response2.StatusCode}", expected: false);
 
