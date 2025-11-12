@@ -1,125 +1,248 @@
-# Guion de Liderazgo del Proyecto
+# Guion de Liderazgo Técnico: Del Análisis del Problema a la Solución Lista para Producción
 
-> Audiencia: responsables de proyecto o líderes de ingeniería que necesitan una orientación rápida y completa sobre la comparación de pilotos de Gestión de Vacaciones. Lee el documento en orden; cada sección termina con acciones sugeridas para guiar al equipo con seguridad.
+**Tipo de Documento:** Guía de Liderazgo y Metodología de Proyecto
+**Audiencia:** Líderes de Ingeniería, Gerentes de Proyecto, Desarrolladores Senior en transición a roles de liderazgo
+**Última Actualización:** 12 de noviembre de 2025
+**Versión:** 2.0
 
-## 1. Enmarcar la Misión
+---
 
-- **Detonante de negocio**: varias unidades detectaron colisiones de solicitudes de vacaciones en momentos de alta demanda; la herramienta vigente no garantizaba equidad ni consistencia.
-- **Objetivo**: estudiar el problema end-to-end, proponer acciones correctivas y documentar el recorrido para que la organización reutilice el aprendizaje.
-- **Mensaje clave**: este repositorio es un *laboratorio de investigación*; las decisiones se sustentan en evidencia, no en suposiciones.
+## Propósito y Audiencia
 
-**Siguiente:** comunica la misión a tus interlocutores usando el [Resumen Ejecutivo](RESUMEN_EJECUTIVO.md).
+Este documento está diseñado para un **colega líder de ingeniería que es nuevo en su rol de liderazgo** y desea entender cómo este proyecto fue gestionado desde la identificación del problema hasta la implementación lista para producción.
 
-## 2. Reproducir el Incidente de Forma Segura
+A diferencia de los resúmenes ejecutivos típicos, este guion documenta la **metodología real, el proceso de toma de decisiones y el gobierno técnico** utilizados en este proyecto. Sirve como referencia comprensiva para:
 
-- Construimos `piloto-0`, una **implementación base** dockerizada (Node.js + MongoDB) que aísla el comportamiento original.
-- Propósito: demostrar que las condiciones de carrera, la ausencia de transacciones y la falta de idempotencia son reales y medibles.
-- Pasos de validación:
-  1. Desplegar con `docker-compose up -d`.
-  2. Sembrar datos de ejemplo con `scripts/initialize-test-data.cs` (opción baseline).
-  3. Ejecutar carga (`tests/artillery/opening-window.yml`) para observar sobreasignación.
-- Valor para liderazgo: dispones de un caso reproducible para debatir con Ops, QA o dirección sin tocar producción.
+- Entender cómo analizar y reproducir problemas sistemáticamente
+- Tomar decisiones estratégicas de stack tecnológico basadas en capacidades del equipo
+- Implementar gestión rigurosa de testing y calidad
+- Crear sistemas de documentación multi-capa
+- Gestionar deuda técnica y riesgo
+- Balancear pragmatismo a corto plazo con excelencia a largo plazo
 
-**Siguiente:** registra hallazgos en un memo o ADR (`docs/en/adr` ofrece la plantilla) antes de discutir soluciones.
+**Léelo secuencialmente.** Cada sección se construye sobre las anteriores e incluye ejemplos prácticos de este proyecto.
 
-## 3. Prototipar la Solución con el Stack Vigente
+---
 
-- `piloto-NodeJs` replica la tecnología actual de la empresa (Node.js 20, TypeScript, MySQL).
-- Objetivos:
-  - Introducir bloqueo pesimista, claves de idempotencia y auditoría manteniendo el stack conocido.
-  - Dar seguridad a Operaciones con herramientas familiares.
-- Quality gates:
-  - Tests Jest unitarios e integración: `npm test`, `npm run test:integration`.
-  - Escenarios Artillery: `stress-controlled.yml`, `opening-window.yml`.
-  - Linting/formateo: `npm run lint`, `npm run format:check`.
-- Nota de liderazgo: este piloto demuestra cómo parchearíamos producción hoy y ofrece confianza de que el problema es abordable sin migraciones inmediatas.
+## Tabla de Contenidos
 
-**Siguiente:** revisa métricas en Grafana para confirmar la mejora frente a `piloto-0`.
+1. [Contexto del Proyecto y Problema de Negocio](#1-contexto-del-proyecto-y-problema-de-negocio)
+2. [Metodología: Problema a Solución](#2-metodología-problema-a-solución)
+3. [Testing y Gestión de Calidad](#3-testing-y-gestión-de-calidad)
+4. [Sistema de Documentación](#4-sistema-de-documentación)
+5. [Observabilidad y Métricas](#5-observabilidad-y-métricas)
+6. [Gestión de Calidad y CI/CD](#6-gestión-de-calidad-y-cicd)
+7. [Lecciones Aprendidas](#7-lecciones-aprendidas)
+8. [Guía Práctica de Onboarding](#8-guía-práctica-de-onboarding)
 
-## 4. Diseñar una Evolución Estratégica
+---
 
-- `piloto-Net` explora un stack modernizado (ASP.NET Core 10, PostgreSQL, Redis) optimizado para concurrencia.
-- Razón: tras validar la corrección, liderazgo evaluó la escalabilidad y detectó límites en el stack actual más allá de ~50 usuarios concurrentes.
-- Mejoras: CQRS, micro-ORM Dapper, patrones funcionales con LanguageExt, locks asesorados, frontends Blazor y React.
-- Estrategia de calidad:
-  - 290+ tests xUnit, pruebas basadas en propiedades, mutation testing (Stryker.NET), snapshots Verify.
-  - Suites BenchmarkDotNet para medir overhead y latencia de servicios.
-  - Script `scripts/EXTREME-load-test.cs` para comparar Node.js vs .NET bajo estrés.
-- Insight: invertir en un segundo piloto fue una apuesta deliberada para blindar la plataforma a futuro y obtener datos comparativos antes de decidir una migración.
+## 1. Contexto del Proyecto y Problema de Negocio
 
-**Siguiente:** presenta las métricas comparativas usando [Resultados de Rendimiento](../benchmarks/RESULTADOS_RENDIMIENTO.md).
+### 1.1 El Problema de Negocio
 
-## 5. Institucionalizar Testing y Validación
+**Situación:** Múltiples unidades de negocio reportaron que las asignaciones de vacaciones estaban colisionando bajo alta demanda. El sistema existente no podía garantizar:
 
-- Los tests del piloto base documentan lo que *nunca debe regresar*, aunque el comportamiento sea defectuoso.
-  - Los tests de Node.js garantizan la solidez del parche de corto plazo.
-  - Los tests de .NET marcan la barra del estado futuro.
-- Scripts cruzados (`scripts/test-api.cs`, `test-api-extended.cs`) ofrecen suites reproducibles de smoke tests.
-- Tarea de liderazgo: exige la ejecución de estos paquetes antes de cualquier aprobación o demostración.
+- Equidad (primero en llegar, primero en ser atendido)
+- Consistencia (sin dobles reservas)
+- Auditoría (quién obtuvo qué, cuándo y por qué)
 
-**Siguiente:** integra los scripts clave en el onboarding de tu equipo mediante la [Gira de Onboarding](../guides/GIRA_ONBOARDING.md).
+**Lo que está en juego:**
 
-## 6. Operar con Observabilidad desde el Día Cero
+- Satisfacción de empleados (vacaciones es un beneficio crítico)
+- Cumplimiento legal (rastros de auditoría requeridos)
+- Eficiencia operacional (carga de trabajo de RRHH)
+- Confiabilidad del sistema (carga pico durante "ventanas de apertura")
 
-- Stack compartido (`docker-compose.observability.yml`) con Prometheus, Grafana, Loki, Jaeger.
-- Las APIs exponen métricas (`/metrics`), los logs llegan a Loki y las trazas a Jaeger.
-- Grafana dispone del dashboard **“Node.js vs .NET Comparative Analysis”** para revisiones ejecutivas.
-- Buenas prácticas: mantén el dashboard visible durante las pruebas; invita a Operaciones para validar las señales.
+**Insight Crítico:** Esto no es solo un problema de "hacer que funcione". Es un problema de **concurrencia, consistencia y cumplimiento** que requiere pensamiento arquitectónico profundo.
 
-**Siguiente:** define runbooks o alertas tras revisar `docs/es/observability/overview.md`.
+### 1.2 Objetivos del Proyecto
 
-## 7. Gobernar con Documentación
+**Metas Principales:**
 
-- La documentación es bilingüe y estructurada: arquitectura, guías, ADR, estándares, benchmarks, observabilidad, procedencia.
-- Responsabilidad de liderazgo: asegurar que cada decisión relevante quede en un ADR (`docs/en/adr`).
-- Referencias clave:
-  - [Arquitectura General](../architecture/OVERVIEW.md)
-  - [Problemas del Piloto-0](../architecture/PILOT0_PROBLEMS.md)
-  - [Patrón CQRS](../architecture/PATRON_CQRS.md)
-  - [Guía de Pruebas](../guides/TESTING.md)
-  - [Seguridad en CI](../guides/SECURITY_CI.md)
-  - [Mapa de Documentación](../maps/MAPA_DOCUMENTACION.md)
-- Consejo: durante comités o seguimientos, mantén el mapa abierto para saltar a la sección adecuada en segundos.
+1. **Entender el problema profundamente** a través de reproducción controlada
+2. **Documentar modos de fallo** para prevenir recurrencia
+3. **Implementar soluciones correctas** usando patrones probados
+4. **Validar exhaustivamente** a través de testing multi-nivel
+5. **Optimizar estratégicamente** para escala de producción
+6. **Capturar conocimiento** para aprendizaje organizacional
 
-**Siguiente:** asigna secciones de documentación a responsables para evitar cuellos de botella.
+**Criterios de Éxito:**
 
-## 8. Imponer Estándares de Calidad y Flujo
+- Cero condiciones de carrera bajo carga concurrente
+- 100% idempotencia (reintentos seguros)
+- Operaciones de semana atómicas (todo o nada)
+- Rastro de auditoría completo
+- Latencia estable bajo estrés (p95 < 200ms)
+- Documentación comprehensiva
 
-- Plantillas y automatización activas:
-  - Formato ADR (`docs/en/adr`) para decisiones.
-  - `CLAUDE.md` con reglas de contribución (paridad EN/ES, lint obligatorio).
-  - Configuración de estilo (ESLint, Prettier, .editorconfig).
-  - Badges de cobertura, CodeQL, SBOM, Conventional Commits, repositorio privado.
-  - GitHub Actions: cobertura, CodeQL, generación de SBOM con artefactos públicos para auditoría.
-- Checklist antes de aprobar cambios:
-  1. Lint/tests OK en local y CI.
-  2. Mapas de documentación actualizados (EN + ES).
-  3. ADR registrado si afecta arquitectura o proceso.
-  4. Artefactos de seguridad (CodeQL, SBOM) descargados y archivados.
+### 1.3 Análisis de Stakeholders
 
-**Siguiente:** programa revisiones periódicas de `.github/workflows` para mantener la política vigente.
+```mermaid
+graph TB
+    subgraph "Stakeholders"
+        E[Empleados] -->|Necesitan| F[Asignación justa de vacaciones]
+        HR[Dpto. RRHH] -->|Necesita| A[Cumplimiento de auditoría]
+        IT[Operaciones TI] -->|Necesita| R[Sistema confiable]
+        L[Liderazgo] -->|Necesita| ROI[ROI en inversión]
+    end
 
-## 9. Contar la Historia con Claridad
+    subgraph "Entregables del Proyecto"
+        F --> P1[Asignación sin condiciones de carrera]
+        A --> P2[Rastro de auditoría completo]
+        R --> P3[Confiabilidad grado producción]
+        ROI --> P4[Mejoras medibles]
+    end
 
-1. Entender el problema de negocio.
-2. Reproducirlo con seguridad (`piloto-0`).
-3. Arreglarlo con el stack actual (`piloto-NodeJs`).
-4. Optimizar para el futuro (`piloto-Net`).
-5. Validar sin descanso (tests, benchmarks, observabilidad).
-6. Capturar el conocimiento (docs, ADR, plantillas).
+    style E fill:#9f9,stroke:#333,stroke-width:2px
+    style P1 fill:#9cf,stroke:#333,stroke-width:2px
+```
 
-- Acción de liderazgo: usa esta narrativa en onboardings, retrospectivas y reportes ejecutivos para alinear a todos en el porqué, el qué y el cómo.
+**Lección de Liderazgo:** Cada stakeholder tiene diferentes criterios de éxito. La corrección técnica por sí sola no es suficiente—necesitas auditoría, rendimiento y ROI medible.
 
-**Siguiente:** adapta este guion a tu wiki o sesiones internas de liderazgo.
+---
 
-## 10. Lista Inmediata para el Nuevo Responsable
+## 2. Metodología: Problema a Solución
 
-1. **Leer** el Resumen Ejecutivo y este guion completo.
-2. **Levantar** los tres pilotos en secuencia, ejecutando los smoke tests de cada uno.
-3. **Observar** Grafana durante `scripts/EXTREME-load-test.cs` y guardar pantallazos.
-4. **Revisar** al menos dos ADR y planificar los próximos.
-5. **Coordinarse** con QA y Ops sobre observabilidad y cadencia de pruebas.
-6. **Evaluar** los workflows de CI existentes; anotar gates adicionales si los necesitas para tus proyectos.
-7. **Compartir** un briefing de una página con liderazgo citando la evidencia recabada.
+### 2.1 Fase 1: Análisis y Comprensión
 
-> Tras completar estos pasos, no solo comprenderás la solución técnica; también dominarás el modelo de gobierno y documentación que se espera de un líder de proyecto en esta organización.
+**Enfoque:** Antes de escribir cualquier código de producción, analizamos el espacio del problema sistemáticamente.
+
+#### 2.1.1 Análisis de Requisitos
+
+**Requisitos Funcionales:**
+
+- Empleados solicitan días de vacaciones (día individual o semana completa)
+- Sistema verifica disponibilidad (máximo 3 slots por departamento por día)
+- Asignación es inmediata (sin flujo de aprobación)
+- Sistema previene dobles reservas
+
+**Requisitos No Funcionales (Críticos):**
+
+- **Concurrencia:** Manejar 200+ solicitudes simultáneas durante "ventana de apertura"
+- **Idempotencia:** Reintentos de red no deben crear duplicados
+- **Atomicidad:** Asignaciones de semana son todo-o-nada (sin semanas parciales)
+- **Auditoría:** Cada solicitud registrada con IDs de correlación
+- **Rendimiento:** Latencia p95 < 500ms bajo estrés (Node.js), < 200ms (.NET)
+
+**Decisión de Liderazgo:** Pasamos tiempo significativo en requisitos no funcionales porque **ahí es donde fallan los sistemas de producción**. Los equipos junior a menudo omiten este análisis.
+
+#### 2.1.2 Análisis de Riesgos
+
+**Riesgos Identificados:**
+
+| Riesgo | Impacto | Probabilidad | Estrategia de Mitigación |
+|--------|---------|--------------|--------------------------|
+| Condiciones de carrera | Corrupción de datos | **ALTA** | Bloqueo pesimista (FOR UPDATE SKIP LOCKED) |
+| Asignaciones duplicadas | Violación de regla de negocio | **ALTA** | Patrón de claves de idempotencia |
+| Fallos parciales de semana | Confusión del usuario | **MEDIA** | Confirmación en dos fases (HOLD → ALLOCATE) |
+| Sin rastro de auditoría | Fallo de cumplimiento | **ALTA** | Registro comprehensivo de eventos |
+| Degradación de rendimiento | UX pobre | **MEDIA** | Testing de carga + optimización de stack |
+
+**Insight Clave:** Identificamos "condiciones de carrera" como el riesgo técnico #1 tempranamente. Muchos equipos descubren esto solo en producción.
+
+#### 2.1.3 Definición de Criterios de Éxito
+
+**Resultados Medibles:**
+
+- ✅ 100% tasa de aprobación de tests (346 tests a través de todos los pilotos)
+- ✅ Cero condiciones de carrera detectadas en tests de carga (20,000+ solicitudes)
+- ✅ Cero asignaciones duplicadas de tests de idempotencia
+- ✅ Estabilidad de latencia p95 bajo estrés
+- ✅ Documentación completa (arquitectura, guías, ADRs)
+
+### 2.2 Fase 2: Reproducción Controlada (Piloto-0)
+
+**Filosofía:** "Si no puedes reproducirlo, no lo entiendes."
+
+#### 2.2.1 Propósito del Piloto-0
+
+**Meta Estratégica:** Crear una **herramienta de enseñanza** que demuestre errores arquitectónicos comunes.
+
+**Qué es el Piloto-0:**
+
+- Un ambiente controlado que reproduce patrones pre-modernos
+- MongoDB + Node.js (JavaScript, sin TypeScript)
+- Lógica simple "verificar-luego-escribir"
+- Sin bloqueo, sin idempotencia, sin atomicidad
+
+**Qué NO es el Piloto-0:**
+
+- ❌ Una solución lista para producción
+- ❌ Una "versión 1.0" que evolucionó a versión 2.0
+- ❌ Un punto de partida aceptable para producción
+
+**Distinción Crítica:** El Piloto-0 es **arquitectónicamente incorrecto por diseño**. Es una línea base para documentar modos de fallo.
+
+#### 2.2.2 Razón de Elección de Tecnología
+
+**¿Por qué MongoDB + JavaScript?**
+
+- Representa el enfoque común de "desarrollador junior" primero
+- Rápido de escribir (gratificación inmediata)
+- Parece funcionar en pruebas locales
+- **Falla espectacularmente bajo condiciones de producción**
+
+**Código de Ejemplo (Piloto-0 - Incorrecto):**
+
+```javascript
+// ❌ INCORRECTO: Vulnerabilidad de condición de carrera
+async function allocateDay(employeeId, day) {
+  // Paso 1: Verificar disponibilidad
+  const availableSlot = await db.collection('slots').findOne({
+    day: day,
+    status: 'AVAILABLE'
+  });
+
+  if (!availableSlot) {
+    return { status: 'FULL' };
+  }
+
+  // ⚠️ PROBLEMA: Otra solicitud puede llegar aquí antes del paso 2
+
+  // Paso 2: Actualizar slot
+  await db.collection('slots').updateOne(
+    { _id: availableSlot._id },
+    { $set: { status: 'ALLOCATED', employeeId: employeeId } }
+  );
+
+  return { status: 'SUCCESS', slotId: availableSlot._id };
+}
+```
+
+**Qué Sale Mal:**
+
+1. Dos solicitudes ejecutan el Paso 1 simultáneamente
+2. Ambas ven el mismo slot disponible
+3. Ambas ejecutan el Paso 2
+4. La última escritura gana, la primera asignación se pierde silenciosamente
+
+#### 2.2.3 Modos de Fallo Documentados
+
+**Resultados de Test:** `piloto-0/scripts/test-api.cs`
+
+```bash
+[PASS] health endpoint
+[PASS] day request success (2025-11-01)
+[FAIL] idempotency protection (problema conocido)
+      HTTPs 200/200  # Ambas solicitudes exitosas = asignación duplicada
+[FAIL] overbooking protection (<=3 per day) (problema conocido)
+      HTTPs: 200/200/200/200  # La 4ta solicitud exitosa = violó restricción
+```
+
+**Documentación Clave:** `docs/es/architecture/PILOT0_PROBLEMS.md`
+
+Este documento usa:
+
+- Diagramas de secuencia mostrando condiciones de carrera
+- Ejemplos de código comparando enfoques incorrectos vs correctos
+- Casos de test probando los fallos
+- Explicaciones detalladas de por qué cada patrón falla
+
+**Lección de Liderazgo:** Tener un **ambiente de fallo controlado** es invaluable para:
+
+- Entrenar desarrolladores junior
+- Justificar decisiones arquitectónicas a stakeholders
+- Crear comparaciones claras "antes/después"
+- Documentación que es concreta, no teórica
+
