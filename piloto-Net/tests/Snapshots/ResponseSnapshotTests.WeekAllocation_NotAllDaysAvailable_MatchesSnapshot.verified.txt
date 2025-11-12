@@ -1,8 +1,10 @@
 ﻿[
   {
-    State: IsLeft,
-    Left: {
-      Message: FULL
+    State: IsRight,
+    Right: {
+      Success: false,
+      Status: FULL,
+      StartDay: 2026-01-15
     }
   }
 ]

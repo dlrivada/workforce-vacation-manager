@@ -126,11 +126,13 @@ public class VacationServiceTests : IDisposable
         var either = await _service.AllocateDayAsync(request);
 
         // Assert
-        Assert.True(either.IsLeft, "Expected Left (error) but got Right (success)");
-        either.Match(
-            Right: _ => throw new Exception("Expected FULL error but got success"),
-            Left: err => Assert.Contains("FULL", err.Message)
+        Assert.True(either.IsRight, "Expected Right (success with FULL status) but got Left (error)");
+        var result = either.Match(
+            Right: r => r,
+            Left: err => throw new Exception($"Unexpected error: {err.Message}")
         );
+        Assert.Equal("FULL", result.Status);
+        Assert.False(result.Success);
     }
 
     [Fact]
@@ -323,11 +325,13 @@ public class VacationServiceTests : IDisposable
         var either = await _service.AllocateWeekAsync(request);
 
         // Assert - Debe fallar porque no hay 7 días disponibles
-        Assert.True(either.IsLeft, "Expected Left (error) but got Right (success)");
-        either.Match(
-            Right: _ => throw new Exception("Expected FULL error but got success"),
-            Left: err => Assert.Contains("FULL", err.Message)
+        Assert.True(either.IsRight, "Expected Right (success with FULL status) but got Left (error)");
+        var result = either.Match(
+            Right: r => r,
+            Left: err => throw new Exception($"Unexpected error: {err.Message}")
         );
+        Assert.Equal("FULL", result.Status);
+        Assert.False(result.Success);
     }
 
     [Fact]

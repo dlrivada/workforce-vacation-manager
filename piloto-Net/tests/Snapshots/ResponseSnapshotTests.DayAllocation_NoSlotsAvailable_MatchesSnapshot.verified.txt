@@ -1,8 +1,9 @@
 ﻿[
   {
-    State: IsLeft,
-    Left: {
-      Message: FULL
+    State: IsRight,
+    Right: {
+      Success: false,
+      Status: FULL
     }
   }
 ]
