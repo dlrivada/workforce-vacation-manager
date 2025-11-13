@@ -42,7 +42,7 @@ mindmap
 |----------|-------------|----------|
 | [README.md](../README.md) | Project overview and introduction | Everyone |
 | [EXECUTIVE_SUMMARY.md](../executive/EXECUTIVE_SUMMARY.md) | High-level summary for decision makers | Executives, Managers |
-| [LEADERSHIP_PLAYBOOK.md](../executive/LEADERSHIP_PLAYBOOK.md) | Project leadership onboarding and governance checklist | Engineering Leads, Project Managers |
+| [LEADERSHIP_PLAYBOOK.md](../executive/LEADERSHIP_PLAYBOOK.md) | **Comprehensive project methodology from problem analysis to production-ready solution** | Engineering Leaders, Project Managers, Senior Developers transitioning to leadership roles |
 
 ---
 
@@ -193,12 +193,13 @@ Key references:
 
 Start here:
 
-1. [EXECUTIVE_SUMMARY.md](../executive/EXECUTIVE_SUMMARY.md) - High-level overview
-2. [architecture/STACK_EVOLUTION.md](../architecture/STACK_EVOLUTION.md) - **Technology stack evolution and Tech Lead decision-making**
-3. [architecture/OVERVIEW.md](../architecture/OVERVIEW.md) - Complete architecture
-4. [architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) - Design decisions
-5. [architecture/PARALLELISM_VS_CONCURRENCY.md](../architecture/PARALLELISM_VS_CONCURRENCY.md) - Parallelism vs Concurrency
-6. [benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md) - Performance analysis
+1. [LEADERSHIP_PLAYBOOK.md](../executive/LEADERSHIP_PLAYBOOK.md) - **Complete project methodology, decision-making process, and technical governance** (50+ pages)
+2. [EXECUTIVE_SUMMARY.md](../executive/EXECUTIVE_SUMMARY.md) - High-level overview
+3. [architecture/STACK_EVOLUTION.md](../architecture/STACK_EVOLUTION.md) - Technology stack evolution and Tech Lead decision-making
+4. [architecture/OVERVIEW.md](../architecture/OVERVIEW.md) - Complete architecture
+5. [architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) - Design decisions
+6. [architecture/PARALLELISM_VS_CONCURRENCY.md](../architecture/PARALLELISM_VS_CONCURRENCY.md) - Parallelism vs Concurrency
+7. [benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md) - Performance analysis
 
 ### For Decision Makers
 

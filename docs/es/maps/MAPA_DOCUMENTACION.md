@@ -44,7 +44,7 @@ mindmap
 |----------|-------------|----------|
 | [README.md](../README.md) | Visión general e introducción al proyecto | Todos |
 | [RESUMEN_EJECUTIVO.md](../executive/RESUMEN_EJECUTIVO.md) | Resumen de alto nivel para tomadores de decisiones | Ejecutivos, Gerentes |
-| [GUION_LIDERAZGO.md](../executive/GUION_LIDERAZGO.md) | Guion de onboarding y checklist de gobierno para liderazgo | Líderes de ingeniería, PMs |
+| [GUION_LIDERAZGO.md](../executive/GUION_LIDERAZGO.md) | **Metodología completa del proyecto desde análisis del problema hasta solución lista para producción** | Líderes de Ingeniería, Gerentes de Proyecto, Desarrolladores Senior en transición a liderazgo |
 
 ---
 
@@ -176,12 +176,13 @@ mindmap
 
 ### Para Arquitectos y Tech Leads
 
-1. [../executive/RESUMEN_EJECUTIVO.md](../executive/RESUMEN_EJECUTIVO.md) - Visión general de alto nivel
-2. [../architecture/STACK_EVOLUTION.md](../architecture/STACK_EVOLUTION.md) - **Evolución del stack tecnológico y toma de decisiones del Tech Lead**
-3. [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md) - Arquitectura completa
-4. [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) - Decisiones de diseño
-5. [../architecture/PARALELISMO_VS_CONCURRENCIA.md](../architecture/PARALELISMO_VS_CONCURRENCIA.md) - Paralelismo vs Concurrencia
-6. [../benchmarks/PERFORMANCE_RESULTS.md](../benchmarks/PERFORMANCE_RESULTS.md) - Análisis de rendimiento
+1. [../executive/GUION_LIDERAZGO.md](../executive/GUION_LIDERAZGO.md) - **Metodología completa del proyecto, proceso de toma de decisiones y gobierno técnico** (50+ páginas)
+2. [../executive/RESUMEN_EJECUTIVO.md](../executive/RESUMEN_EJECUTIVO.md) - Visión general de alto nivel
+3. [../architecture/STACK_EVOLUTION.md](../architecture/STACK_EVOLUTION.md) - Evolución del stack tecnológico y toma de decisiones del Tech Lead
+4. [../architecture/OVERVIEW.md](../architecture/OVERVIEW.md) - Arquitectura completa
+5. [../architecture/PILOT0_PROBLEMS.md](../architecture/PILOT0_PROBLEMS.md) - Decisiones de diseño
+6. [../architecture/PARALELISMO_VS_CONCURRENCIA.md](../architecture/PARALELISMO_VS_CONCURRENCIA.md) - Paralelismo vs Concurrencia
+7. [../benchmarks/RESULTADOS_RENDIMIENTO.md](../benchmarks/RESULTADOS_RENDIMIENTO.md) - Análisis de rendimiento
 
 ### Para Tomadores de Decisiones
 
