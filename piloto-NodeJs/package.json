@@ -4,7 +4,7 @@
     "express": "^5.1.0",
     "pino-http": "^10.5.0",
     "typeorm": "^0.3.27",
-    "zod": "^4.1.11"
+    "zod": "^4.1.13"
   },
   "devDependencies": {
     "@types/cors": "^2.8.19",
