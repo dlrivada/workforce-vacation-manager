@@ -27,7 +27,6 @@
 [![Prometheus](https://img.shields.io/badge/Prometheus-Metrics-E6522C?logo=prometheus&logoColor=white)](https://prometheus.io/)
 [![Grafana](https://img.shields.io/badge/Grafana-Dashboards-F46800?logo=grafana&logoColor=white)](https://grafana.com/)
 [![CodeQL](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml/badge.svg)](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml)
-[![Dependabot](https://img.shields.io/badge/Dependabot-Enabled-025E8C?logo=dependabot&logoColor=white)](https://docs.github.com/code-security/dependabot)
 
 ## Executive Summary
 
@@ -798,7 +797,7 @@ Choose Node.js for:
 
 ## License
 
-This is an **internal pilot project** for technical evaluation.
+This is a **pilot project** for technical evaluation, published under the MIT License: see [LICENSE](../LICENSE).
 
 ---
 
@@ -1608,7 +1607,7 @@ Elija Node.js para:
 
 ## Licencia
 
-Este es un **proyecto piloto interno** para evaluación técnica.
+Este es un **proyecto piloto** para evaluación técnica, publicado con licencia MIT: ver [LICENSE](../LICENSE).
 
 ---
 

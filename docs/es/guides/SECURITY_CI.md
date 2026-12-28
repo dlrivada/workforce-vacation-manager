@@ -2,6 +2,8 @@
 
 Esta guía explica cómo se han configurado los chequeos de seguridad y cómo interpretarlos.
 
+> **Nota añadida al congelar el proyecto (diciembre de 2026):** esta guía describe los chequeos tal como funcionaban mientras el proyecto estuvo activo. Desde entonces Dependabot está desactivado, CodeQL ya no se ejecuta cada semana y deja fuera `piloto-0`, y las herramientas de SBOM tienen la versión fijada. Ver [SECURITY.md](../../../SECURITY.md).
+
 ## 1) Dependabot
 
 - Ubicación: `.github/dependabot.yml`

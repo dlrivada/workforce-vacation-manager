@@ -33,7 +33,8 @@ jobs:
             piloto-0/package-lock.json
 
       - name: Install CycloneDX for npm
-        run: npm i -g @cyclonedx/cyclonedx-npm
+        # Version pinned: the repository is frozen and its tooling must not change under it.
+        run: npm i -g @cyclonedx/cyclonedx-npm@7.0.1
 
       - name: Install Node.js dependencies
         working-directory: ./piloto-NodeJs/api
@@ -83,7 +84,9 @@ jobs:
           dotnet-version: '9.0.x'
 
       - name: Install CycloneDX .NET tool
-        run: dotnet tool install --global CycloneDX
+        # Version pinned to the one in use while the project was active (October 2025).
+        # Later versions dropped the -j option used below.
+        run: dotnet tool install --global CycloneDX --version 5.5.0
 
       - name: Restore .NET dependencies
         working-directory: ./piloto-Net/src/Api

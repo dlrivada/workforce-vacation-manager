@@ -2,6 +2,8 @@
 
 **[🇪🇸 Leer en Español](#sistema-de-gestión-de-vacaciones---comparación-de-pilotos)** | **[🇬🇧 Read in English](#vacation-management-system---pilot-comparison)**
 
+> **Project status: frozen (read-only).** This repository documents a technology comparison made at a specific moment, in October and November 2025, and is kept as it was. It has three sub-projects: a baseline pilot (`piloto-0`) that is **flawed on purpose**, built on the outdated stack and with the concurrency and security problems the comparison starts from; and two correct solutions to the same problem, one in Node.js (`piloto-NodeJs`) and one in .NET (`piloto-Net`). Nothing here is under development: dependencies are not updated, and issues, pull requests and vulnerability reports are not handled. It is meant to be read. See [SECURITY.md](./SECURITY.md).
+
 <!-- Tech Stack -->
 [![Node.js](https://img.shields.io/badge/Node.js-20.x-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
@@ -27,7 +29,6 @@
 [![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/compose/)
 [![CodeQL](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml/badge.svg)](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml)
 [![SBOM](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/sbom.yml/badge.svg)](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/sbom.yml)
-[![Dependabot](https://img.shields.io/badge/Dependabot-Enabled-025E8C?logo=dependabot&logoColor=white)](https://docs.github.com/code-security/dependabot)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 <!-- Quality / Governance -->
@@ -43,7 +44,6 @@
 [![Node Coverage](./badges/node-coverage.svg)](./badges/node-coverage.svg)
 [![.NET Coverage](./badges/dotnet-coverage.svg)](./badges/dotnet-coverage.svg)
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196)](https://www.conventionalcommits.org/)
-[![Windows](https://img.shields.io/badge/Windows-Required-0078D6?logo=windows&logoColor=white)](#requirements)
 [![Docker](https://img.shields.io/badge/Docker-Linux%20Containers-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/)
 
 This project evaluates modern technology stacks for a high-concurrency vacation allocation system.
@@ -111,9 +111,9 @@ docker-compose up -d
 ```bash
 cd piloto-0
 docker-compose up -d
-# API available at http://localhost:3000
-# Web UI available at http://localhost:3000/app
-# Swagger UI at http://localhost:3000/api-docs
+# API available at http://localhost:3001
+# Web UI available at http://localhost:3001/app
+# Swagger UI at http://localhost:3001/api-docs
 ```
 
 ### API Documentation
@@ -154,7 +154,7 @@ docker-compose up -d
 
 ## Security results and SBOMs (no Advanced Security)
 
-This repository does not use GitHub Advanced Security (Code Scanning UI is disabled). We still run CodeQL and generate SBOMs on every push. You can download the artifacts from Actions:
+This repository does not use GitHub Advanced Security (Code Scanning UI is disabled). While the project was active, CodeQL ran and SBOMs were generated on every push; both cover the two modern pilots. The baseline pilot (`piloto-0`) is left out of CodeQL on purpose, because its flaws are the starting point of the comparison. The results are workflow artifacts in Actions, which GitHub keeps for a limited time:
 
 - CodeQL SARIF artifacts
   - Actions → CodeQL → latest run → Artifacts
@@ -167,6 +167,10 @@ This repository does not use GitHub Advanced Security (Code Scanning UI is disab
     - `piloto-Net/sbom-dotnet/*.json` (.NET API)
     - `piloto-Net/sbom-dotnet-front.json` (.NET React Front)
     - `piloto-Net/sbom-dotnet-blazor/*.json` (.NET Blazor Front)
+
+---
+
+## Project Structure
 
 ```
 vacations-pilot/
@@ -185,14 +189,6 @@ vacations-pilot/
 ├── badges/                      # Coverage and quality SVG badges
 ├── .backup/                     # Archived PowerShell scripts and historical utilities
 └── docker-compose.observability.yml
-    │   ├── http/HTTP_REQUESTS_GUIDE.md
-    │   ├── standards/CODE_DOCUMENTATION_STANDARDS.md
-    │   ├── architecture/OVERVIEW.md
-    │   └── benchmarks/PERFORMANCE_RESULTS.md
-    └── es/            # Spanish documentation
-        ├── README.md
-        ├── RESUMEN_EJECUTIVO.md
-        └── about/ACERCA_DE_ESTE_PROYECTO.md
 ```
 
 ---
@@ -282,7 +278,7 @@ vacations-pilot/
 
 **Quality & Testing:**
 
-- **258 passing tests** - Unit, integration, property-based, snapshot, contracts
+- **290 passing tests** - Unit, integration, property-based, snapshot, contracts
 - **84.1% code coverage** - Line coverage with branch and method tracking
 - **Mutation testing** - Stryker.NET for test quality verification
 - **Benchmarking** - BenchmarkDotNet for performance profiling
@@ -633,6 +629,8 @@ MIT License — see [LICENSE](./LICENSE).
 
 # Sistema de Gestión de Vacaciones - Comparación de Pilotos
 
+> **Estado del proyecto: congelado (solo lectura).** Este repositorio documenta una comparación de tecnologías hecha en un momento concreto, en octubre y noviembre de 2025, y se conserva tal cual. Tiene tres subproyectos: un piloto base (`piloto-0`) **defectuoso a propósito**, hecho con la pila tecnológica antigua y con los problemas de concurrencia y de seguridad de los que parte la comparación; y dos soluciones correctas al mismo problema, una en Node.js (`piloto-NodeJs`) y otra en .NET (`piloto-Net`). Nada de esto está en desarrollo: las dependencias no se actualizan y no se atienden incidencias, pull requests ni avisos de vulnerabilidades. Está hecho para leerse. Ver [SECURITY.md](./SECURITY.md).
+
 Este proyecto evalúa stacks tecnológicos modernos para un sistema de asignación de vacaciones de alta concurrencia.
 
 [📘 Documentación Completa (Español)](./docs/es/README.md) | [📘 Full Documentation (English)](./docs/en/README.md)
@@ -698,9 +696,9 @@ docker-compose up -d
 ```bash
 cd piloto-0
 docker-compose up -d
-# API disponible en http://localhost:3000
-# Interfaz Web disponible en http://localhost:3000/app
-# Swagger UI en http://localhost:3000/api-docs
+# API disponible en http://localhost:3001
+# Interfaz Web disponible en http://localhost:3001/app
+# Swagger UI en http://localhost:3001/api-docs
 ```
 
 ### Documentación de la API
@@ -847,7 +845,7 @@ vacations-pilot/
 
 **Calidad y Testing:**
 
-- **258 tests pasando** - Unit, integración, property-based, snapshot, contratos
+- **290 tests pasando** - Unit, integración, property-based, snapshot, contratos
 - **84.1% cobertura de código** - Cobertura de líneas con seguimiento de ramas y métodos
 - **Mutation testing** - Stryker.NET para verificación de calidad de tests
 - **Benchmarking** - BenchmarkDotNet para perfilado de rendimiento

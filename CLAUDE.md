@@ -1024,6 +1024,13 @@ Para reforzar esta política, configurar en GitHub:
 - **Documentación de aprendizaje**: El código documenta decisiones y experimentos personales
 - **Clean-room development**: Todo el código es original del propietario
 
+### Proyecto congelado
+
+- El repositorio cuenta una comparación hecha en un momento concreto (octubre y noviembre de 2025) y se conserva tal cual: su intención es de lectura
+- ❌ NO actualizar dependencias, frameworks ni versiones de lenguaje en ninguno de los tres pilotos
+- ❌ NO corregir los fallos de `piloto-0`: son deliberados y son la razón de ser de ese piloto
+- ❌ NO reactivar Dependabot ni añadir análisis de seguridad sobre `piloto-0`
+
 ### Badges y documentación
 
 - ❌ NO usar badge "PRs Welcome"

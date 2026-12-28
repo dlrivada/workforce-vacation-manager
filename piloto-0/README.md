@@ -38,7 +38,7 @@ Pilot-0 is the original vacation allocation system implementation using MongoDB.
 - Baseline for comparison with modern implementations
 - Documentation of problems that modern pilots solve
 
-**Web Interface:** This pilot includes a simple web UI (`http://localhost:3000/app`) with three tabs (Worker, HR, Admin) to demonstrate the system's functionality and limitations.
+**Web Interface:** This pilot includes a simple web UI (`http://localhost:3001/app`) with three tabs (Worker, HR, Admin) to demonstrate the system's functionality and limitations.
 
 ---
 
@@ -49,10 +49,10 @@ Pilot-0 is the original vacation allocation system implementation using MongoDB.
 docker-compose up -d
 
 # 2. Open Web UI
-open http://localhost:3000/app
+open http://localhost:3001/app
 
 # 3. View Swagger API
-open http://localhost:3000/api-docs
+open http://localhost:3001/api-docs
 ```
 
 The web interface provides:
@@ -229,7 +229,7 @@ Piloto-0 es la implementación original del sistema de asignación de vacaciones
 - Línea base para comparación con implementaciones modernas
 - Documentación de problemas que los pilotos modernos resuelven
 
-**Interfaz Web:** Este piloto incluye una interfaz web simple (`http://localhost:3000/app`) con tres pestañas (Worker, HR, Admin) para demostrar la funcionalidad y limitaciones del sistema.
+**Interfaz Web:** Este piloto incluye una interfaz web simple (`http://localhost:3001/app`) con tres pestañas (Worker, HR, Admin) para demostrar la funcionalidad y limitaciones del sistema.
 
 ---
 
@@ -240,10 +240,10 @@ Piloto-0 es la implementación original del sistema de asignación de vacaciones
 docker-compose up -d
 
 # 2. Abrir interfaz web
-open http://localhost:3000/app
+open http://localhost:3001/app
 
 # 3. Ver API Swagger
-open http://localhost:3000/api-docs
+open http://localhost:3001/api-docs
 ```
 
 La interfaz web proporciona:

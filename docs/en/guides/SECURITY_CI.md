@@ -4,6 +4,8 @@ Version: 1.0
 Date: October 2025
 Status: Ready
 
+> **Note added when the project was frozen (December 2026):** this guide describes the pipeline as it ran while the project was active. Since then Dependabot is switched off, CodeQL no longer runs on a schedule and leaves `piloto-0` out, and the SBOM tools are pinned to fixed versions. See [SECURITY.md](../../../SECURITY.md).
+
 ---
 
 ## Overview

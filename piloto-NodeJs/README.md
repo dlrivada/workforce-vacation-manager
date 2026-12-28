@@ -23,7 +23,6 @@
 [![Tests](https://img.shields.io/badge/Tests-62%20passing-success?logo=node.js)](./README.md#testing-and-validation)
 [![Coverage](../badges/node-coverage.svg)](../badges/node-coverage.svg)
 [![CodeQL](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml/badge.svg)](https://github.com/dlrivada/workforce-vacation-manager/actions/workflows/codeql.yml)
-[![Dependabot](https://img.shields.io/badge/Dependabot-Enabled-025E8C?logo=dependabot&logoColor=white)](https://docs.github.com/code-security/dependabot)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](../LICENSE)
 
 ## Executive Summary
@@ -143,7 +142,7 @@ cd ../front && npm test   # Run 30 frontend tests
 |---------|------|---------|-----|
 | API Backend | 3000 | Main REST API (Worker + Admin endpoints) | <http://localhost:3000> |
 | React Frontend | 5173 | Web interface (Worker, HR, Admin tabs) | <http://localhost:5173> |
-| Grafana | 3001 | Dashboards | <http://localhost:3001> |
+| Grafana | 3002 | Dashboards | <http://localhost:3002> |
 | Loki | 3100 | Log API | <http://localhost:3100> |
 | Jaeger | 16686 | Tracing UI | <http://localhost:16686> |
 | MySQL | 3306 | Database | localhost:3306 |
@@ -289,23 +288,19 @@ cp .env.example .env
 
 ### For Developers
 
-1. Fork the repository
-2. Create feature branch
-3. Follow code standards
-4. Run tests before PR
-5. Document changes
+This pilot is frozen: it is kept for reading and does not accept contributions (see the project status in the [main README](../README.md)).
 
 ### For Stakeholders
 
 - See [Demo Guide](docs/DEMO_GUIDE.md) to validate functionality
 - Run `./scripts/test-api.ps1` to verify quality
-- Review metrics in Grafana (localhost:3001)
+- Review metrics in Grafana (localhost:3002)
 
 ---
 
 ## License
 
-This is an **internal pilot project** for technical evaluation.
+This is a **pilot project** for technical evaluation, published under the MIT License: see [LICENSE](../LICENSE).
 
 ---
 
@@ -445,7 +440,7 @@ cd ../front && npm test   # Ejecutar 30 tests frontend
 |----------|---------|-----------|-----|
 | API Backend | 3000 | REST API principal (endpoints Worker + Admin) | <http://localhost:3000> |
 | Frontend React | 5173 | Interfaz web (pestañas Worker, HR, Admin) | <http://localhost:5173> |
-| Grafana | 3001 | Dashboards | <http://localhost:3001> |
+| Grafana | 3002 | Dashboards | <http://localhost:3002> |
 | Loki | 3100 | API de logs | <http://localhost:3100> |
 | Jaeger | 16686 | Tracing UI | <http://localhost:16686> |
 | MySQL | 3306 | Base de datos | localhost:3306 |
@@ -591,23 +586,19 @@ cp .env.example .env
 
 ### Para Desarrolladores
 
-1. Fork del repositorio
-2. Crear branch para feature
-3. Seguir estándares de código
-4. Ejecutar tests antes de PR
-5. Documentar cambios
+Este piloto está congelado: se conserva para su lectura y no admite contribuciones (ver el estado del proyecto en el [README principal](../README.md)).
 
 ### Para Stakeholders
 
 - Ver [Demo Guide](docs/DEMO_GUIDE.md) para validar funcionalidad
 - Ejecutar `./scripts/test-api.ps1` para verificar calidad
-- Revisar métricas en Grafana (localhost:3001)
+- Revisar métricas en Grafana (localhost:3002)
 
 ---
 
 ## Licencia
 
-Este es un **proyecto piloto interno** para evaluación técnica.
+Este es un **proyecto piloto** para evaluación técnica, publicado con licencia MIT: ver [LICENSE](../LICENSE).
 
 ---
 

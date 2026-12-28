@@ -1,13 +1,8 @@
 name: Test Coverage Badges
 
 on:
-  push:
-    branches: [ "main", "master" ]
-    paths:
-      - 'piloto-NodeJs/**'
-      - 'piloto-Net/**'
-      - 'coverlet.runsettings'
-      - '.github/workflows/coverage.yml'
+  # No push trigger: the repository is frozen and the coverage badges are a snapshot
+  # of the project as it was left. The workflow can still be run by hand.
   workflow_dispatch:
 
 jobs:
