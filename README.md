@@ -32,7 +32,6 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 <!-- Quality / Governance -->
-[![CodeFactor](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager/badge)](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager)
 [![.NET Tests](https://img.shields.io/badge/Tests-.NET%20322%20passing-success?logo=dotnet)](./piloto-Net/README.md#testing)
 [![Node.js Tests](https://img.shields.io/badge/Tests-Node.js%2062%20passing-success?logo=node.js)](./piloto-NodeJs/README.md#testing)
 [![Baseline Tests](https://img.shields.io/badge/Tests-Baseline%2014%20passing-yellow?logo=javascript)](./piloto-0/README.md#testing)
