@@ -246,7 +246,6 @@ Este documento usa:
 - Crear comparaciones claras "antes/después"
 - Documentación que es concreta, no teórica
 
-
 ### 2.3 Fase 3: Solución Correcta (Piloto-NodeJs)
 
 **Filosofía:** "Arréglalo bien, no rápido."
@@ -1963,7 +1962,6 @@ $ reportgenerator \
 ![Tests](https://img.shields.io/badge/tests-290%20passing-brightgreen)
 ![CodeQL](https://img.shields.io/badge/CodeQL-passing-brightgreen)
 ![SBOM](https://img.shields.io/badge/SBOM-CycloneDX-blue)
-![Private Repo](https://img.shields.io/badge/repo-private-red)
 ![Conventional Commits](https://img.shields.io/badge/commits-conventional-blue)
 ```
 
@@ -1974,7 +1972,6 @@ $ reportgenerator \
 - **CodeQL**: Escaneo GitHub Advanced Security
 - **SBOM**: Generado vía GitHub Actions
 - **Conventional Commits**: Indicador de política del proyecto
-- **Private Repo**: Indicador de control de acceso
 
 ### 6.5 GitHub Actions CI/CD
 

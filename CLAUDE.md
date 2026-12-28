@@ -987,12 +987,12 @@ Regla general: medimos y elevamos la cobertura únicamente en la parte core que 
 
 ## Política de contribuciones y colaboración
 
-### Repositorio privado - Solo lectura para colaboradores
+### Repositorio público - Solo lectura para visitantes
 
-Este es un **repositorio privado** con una política estricta de contribuciones:
+Este es un **repositorio público** con una política estricta de contribuciones:
 
 - **Propietario único**: Solo el propietario del repositorio (dlrivada) realiza commits y push de código
-- **Colaboradores**: Tienen acceso de **solo lectura** para:
+- **Visitantes**: Tienen acceso de **solo lectura** para:
   - Clonar el repositorio
   - Estudiar el código
   - Ejecutar los pilotos localmente
@@ -1028,6 +1028,6 @@ Para reforzar esta política, configurar en GitHub:
 
 - ❌ NO usar badge "PRs Welcome"
 - ❌ NO crear archivos `CONTRIBUTING.md` o `CODE_OF_CONDUCT.md`
-- ✅ SÍ usar badge "Private Repository" en README.md
-- ✅ SÍ documentar la naturaleza privada del proyecto
+- ❌ NO usar badge "Private Repository" en README.md (el repositorio es público)
+- ✅ SÍ documentar que el proyecto es de un solo autor y no acepta contribuciones
 - allwais use ./CLAUDE.md

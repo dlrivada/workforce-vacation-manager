@@ -44,7 +44,7 @@ Revisa el contexto de alto nivel para entender la estructura del repositorio:
 - `docs/es/maps/MAPA_DOCUMENTACION.md` — índice maestro del conocimiento disponible.
 - `docs/es/executive/RESUMEN_EJECUTIVO.md` — motivo de los pilotos y conclusiones clave.
 
-Confirma que tienes acceso al repositorio privado (`dlrivada/workforce-vacation-manager`). Si faltan permisos, coordina con la persona mantenedora antes de continuar.
+El repositorio (`dlrivada/workforce-vacation-manager`) es público: no hacen falta permisos especiales para clonarlo.
 
 **Próxima parada:** clonar el código en tu máquina.
 

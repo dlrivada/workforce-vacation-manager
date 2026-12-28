@@ -40,7 +40,7 @@ La elección incorrecta puede crear el peor tipo de deuda técnica—**deuda té
 
 ### Una Pizarra Limpia, Construida desde la Experiencia
 
-Este es un **escenario completamente ficticio**, pero fundamentado en experiencia del mundo real. Utilicé ingeniería inversa desde mi experiencia profesional para crear:
+Este es un **escenario completamente ficticio**, pero fundamentado en experiencia del mundo real. Partí de problemas de concurrencia habituales en el sector para crear:
 
 1. **Piloto-0** - Una implementación legacy que exhibe problemas críticos de concurrencia que he enfrentado en sistemas de producción
 2. **Pilotos Modernos** - Soluciones Node.js y .NET que demuestran patrones arquitectónicos apropiados y elecciones tecnológicas

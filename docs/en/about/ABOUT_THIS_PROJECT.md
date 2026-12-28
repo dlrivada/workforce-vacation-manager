@@ -40,7 +40,7 @@ The wrong choice can create the worst kind of technical debt—**foundational st
 
 ### A Clean Slate, Built from Experience
 
-This is a **completely fictional scenario**, but one grounded in real-world experience. I used reverse engineering from my professional background to create:
+This is a **completely fictional scenario**, but one grounded in real-world experience. I started from concurrency problems that are common across the industry to create:
 
 1. **Pilot-0** - A legacy implementation that exhibits critical concurrency problems I've encountered in production systems
 2. **Modern Pilots** - Node.js and .NET solutions that demonstrate proper architectural patterns and technology choices

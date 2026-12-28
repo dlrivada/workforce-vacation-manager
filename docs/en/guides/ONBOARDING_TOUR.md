@@ -44,7 +44,7 @@ Review the high-level background so the repository structure makes sense:
 - `docs/en/maps/DOCUMENTATION_MAP.md` — master index of all knowledge.
 - `docs/en/executive/EXECUTIVE_SUMMARY.md` — why the pilots exist and key findings.
 
-Confirm you have access to the private repository (`dlrivada/workforce-vacation-manager`). If you are missing permissions, coordinate with the maintainer before proceeding.
+The repository (`dlrivada/workforce-vacation-manager`) is public: no special permissions are needed to clone it.
 
 **Next stop:** copy the code onto your machine.
 

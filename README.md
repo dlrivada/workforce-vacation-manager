@@ -31,7 +31,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
 
 <!-- Quality / Governance -->
-[![CodeFactor](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager/badge?s=7b3f2edd456103115de6f84d3071f878479c9953)](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager)
+[![CodeFactor](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager/badge)](https://www.codefactor.io/repository/github/dlrivada/workforce-vacation-manager)
 [![.NET Tests](https://img.shields.io/badge/Tests-.NET%20322%20passing-success?logo=dotnet)](./piloto-Net/README.md#testing)
 [![Node.js Tests](https://img.shields.io/badge/Tests-Node.js%2062%20passing-success?logo=node.js)](./piloto-NodeJs/README.md#testing)
 [![Baseline Tests](https://img.shields.io/badge/Tests-Baseline%2014%20passing-yellow?logo=javascript)](./piloto-0/README.md#testing)
@@ -45,7 +45,6 @@
 [![Conventional Commits](https://img.shields.io/badge/Conventional%20Commits-1.0.0-FE5196)](https://www.conventionalcommits.org/)
 [![Windows](https://img.shields.io/badge/Windows-Required-0078D6?logo=windows&logoColor=white)](#requirements)
 [![Docker](https://img.shields.io/badge/Docker-Linux%20Containers-2496ED?logo=docker&logoColor=white)](https://docs.docker.com/)
-[![Private Repository](https://img.shields.io/badge/Repository-Private-red)](https://github.com/dlrivada/workforce-vacation-manager)
 
 This project evaluates modern technology stacks for a high-concurrency vacation allocation system.
 

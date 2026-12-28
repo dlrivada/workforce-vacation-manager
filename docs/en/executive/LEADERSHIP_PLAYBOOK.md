@@ -1962,7 +1962,6 @@ $ reportgenerator \
 ![Tests](https://img.shields.io/badge/tests-290%20passing-brightgreen)
 ![CodeQL](https://img.shields.io/badge/CodeQL-passing-brightgreen)
 ![SBOM](https://img.shields.io/badge/SBOM-CycloneDX-blue)
-![Private Repo](https://img.shields.io/badge/repo-private-red)
 ![Conventional Commits](https://img.shields.io/badge/commits-conventional-blue)
 ```
 
@@ -1973,7 +1972,6 @@ $ reportgenerator \
 - **CodeQL**: GitHub Advanced Security scan
 - **SBOM**: Generated via GitHub Actions
 - **Conventional Commits**: Project policy indicator
-- **Private Repo**: Access control indicator
 
 ### 6.5 GitHub Actions CI/CD
 
